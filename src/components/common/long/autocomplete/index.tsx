@@ -204,21 +204,33 @@ export function Autocomplete<
       refs.commandListRef.current?.scrollTo({ top: 0 });
       return;
     }
+
     const scrollSelectedToTop = () => {
       const listEl = refs.commandListRef.current;
       const selectedEl = refs.selectedItemRef.current;
       if (!listEl || !selectedEl) return;
+
       const listRect = listEl.getBoundingClientRect();
       const selectedRect = selectedEl.getBoundingClientRect();
-      listEl.scrollTop += selectedRect.top - listRect.top;
+      const desiredTop =
+        listEl.scrollTop + selectedRect.top - listRect.top;
+      const maxTop = Math.max(0, listEl.scrollHeight - listEl.clientHeight);
+      const targetTop = Math.min(Math.max(0, desiredTop), maxTop);
+      const prefersReducedMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)",
+      ).matches;
+
+      listEl.scrollTo({
+        top: targetTop,
+        behavior: prefersReducedMotion ? "auto" : "smooth",
+      });
     };
+
     const frame = requestAnimationFrame(scrollSelectedToTop);
-    const timeout = setTimeout(scrollSelectedToTop, 100);
     return () => {
       cancelAnimationFrame(frame);
-      clearTimeout(timeout);
     };
-  }, [open, isMulti, refs.commandListRef, refs.selectedItemRef]);
+  }, [open, isMulti, isLoading, refs.commandListRef, refs.selectedItemRef]);
 
   const triggerClass = isSolid
     ? cn(
@@ -279,7 +291,7 @@ export function Autocomplete<
         </PopoverTrigger>
 
         <PopoverContent
-          className="pointer-events-auto z-[60] rounded-md p-0"
+          className="pointer-events-auto z-60 rounded-md p-0"
           style={{ width: "var(--radix-popover-trigger-width)" }}
         >
           <AutocompleteList
