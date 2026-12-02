@@ -24,6 +24,7 @@ type UseInfiniteSearchProps<
   mapFn?: (data: TData[]) => TOutput[];
   initialLimit?: number;
   initialPageParam?: number;
+  loadMode?: "infinite" | "none";
   selected_id?: SelectedIdType;
   onError?: (error: unknown) => void;
 };
@@ -42,6 +43,7 @@ export function useInfiniteSearch<
   mapFn,
   initialLimit = 10,
   initialPageParam = 1,
+  loadMode = "infinite",
   selected_id,
   onError,
 }: UseInfiniteSearchProps<TData, TQuery, TOutput>) {
@@ -54,21 +56,31 @@ export function useInfiniteSearch<
     return String(selected_id);
   }, [selected_id]);
 
+  const queryParams =
+    loadMode === "none"
+      ? Object.fromEntries(
+          Object.entries(params).filter(
+            ([key]) => key !== "page" && key !== "limit",
+          ),
+        )
+      : params;
+
   const query = useInfiniteQuery({
     queryKey: [
       ...queryKey,
       search,
-      initialLimit,
-      initialPageParam,
-      params,
-      formattedSelectedId,
+      loadMode === "none" ? undefined : initialLimit,
+      loadMode === "none" ? undefined : initialPageParam,
+      loadMode,
+      queryParams,
     ],
     queryFn: async ({ pageParam = initialPageParam }) => {
       try {
         const finalParams: TQuery = {
-          ...params,
-          page: pageParam,
-          limit: initialLimit,
+          ...queryParams,
+          ...(loadMode === "none"
+            ? {}
+            : { page: pageParam, limit: initialLimit }),
           ...(formattedSelectedId !== undefined
             ? { selected_id: formattedSelectedId }
             : {}),
@@ -99,7 +111,9 @@ export function useInfiniteSearch<
       }
     },
     getNextPageParam: (lastPage) =>
-      lastPage?.hasNext ? lastPage.page + 1 : undefined,
+      loadMode !== "none" && lastPage?.hasNext
+        ? lastPage.page + 1
+        : undefined,
     getPreviousPageParam: (firstPage) =>
       firstPage?.hasPrev ? firstPage.page - 1 : undefined,
     initialPageParam,

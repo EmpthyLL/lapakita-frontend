@@ -16,6 +16,7 @@ export interface AutocompleteAsyncConfig<
   params?: TQuery;
   searchKey?: keyof TQuery;
   initialLimit?: number;
+  loadMode?: "infinite" | "none";
 }
 
 export interface UseAutocompleteParams<
@@ -78,6 +79,7 @@ export function useAutocomplete<
     enabled: Boolean(asyncConfig),
     params: asyncConfig?.params,
     initialLimit: asyncConfig?.initialLimit ?? 10,
+    loadMode: asyncConfig?.loadMode,
     selected_id: value !== null ? value : undefined,
   });
 
