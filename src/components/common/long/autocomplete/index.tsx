@@ -212,25 +212,57 @@ export function Autocomplete<
 
       const listRect = listEl.getBoundingClientRect();
       const selectedRect = selectedEl.getBoundingClientRect();
-      const desiredTop =
-        listEl.scrollTop + selectedRect.top - listRect.top;
-      const maxTop = Math.max(0, listEl.scrollHeight - listEl.clientHeight);
-      const targetTop = Math.min(Math.max(0, desiredTop), maxTop);
+      const top = listEl.scrollTop + selectedRect.top - listRect.top;
       const prefersReducedMotion = window.matchMedia(
         "(prefers-reduced-motion: reduce)",
       ).matches;
 
       listEl.scrollTo({
-        top: targetTop,
+        top,
         behavior: prefersReducedMotion ? "auto" : "smooth",
       });
     };
 
-    const frame = requestAnimationFrame(scrollSelectedToTop);
+    const popoverContent =
+      refs.commandInputRef.current?.closest<HTMLElement>(
+        '[data-slot="popover-content"]',
+      );
+    let frame = 0;
+    let fallbackTimer: ReturnType<typeof setTimeout> | undefined;
+    const scrollAfterOpenAnimation = () => {
+      if (fallbackTimer !== undefined) {
+        clearTimeout(fallbackTimer);
+        fallbackTimer = undefined;
+      }
+      popoverContent?.removeEventListener("animationend", handleAnimationEnd);
+      frame = requestAnimationFrame(scrollSelectedToTop);
+    };
+    const handleAnimationEnd = (event: AnimationEvent) => {
+      if (event.target === popoverContent) scrollAfterOpenAnimation();
+    };
+
+    fallbackTimer = setTimeout(scrollAfterOpenAnimation, 250);
+    popoverContent?.addEventListener(
+      "animationend",
+      handleAnimationEnd,
+    );
+
     return () => {
+      clearTimeout(fallbackTimer);
+      popoverContent?.removeEventListener(
+        "animationend",
+        handleAnimationEnd,
+      );
       cancelAnimationFrame(frame);
     };
-  }, [open, isMulti, isLoading, refs.commandListRef, refs.selectedItemRef]);
+  }, [
+    open,
+    isMulti,
+    isLoading,
+    refs.commandListRef,
+    refs.commandInputRef,
+    refs.selectedItemRef,
+  ]);
 
   const triggerClass = isSolid
     ? cn(
