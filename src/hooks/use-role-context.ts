@@ -1,6 +1,7 @@
 "use client";
 
 import { VALID_ROLES, type Role, type RoleAndAll } from "@/types";
+import { routing } from "@/i18n/routing";
 import { useSession } from "next-auth/react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
@@ -27,9 +28,17 @@ export function useRoleContext(
   const router = useRouter();
   const { data: session } = useSession();
 
-  const isWalletPage = pathname.startsWith("/dashboard/wallet");
-  const isSettingsPage = pathname.startsWith("/dashboard/settings");
-  const isDashboardPage = pathname.startsWith("/dashboard");
+  const segments = pathname.split("/").filter(Boolean);
+  const hasLocalePrefix = routing.locales.includes(
+    segments[0] as (typeof routing.locales)[number],
+  );
+  const routePathname = hasLocalePrefix
+    ? `/${segments.slice(1).join("/")}`
+    : pathname;
+
+  const isWalletPage = routePathname.startsWith("/dashboard/wallet");
+  const isSettingsPage = routePathname.startsWith("/dashboard/settings");
+  const isDashboardPage = routePathname.startsWith("/dashboard");
 
   const searchParamRole = searchParams.get(paramKey);
   let detectedRole: RoleAndAll = defaultRole;
@@ -39,8 +48,8 @@ export function useRoleContext(
   } else if (searchParamRole === "all" && defaultRole === "all") {
     detectedRole = "all";
   } else if (defaultRole !== "all") {
-    const segments = pathname.split("/").filter(Boolean);
-    const pathRole = segments.find((seg) =>
+    const routeSegments = routePathname.split("/").filter(Boolean);
+    const pathRole = routeSegments.find((seg) =>
       VALID_ROLES.includes(seg as Role),
     ) as Role;
 
