@@ -114,7 +114,7 @@ export function SiteFooter() {
 
   return (
     <footer className="w-full border-t border-border bg-secondary/30">
-      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
+      <div className="mx-auto max-w-7xl px-4 pt-12 pb-20 sm:px-6 sm:pt-16 md:pb-12 lg:px-8">
         {/* Main Grid */}
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-8 items-start">
           {/* Brand & Partnership Redirect */}
