@@ -11,19 +11,27 @@ import {
 import { useRoleContext } from "@/hooks/use-role-context";
 import { cn } from "@/lib/utils";
 import { Role } from "@/types";
-import { ChevronsLeft, ChevronsRight, LayoutDashboard } from "lucide-react";
+import {
+  ArrowLeft,
+  ChevronsLeft,
+  ChevronsRight,
+  LayoutDashboard,
+} from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import {
+  BUSINESS_LIST_HREF,
   DASHBOARD_FOOTER_NAV,
   DASHBOARD_NAV,
   SETTINGS_NAV,
   WALLET_NAV,
+  extractBusinessId,
+  getBusinessWorkspaceNav,
 } from "./DashboardNav";
 
 function isNavActive(pathname: string, href: string) {
-  return pathname === href;
+  return pathname === href || pathname.endsWith(href);
 }
 
 function isFooterActive(pathname: string, href: string) {
@@ -34,7 +42,6 @@ function isFooterActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-// Styling khusus hover & active per role agar selaras
 const ROLE_THEME_CLASSES: Record<Role, { active: string; hover: string }> = {
   venture: {
     active: "bg-venture-secondary text-venture font-semibold shadow-xs",
@@ -62,13 +69,14 @@ export function DashboardSidebar({
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
 
-  // Menggunakan hook general useRoleContext
   const { activeRole, isWalletPage, isSettingsPage, session } =
     useRoleContext();
 
   const sessionActiveRole =
     (session?.user?.activeRole as Role) || activeRole || "venture";
 
+  const businessId = extractBusinessId(pathname);
+  const isBusinessPage = Boolean(businessId);
   const isGeneralPage = isWalletPage || isSettingsPage;
 
   let rawNavItems = DASHBOARD_NAV[activeRole] ?? DASHBOARD_NAV.venture;
@@ -79,7 +87,10 @@ export function DashboardSidebar({
         ? "Owner Mode"
         : "Supplier Mode";
 
-  if (isWalletPage) {
+  if (isBusinessPage && businessId) {
+    rawNavItems = getBusinessWorkspaceNav(businessId);
+    sectionLabel = "Business Mode";
+  } else if (isWalletPage) {
     rawNavItems = WALLET_NAV;
     sectionLabel = "General Mode";
   } else if (isSettingsPage) {
@@ -130,6 +141,42 @@ export function DashboardSidebar({
       )}
 
       <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
+        {/* Item pertama khusus mode Business: Back ke daftar business */}
+        {isBusinessPage && (
+          <div className="mb-3 pb-3 border-b border-border">
+            {(() => {
+              const backEl = (
+                <Link
+                  href={BUSINESS_LIST_HREF}
+                  onClick={() => isMob && setMobileOpen?.(false)}
+                  className={cn(
+                    "group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground",
+                    collapsed && !isMob && "justify-center px-0",
+                  )}
+                >
+                  <ArrowLeft className="h-4.5 w-4.5 shrink-0" />
+                  {(!collapsed || isMob) && (
+                    <span className="min-w-0 flex-1 truncate">
+                      Back to Businesses
+                    </span>
+                  )}
+                </Link>
+              );
+
+              if (!collapsed || isMob) return backEl;
+
+              return (
+                <Tooltip>
+                  <TooltipTrigger asChild>{backEl}</TooltipTrigger>
+                  <TooltipContent side="right">
+                    Back to Businesses
+                  </TooltipContent>
+                </Tooltip>
+              );
+            })()}
+          </div>
+        )}
+
         {isGeneralPage && (
           <div className="mb-3 pb-3 border-b border-border">
             {(() => {
@@ -172,7 +219,9 @@ export function DashboardSidebar({
         {navItems.map((item) => {
           const active = isNavActive(pathname, item.href);
 
-          const roleTheme = ROLE_THEME_CLASSES[activeRole] ?? {
+          const roleTheme = ROLE_THEME_CLASSES[
+            isBusinessPage ? "venture" : activeRole
+          ] ?? {
             active: "bg-secondary text-foreground font-semibold shadow-xs",
             hover: "hover:bg-secondary hover:text-foreground",
           };

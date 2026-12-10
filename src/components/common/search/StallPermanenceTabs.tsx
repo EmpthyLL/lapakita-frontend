@@ -20,7 +20,7 @@ export function StallPermanenceTabs({
 
   if (mode === "compact") {
     return (
-      <div className="flex flex-wrap items-center gap-1.5 sm:flex-nowrap">
+      <div className="flex w-full flex-nowrap items-center gap-1.5 overflow-x-auto pb-1">
         {STALL_PERMANENCE_TABS.map((tab) => {
           const isActive = tab.value === value;
           const Icon = tab.icon;
@@ -31,7 +31,7 @@ export function StallPermanenceTabs({
               type="button"
               onClick={() => onChange(tab.value)}
               className={cn(
-                "group relative flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition-all outline-none",
+                "group relative flex shrink-0 items-center gap-2 whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-semibold transition-all outline-none",
                 isActive
                   ? "bg-primary text-primary-foreground shadow-sm shadow-primary/20 ring-2 ring-primary/20"
                   : "border border-border/60 bg-secondary/30 text-muted-foreground hover:border-primary/40 hover:bg-secondary/60 hover:text-foreground",

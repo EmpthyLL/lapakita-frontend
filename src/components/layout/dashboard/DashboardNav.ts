@@ -275,6 +275,15 @@ export function getBusinessWorkspaceNav(businessId: string): NavItem[] {
   ];
 }
 
+export const BUSINESS_LIST_HREF = "/dashboard/venture/businesses";
+
+export function extractBusinessId(pathname: string): string | null {
+  const segments = pathname.split("/").filter(Boolean);
+  const bizIdx = segments.findIndex((seg) => seg === "business");
+  if (bizIdx === -1) return null;
+  return segments[bizIdx + 1] ?? null;
+}
+
 // ── 5. FOOTER NAV ──────────────────────────────────────────────────────────
 export const DASHBOARD_FOOTER_NAV: NavItem[] = [
   {

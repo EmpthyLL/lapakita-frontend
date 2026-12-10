@@ -4,6 +4,7 @@
 import { LanguageSwitcher } from "@/components/common/LanguageSwitcher";
 import { RoleSelectPopover } from "@/components/common/input/RoleSelectPopover";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
 import {
   Menubar,
   MenubarContent,
@@ -17,6 +18,7 @@ import { getCountryFlag } from "@/lib/countries";
 import { cn } from "@/lib/utils";
 import { Role, RoleAndAll } from "@/types";
 import {
+  ArrowLeft,
   ChevronDown,
   ChevronRight,
   LogOut,
@@ -28,6 +30,7 @@ import { signOut } from "next-auth/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { NotificationPopover } from "../../../app/[locale]/dashboard/[role]/notifications/NotificationPopover";
+import { BUSINESS_LIST_HREF, extractBusinessId } from "./DashboardNav";
 
 interface DashboardTopbarProps {
   userName?: string;
@@ -62,10 +65,35 @@ const getRoleThemeClasses = (role: Role) => {
   }
 };
 
-function useBreadcrumb(pathname: string) {
+function useBreadcrumb(pathname: string, businessId: string | null) {
   const segments = pathname.split("/").filter(Boolean);
-  const hasDashboard = segments[0]?.toLowerCase() === "dashboard";
-  const filteredSegments = hasDashboard ? segments.slice(1) : segments;
+  const dashboardIdx = segments.findIndex(
+    (s) => s.toLowerCase() === "dashboard",
+  );
+  const filteredSegments =
+    dashboardIdx !== -1 ? segments.slice(dashboardIdx + 1) : segments;
+
+  // Mode Business: mulai dari [id] sebagai "Overview", lalu sub-route berikutnya
+  if (businessId && filteredSegments[0]?.toLowerCase() === "business") {
+    const bizSegments = filteredSegments.slice(1); // [businessId, ...subpages]
+    const baseOffset = dashboardIdx !== -1 ? dashboardIdx + 2 : 1;
+
+    return bizSegments.map((seg, i) => {
+      const cleanedLabel =
+        i === 0
+          ? "Overview"
+          : seg
+              .replace(/[_-]/g, " ")
+              .split(" ")
+              .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+              .join(" ");
+
+      return {
+        label: cleanedLabel,
+        href: "/" + segments.slice(0, baseOffset + i + 1).join("/"),
+      };
+    });
+  }
 
   return filteredSegments.map((seg, i) => {
     const isRoleRoot = i === 0;
@@ -77,9 +105,10 @@ function useBreadcrumb(pathname: string) {
           .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
           .join(" ");
 
+    const baseOffset = dashboardIdx !== -1 ? dashboardIdx + 1 : 0;
     return {
       label: cleanedLabel,
-      href: "/" + segments.slice(0, (hasDashboard ? 1 : 0) + i + 1).join("/"),
+      href: "/" + segments.slice(0, baseOffset + i + 1).join("/"),
     };
   });
 }
@@ -89,7 +118,9 @@ export function DashboardTopbar({
   userAvatarUrl: propAvatarUrl,
 }: DashboardTopbarProps) {
   const pathname = usePathname();
-  const breadcrumb = useBreadcrumb(pathname);
+  const businessId = extractBusinessId(pathname);
+  const isBusinessPage = Boolean(businessId);
+  const breadcrumb = useBreadcrumb(pathname, businessId);
 
   const {
     activeRole: detectedRole,
@@ -98,7 +129,7 @@ export function DashboardTopbar({
     session,
   } = useRoleContext();
 
-  const currentRole: Role = detectedRole;
+  const currentRole: Role = isBusinessPage ? "venture" : detectedRole;
 
   const activeRole: RoleAndAll =
     isWalletPage || isSettingsPage ? "all" : currentRole;
@@ -108,7 +139,7 @@ export function DashboardTopbar({
       ? (session?.user?.activeRole as Role) || "venture"
       : currentRole;
 
-  const profileRoutePath = `/dashboard/${currentRole}/profile`;
+  const profileRoutePath = `/dashboard/${displayRole}/profile`;
 
   const theme = getRoleThemeClasses(displayRole);
   const persona = session?.user?.personas?.[displayRole];
@@ -148,7 +179,19 @@ export function DashboardTopbar({
   return (
     <header className="sticky top-0 z-40 flex h-16 items-center justify-between border-b border-border bg-background/95 px-4 sm:px-6 backdrop-blur">
       <div className="flex items-center gap-3 min-w-0">
-        {/* Tombol menu sidebar mobile dihapus total karena sidebar mobile ditiadakan */}
+        {/* Tombol Back khusus di halaman Business Workspace */}
+        {isBusinessPage && (
+          <Link href={BUSINESS_LIST_HREF} aria-label="Back to Businesses">
+            <Button
+              variant="outline"
+              size="sm"
+              className="h-8 gap-1.5 rounded-lg px-2.5 text-xs shrink-0"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Back</span>
+            </Button>
+          </Link>
+        )}
 
         {/* BREADCRUMB: Hanya tampil di Web (hidden di mobile) */}
         <nav className="hidden md:flex items-center gap-1.5 text-sm text-muted-foreground truncate">
@@ -182,7 +225,6 @@ export function DashboardTopbar({
 
         <div className="mx-0.5 sm:mx-1 h-4 w-px bg-border" />
 
-        {/* ROLE SELECTOR: Mode topbar untuk Web, Mode toggle compact untuk Mobile */}
         <div className="hidden sm:block">
           <RoleSelectPopover
             value={activeRole}
@@ -206,13 +248,11 @@ export function DashboardTopbar({
           />
         </div>
 
-        {/* AVATAR MENU TUNGGAL: Menggunakan CSS/Responsive trigger agar tidak duplikasi kode */}
         <Menubar className="border-none bg-transparent p-0 shadow-none h-auto w-auto">
           <MenubarMenu>
             <MenubarTrigger
               className={cn(
                 "group relative flex cursor-pointer items-center rounded-full border border-transparent p-0.5 outline-none transition-all duration-150 focus-visible:ring-2 focus-visible:ring-ring/50 data-[state=open]:bg-transparent data-[state=open]:ring-2",
-                // Web pakai gap & ChevronDown, Mobile rapat tanpa panah
                 "gap-0 sm:gap-1",
                 theme.border,
                 theme.ring,
@@ -246,7 +286,6 @@ export function DashboardTopbar({
                   )}
                 />
               </span>
-              {/* ChevronDown disembunyikan di mobile (hidden sm:block) */}
               <ChevronDown className="hidden sm:block ml-0.5 h-3.5 w-3.5 text-muted-foreground transition-transform duration-150 group-data-[state=open]:rotate-180" />
             </MenubarTrigger>
             <MenubarContent align="end" className="z-60 w-64">

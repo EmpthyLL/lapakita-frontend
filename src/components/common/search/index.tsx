@@ -266,7 +266,9 @@ export default function StallSearch({
 
   function handlePermanenceChange(next: StallPermanenceType) {
     clearBudgetApplied();
-    commitPermanenceChange(mode, next);
+    if (mode === "full") {
+      commitPermanenceChange(mode, next);
+    }
 
     if (selectedTypeObj) {
       const nextPreset = selectedTypeObj.permanence_presets?.[next];
