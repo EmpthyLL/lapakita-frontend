@@ -29,7 +29,9 @@ export interface UseAutocompleteParams<
   asyncConfig?: AutocompleteAsyncConfig<TData, TQuery>;
   valueKey?: keyof TData;
   labelKey?: keyof TData;
+  searchKey?: keyof TData;
   groupKey?: keyof TData;
+  groupOrder?: string[];
   defaultSelectedOptions?: TData | TData[];
   selectionMode?: "single" | "multiple";
   debounceDelay?: number;
@@ -47,7 +49,9 @@ export function useAutocomplete<
   asyncConfig,
   valueKey = "value" as keyof TData,
   labelKey = "label" as keyof TData,
+  searchKey,
   groupKey,
+  groupOrder,
   defaultSelectedOptions,
   selectionMode = "single",
   debounceDelay = 300,
@@ -80,7 +84,8 @@ export function useAutocomplete<
     params: asyncConfig?.params,
     initialLimit: asyncConfig?.initialLimit ?? 10,
     loadMode: asyncConfig?.loadMode,
-    selected_id: value !== null ? value : undefined,
+    selected_id:
+      value !== null && value !== "" ? value : undefined,
   });
 
   const options: TData[] = asyncConfig
@@ -128,21 +133,49 @@ export function useAutocomplete<
 
   const filteredOptions = React.useMemo<TData[]>(() => {
     if (asyncConfig || !search) return options;
+    const filterKey = searchKey ?? labelKey;
     return options.filter((option) =>
-      String(option[labelKey]).toLowerCase().includes(search.toLowerCase()),
+      String(option[filterKey]).toLowerCase().includes(search.toLowerCase()),
     );
-  }, [options, search, labelKey, asyncConfig]);
+  }, [options, search, labelKey, searchKey, asyncConfig]);
 
   const groupedOptions = React.useMemo(() => {
     if (!groupKey) return null;
     const groups = new Map<string, TData[]>();
     for (const option of filteredOptions) {
-      const groupLabel = String(option[groupKey] ?? "");
+      const groupLabel = String(option[groupKey] ?? "").trim();
       if (!groups.has(groupLabel)) groups.set(groupLabel, []);
       groups.get(groupLabel)!.push(option);
     }
-    return Array.from(groups.entries());
-  }, [filteredOptions, groupKey]);
+    const groupOrderIndex = new Map(
+      (groupOrder ?? []).map((group, index) => [
+        group.toLocaleLowerCase(),
+        index,
+      ]),
+    );
+
+    return Array.from(groups.entries())
+      .map(([group, options]) => [
+        group,
+        [...options].sort((a, b) =>
+          String(a[labelKey] ?? "").localeCompare(
+            String(b[labelKey] ?? ""),
+            undefined,
+            { sensitivity: "base" },
+          ),
+        ),
+      ] as [string, TData[]])
+      .sort(([a], [b]) => {
+        const orderA = groupOrderIndex.get(a.toLocaleLowerCase());
+        const orderB = groupOrderIndex.get(b.toLocaleLowerCase());
+        if (orderA !== undefined || orderB !== undefined) {
+          if (orderA === undefined) return 1;
+          if (orderB === undefined) return -1;
+          if (orderA !== orderB) return orderA - orderB;
+        }
+        return a.localeCompare(b, undefined, { sensitivity: "base" });
+      });
+  }, [filteredOptions, groupKey, groupOrder, labelKey]);
 
   const handleClearSearch = (e: React.MouseEvent) => {
     e.stopPropagation();

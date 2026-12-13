@@ -60,9 +60,9 @@ export default async function middleware(request: NextRequest) {
 
   const isProfileIncomplete = Boolean(
     authenticatedUser &&
-      (!authenticatedUser.defaultName ||
-        !authenticatedUser.defaultPhone ||
-        !authenticatedUser.defaultPhone.number),
+    (!authenticatedUser.defaultName ||
+      !authenticatedUser.defaultPhone ||
+      !authenticatedUser.defaultPhone.number),
   );
 
   if (isAuthenticated) {
@@ -88,11 +88,15 @@ export default async function middleware(request: NextRequest) {
     }
   }
 
-  if (
-    !isAuthenticated &&
-    isProtectedPage
-  ) {
-    return NextResponse.redirect(new URL(`/${locale}/login`, request.url));
+  if (!isAuthenticated && isProtectedPage) {
+    const loginUrl = new URL(`/${locale}/login`, request.url);
+    if (isDashboardPage(pathname)) {
+      loginUrl.searchParams.set(
+        "callback",
+        `${request.nextUrl.pathname}${request.nextUrl.search}`,
+      );
+    }
+    return NextResponse.redirect(loginUrl);
   }
 
   return response;

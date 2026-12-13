@@ -159,11 +159,10 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       return session;
     },
     async redirect({ url, baseUrl }) {
-      if (url.startsWith("/")) return `${baseUrl}${url}`;
+      const targetUrl = new URL(url, baseUrl);
+      const baseOrigin = new URL(baseUrl).origin;
 
-      if (new URL(url).origin === baseUrl) return url;
-
-      return baseUrl;
+      return targetUrl.origin === baseOrigin ? targetUrl.toString() : baseUrl;
     },
   },
   pages: {

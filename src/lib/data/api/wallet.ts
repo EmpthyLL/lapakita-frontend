@@ -14,20 +14,11 @@ export async function getPaymentMethods(
     params,
   });
 
-  // Opsional: Otomatis mapping logoUrl dari PAYOUT_PROVIDERS berdasarkan provider_code
   const mappedData = response.data.data.map((item: PaymentMethodItem) => {
-    let logoUrl = "";
-    if (item.payout_type === "bank_account") {
-      const found = PAYOUT_PROVIDERS.banks.find(
-        (b) => b.code === item.provider_code,
-      );
-      logoUrl = found?.icon || "";
-    } else if (item.payout_type === "e_wallet") {
-      const found = PAYOUT_PROVIDERS.eWallets.find(
-        (e) => e.code === item.provider_code,
-      );
-      logoUrl = found?.icon || "";
-    }
+    const logoUrl =
+      PAYOUT_PROVIDERS[item.payout_type].find(
+        (provider) => provider.value === item.provider_code,
+      )?.icon || "";
 
     return {
       ...item,

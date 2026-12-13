@@ -11,7 +11,7 @@ export interface BusinessFrontItem {
 }
 
 export const listBusinessQuerySchema = basePaginationQuerySchema.extend({
-  business_type_id: z.string().optional(),
+  business_type_id: z.string().uuid().optional(),
   search: z.string().optional(),
 });
 
@@ -22,8 +22,8 @@ export interface Business {
   name: string;
   logo_url?: string | null;
   business_type_name: string;
-  fronts?: BusinessFrontItem[];
-  total_fronts?: number;
+  fronts: BusinessFrontItem[];
+  total_fronts: number;
   created_at: string;
 }
 

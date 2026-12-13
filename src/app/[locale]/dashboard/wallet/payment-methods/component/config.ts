@@ -1,132 +1,72 @@
 export interface PayoutProviderOption {
-  value: string; // untuk value autocomplete (code)
-  label: string; // nama bank / e-wallet
-  code: string;
-  name: string;
-  type: "bank_account" | "e_wallet";
-  icon: string; // logoUrl untuk Autocomplete
+  value: string;
+  label: string;
+  icon: string;
 }
 
-const logo = (code: string) => `/img/payout/${code}.svg`;
+type PayoutType = "bank_account" | "e_wallet";
 
-export const PAYOUT_PROVIDERS: {
-  banks: PayoutProviderOption[];
-  eWallets: PayoutProviderOption[];
-} = {
-  banks: [
+export const PAYOUT_PROVIDERS: Record<PayoutType, PayoutProviderOption[]> = {
+  bank_account: [
     {
       value: "bca",
       label: "Bank Central Asia",
-      code: "bca",
-      name: "Bank Central Asia",
-      type: "bank_account",
-      icon: logo("bca"),
+      icon: "/img/payout/bca.svg",
     },
     {
       value: "mandiri",
       label: "Bank Mandiri",
-      code: "mandiri",
-      name: "Bank Mandiri",
-      type: "bank_account",
-      icon: logo("mandiri"),
+      icon: "/img/payout/mandiri.svg",
     },
     {
       value: "bri",
       label: "Bank Rakyat Indonesia",
-      code: "bri",
-      name: "Bank Rakyat Indonesia",
-      type: "bank_account",
-      icon: logo("bri"),
+      icon: "/img/payout/bri.svg",
     },
     {
       value: "bni",
       label: "Bank Negara Indonesia",
-      code: "bni",
-      name: "Bank Negara Indonesia",
-      type: "bank_account",
-      icon: logo("bni"),
+      icon: "/img/payout/bni.svg",
     },
     {
       value: "cimb",
       label: "CIMB Niaga",
-      code: "cimb",
-      name: "CIMB Niaga",
-      type: "bank_account",
-      icon: logo("cimb"),
+      icon: "/img/payout/cimb.svg",
     },
     {
       value: "permata",
       label: "Bank Permata",
-      code: "permata",
-      name: "Bank Permata",
-      type: "bank_account",
-      icon: logo("permata"),
+      icon: "/img/payout/permata.svg",
     },
     {
       value: "bsi",
       label: "Bank Syariah Indonesia",
-      code: "bsi",
-      name: "Bank Syariah Indonesia",
-      type: "bank_account",
-      icon: logo("bsi"),
+      icon: "/img/payout/bsi.svg",
     },
     {
       value: "jago",
       label: "Bank Jago",
-      code: "jago",
-      name: "Bank Jago",
-      type: "bank_account",
-      icon: logo("jago"),
+      icon: "/img/payout/jago.svg",
     },
     {
       value: "seabank",
       label: "SeaBank Indonesia",
-      code: "seabank",
-      name: "SeaBank Indonesia",
-      type: "bank_account",
-      icon: logo("seabank"),
+      icon: "/img/payout/seabank.svg",
     },
   ],
-  eWallets: [
-    {
-      value: "gopay",
-      label: "GoPay",
-      code: "gopay",
-      name: "GoPay",
-      type: "e_wallet",
-      icon: logo("gopay"),
-    },
-    {
-      value: "ovo",
-      label: "OVO",
-      code: "ovo",
-      name: "OVO",
-      type: "e_wallet",
-      icon: logo("ovo"),
-    },
-    {
-      value: "dana",
-      label: "DANA",
-      code: "dana",
-      name: "DANA",
-      type: "e_wallet",
-      icon: logo("dana"),
-    },
+  e_wallet: [
+    { value: "gopay", label: "GoPay", icon: "/img/payout/gopay.svg" },
+    { value: "ovo", label: "OVO", icon: "/img/payout/ovo.svg" },
+    { value: "dana", label: "DANA", icon: "/img/payout/dana.svg" },
     {
       value: "shopeepay",
       label: "ShopeePay",
-      code: "shopeepay",
-      name: "ShopeePay",
-      type: "e_wallet",
-      icon: logo("shopeepay"),
+      icon: "/img/payout/shopeepay.svg",
     },
     {
       value: "linkaja",
       label: "LinkAja",
-      code: "linkaja",
-      name: "LinkAja",
-      type: "e_wallet",
-      icon: logo("linkaja"),
+      icon: "/img/payout/linkaja.svg",
     },
   ],
 };

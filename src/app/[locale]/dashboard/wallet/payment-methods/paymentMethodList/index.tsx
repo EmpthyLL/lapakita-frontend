@@ -15,10 +15,9 @@ import { PaymentMethodDetail } from "../component/detail";
 import { PaymentMethodForm } from "../component/form";
 
 export default function PaymentMethodList() {
-  const providerOptions = [
-    ...PAYOUT_PROVIDERS.banks.map((b) => ({ label: b.name, value: b.code })),
-    ...PAYOUT_PROVIDERS.eWallets.map((e) => ({ label: e.name, value: e.code })),
-  ];
+  const providerOptions = Object.values(PAYOUT_PROVIDERS)
+    .flat()
+    .map(({ label, value }) => ({ label, value }));
 
   const queryConfig: DataDisplayQuery<
     PaymentMethodItem,

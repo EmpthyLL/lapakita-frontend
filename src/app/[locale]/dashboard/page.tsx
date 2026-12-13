@@ -13,7 +13,8 @@ export default function VectorPage() {
     if (status === "loading") return;
 
     if (!session?.user) {
-      router.replace("/login");
+      const callback = `${window.location.pathname}${window.location.search}`;
+      router.replace(`/login?callback=${encodeURIComponent(callback)}`);
       return;
     }
 

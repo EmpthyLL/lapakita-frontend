@@ -5,8 +5,8 @@ export const createBusinessSchema = z.object({
   name: z
     .string()
     .min(2, "Name must be at least 2 characters")
-    .max(120, "Name must be at most 120 characters"),
-  logo_url: z.string().url("Invalid URL format").optional().nullable(),
+    .max(255, "Name must be at most 255 characters"),
+  logo_url: z.string().optional(),
 });
 
 export type CreateBusinessValues = z.infer<typeof createBusinessSchema>;

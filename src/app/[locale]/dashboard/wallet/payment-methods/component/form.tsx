@@ -52,10 +52,7 @@ export function PaymentMethodForm({
 
   const payoutType = form.watch("payout_type");
 
-  const availableProviders =
-    payoutType === "bank_account"
-      ? PAYOUT_PROVIDERS.banks
-      : PAYOUT_PROVIDERS.eWallets;
+  const availableProviders = PAYOUT_PROVIDERS[payoutType];
 
   const mutation = useMutation({
     mutationFn: async (values: PaymentMethodValues) => {
@@ -116,15 +113,15 @@ export function PaymentMethodForm({
                 <Autocomplete<PayoutProviderOption>
                   options={availableProviders}
                   value={field.value}
-                  onSelect={(code, option) => {
-                    field.onChange(String(code));
+                  onSelect={(value, option) => {
+                    field.onChange(String(value));
                     if (option) {
-                      form.setValue("provider_name", option.name);
+                      form.setValue("provider_name", option.label);
                     }
                   }}
-                  valueKey="code"
-                  labelKey="name"
-                  searchKey="name"
+                  valueKey="value"
+                  labelKey="label"
+                  searchKey="label"
                   iconKey="icon"
                   placeholder="Cari atau pilih bank/e-wallet..."
                   emptyText="Provider tidak ditemukan."
@@ -142,10 +139,10 @@ export function PaymentMethodForm({
                         </div>
                         <div className="min-w-0 flex-1">
                           <span className="block truncate text-sm font-semibold text-foreground">
-                            {option.name}
+                            {option.label}
                           </span>
                           <span className="mt-0.5 block text-[11px] font-medium text-muted-foreground">
-                            {option.type === "bank_account"
+                            {payoutType === "bank_account"
                               ? "Bank"
                               : "E-Wallet"}
                           </span>

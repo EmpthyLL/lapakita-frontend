@@ -13,14 +13,10 @@ export function PaymentMethodDetail({
 
   const resolvedLogo =
     method.logo_url ||
-    (() => {
-      const allProviders = [
-        ...PAYOUT_PROVIDERS.banks,
-        ...PAYOUT_PROVIDERS.eWallets,
-      ];
-      const found = allProviders.find((p) => p.code === method.provider_code);
-      return found?.icon || "";
-    })();
+    PAYOUT_PROVIDERS[method.payout_type].find(
+      (provider) => provider.value === method.provider_code,
+    )?.icon ||
+    "";
 
   return (
     <div className="min-w-0 space-y-2.5 px-1 py-1">

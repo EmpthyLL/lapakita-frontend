@@ -86,6 +86,7 @@ export interface AutocompleteProps<
   searchKey?: keyof T;
   iconKey?: keyof T;
   groupKey?: keyof T;
+  groupOrder?: string[];
   selectionMode?: "single" | "multiple";
   defaultSelectedOptions?: T | T[];
   renderBadge?: (option: T, onRemove: () => void) => React.ReactNode;
@@ -120,6 +121,7 @@ export function Autocomplete<
   searchKey = "label" as keyof T,
   iconKey = "icon" as keyof T,
   groupKey,
+  groupOrder,
   selectionMode = "single",
   defaultSelectedOptions,
   renderBadge,
@@ -168,8 +170,10 @@ export function Autocomplete<
     options,
     asyncConfig,
     valueKey,
-    labelKey: searchKey,
+    labelKey,
+    searchKey,
     groupKey,
+    groupOrder,
     defaultSelectedOptions,
     selectionMode,
     debounceDelay,
@@ -212,7 +216,10 @@ export function Autocomplete<
 
       const listRect = listEl.getBoundingClientRect();
       const selectedRect = selectedEl.getBoundingClientRect();
-      const top = listEl.scrollTop + selectedRect.top - listRect.top;
+      const top = Math.max(
+        0,
+        listEl.scrollTop + selectedRect.top - listRect.top,
+      );
       const prefersReducedMotion = window.matchMedia(
         "(prefers-reduced-motion: reduce)",
       ).matches;

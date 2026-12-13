@@ -19,7 +19,6 @@ import {
 import {
   ColumnConfig,
   DataDisplayActionContext,
-  DataDisplayRenderer,
 } from "../constant";
 import { EmptyState, RowIndexBadge, SkeletonRows } from "../TableStates";
 
@@ -34,7 +33,6 @@ interface DisplayTableProps<TData> {
   formIsExpandable: boolean;
   detail?: SurfaceDetail<TData>;
   form?: SurfaceForm<TData>;
-  renderer: DataDisplayRenderer<TData>;
   activeDetail: {
     row?: TData;
     index?: number;
@@ -70,7 +68,6 @@ export function DisplayTable<TData>({
   formIsExpandable,
   detail,
   form,
-  renderer,
   activeDetail,
   activeForm,
   onRowClick,
@@ -79,8 +76,6 @@ export function DisplayTable<TData>({
 }: DisplayTableProps<TData>) {
   const fieldColumns = columns.fields ?? [];
   const actionColumns = columns.actions ?? [];
-  const CustomRow =
-    renderer.variant === "table" ? renderer.component : undefined;
   const totalColumnCount = fieldColumns.length + actionColumns.length + 1; // ditambah kolom checkbox/index
 
   return (
@@ -90,7 +85,6 @@ export function DisplayTable<TData>({
           <TableHeader>
             <TableRow className="border-b border-primary/15 bg-primary/5 hover:bg-primary/5">
               <TableHead className="w-10" />
-              {/* Render Field Headers */}
               {fieldColumns.map((fieldCol) => {
                 const Icon = fieldCol.icon;
                 return (
@@ -109,7 +103,6 @@ export function DisplayTable<TData>({
                 );
               })}
 
-              {/* Render Action Headers */}
               {actionColumns.map((actionCol, idx) => (
                 <TableHead
                   key={`action-head-${idx}`}
@@ -147,78 +140,82 @@ export function DisplayTable<TData>({
                   activeForm.type === "expandable";
                 return (
                   <Fragment key={String(row[rowKey])}>
-                    {CustomRow ? (
-                      <CustomRow
-                        row={row}
-                        index={index}
-                        action={rowActionCtx}
-                      />
-                    ) : (
-                      <TableRow
-                        className={cn(
-                          "group border-l-2 border-l-transparent transition-colors",
-                          "hover:border-l-primary hover:bg-primary/4",
-                          onRowClick && "cursor-pointer",
-                          index % 2 === 1 && "bg-secondary/20",
-                        )}
-                        onClick={() => onRowClick?.(row, index, rowActionCtx)}
-                        tabIndex={onRowClick ? 0 : undefined}
-                        role={onRowClick ? "button" : undefined}
-                      >
-                        <TableCell className="w-10">
-                          <div className="flex items-center gap-1">
-                            {detailIsExpandable && (
-                              <button
-                                type="button"
-                                aria-label="Toggle details"
-                                className="rounded p-1 text-muted-foreground transition-colors hover:bg-primary/10 hover:text-primary"
-                                onClick={(event) => {
-                                  event.stopPropagation();
-                                  openDetailExpandable(row, index);
-                                }}
-                              >
-                                <ChevronRight
-                                  className={cn(
-                                    "h-4 w-4 transition-transform duration-300",
-                                    isDetailExpanded && "rotate-90",
-                                  )}
-                                />
-                              </button>
-                            )}
-                            <RowIndexBadge index={index} />
+                    <TableRow
+                      className={cn(
+                        "group border-l-2 border-l-transparent transition-colors",
+                        "hover:border-l-primary hover:bg-primary/4",
+                        onRowClick && "cursor-pointer",
+                        index % 2 === 1 && "bg-secondary/20",
+                      )}
+                      onClick={() => onRowClick?.(row, index, rowActionCtx)}
+                      onKeyDown={(event) => {
+                        if (
+                          event.target === event.currentTarget &&
+                          (event.key === "Enter" || event.key === " ")
+                        ) {
+                          event.preventDefault();
+                          onRowClick?.(row, index, rowActionCtx);
+                        }
+                      }}
+                      tabIndex={onRowClick ? 0 : undefined}
+                      role={onRowClick ? "button" : undefined}
+                    >
+                      <TableCell className="w-10">
+                        <div className="flex items-center gap-1">
+                          {detailIsExpandable && (
+                            <button
+                              type="button"
+                              aria-label="Toggle details"
+                              className="rounded p-1 text-muted-foreground transition-colors hover:bg-primary/10 hover:text-primary"
+                              onClick={(event) => {
+                                event.stopPropagation();
+                                openDetailExpandable(row, index);
+                              }}
+                            >
+                              <ChevronRight
+                                className={cn(
+                                  "h-4 w-4 transition-transform duration-300",
+                                  isDetailExpanded && "rotate-90",
+                                )}
+                              />
+                            </button>
+                          )}
+                          <RowIndexBadge index={index} />
+                        </div>
+                      </TableCell>
+
+                      {fieldColumns.map((fieldCol) => {
+                        const val = row[fieldCol.key];
+                        return (
+                          <TableCell
+                            key={String(fieldCol.key)}
+                            className={fieldCol.className}
+                            onClick={(event) =>
+                              fieldCol.onCellClick?.(event, row, index)
+                            }
+                          >
+                            {fieldCol.render
+                              ? fieldCol.render(val, row, index)
+                              : String(val ?? "")}
+                          </TableCell>
+                        );
+                      })}
+
+                      {actionColumns.map((actionCol, colIdx) => (
+                        <TableCell
+                          key={`action-cell-${colIdx}`}
+                          className={cn(
+                            "w-24 text-right",
+                            actionCol.className,
+                          )}
+                          onClick={(event) => event.stopPropagation()}
+                        >
+                          <div className="flex justify-end">
+                            {actionCol.render(row, index, rowActionCtx)}
                           </div>
                         </TableCell>
-
-                        {fieldColumns.map((fieldCol) => {
-                          const val = row[fieldCol.key];
-                          return (
-                            <TableCell
-                              key={String(fieldCol.key)}
-                              className={fieldCol.className}
-                            >
-                              {fieldCol.render
-                                ? fieldCol.render(val, row, index)
-                                : String(val ?? "")}
-                            </TableCell>
-                          );
-                        })}
-
-                        {actionColumns.map((actionCol, colIdx) => (
-                          <TableCell
-                            key={`action-cell-${colIdx}`}
-                            className={cn(
-                              "w-24 text-right",
-                              actionCol.className,
-                            )}
-                            onClick={(event) => event.stopPropagation()}
-                          >
-                            <div className="flex justify-end">
-                              {actionCol.render(row, index, rowActionCtx)}
-                            </div>
-                          </TableCell>
-                        ))}
-                      </TableRow>
-                    )}
+                      ))}
+                    </TableRow>
 
                     {/* Expandable Detail Row */}
                     {detailIsExpandable && detail && detail.component && (

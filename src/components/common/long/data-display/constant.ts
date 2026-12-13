@@ -7,7 +7,7 @@ import {
   LucideIcon,
   SlidersHorizontal,
 } from "lucide-react";
-import { ComponentType, ReactNode } from "react";
+import { ComponentType, MouseEvent, ReactNode } from "react";
 import { IconValue } from "../../input/OptionIcon";
 import { ConfirmDialogOptions, SurfaceType } from "../../SurfaceRenderer";
 
@@ -19,7 +19,7 @@ export interface FilterOption<TData> {
 }
 
 export interface BaseColumnDef {
-  header?: string;
+  header?: ReactNode;
   icon?: LucideIcon;
   className?: string;
   primary?: boolean;
@@ -36,6 +36,11 @@ export type FieldColumnDef<
     row: TData,
     index: number,
   ) => ReactNode;
+  onCellClick?: (
+    event: MouseEvent<HTMLTableCellElement>,
+    row: TData,
+    index: number,
+  ) => void;
 };
 
 export interface DataDisplayActionContext<TData> {
@@ -134,20 +139,27 @@ type RendererContent<TData, TComponent> =
       columns: ColumnDef<TData>[];
     };
 
-export type DataDisplayRenderer<TData> = RendererContent<
-  TData,
-  ComponentType<DataDisplayActionProps<TData>>
-> &
-  (
-    | {
-        variant: "card";
-        cardColumns?: DataDisplayCardColumns;
-      }
-    | {
-        variant: "list" | "table";
-        cardColumns?: never;
-      }
-  );
+export type DataDisplayRenderer<TData> =
+  | (RendererContent<
+      TData,
+      ComponentType<DataDisplayActionProps<TData>>
+    > & {
+      variant: "card";
+      cardColumns?: DataDisplayCardColumns;
+    })
+  | (RendererContent<
+      TData,
+      ComponentType<DataDisplayActionProps<TData>>
+    > & {
+      variant: "list";
+      cardColumns?: never;
+    })
+  | {
+      variant: "table";
+      columns: ColumnDef<TData>[];
+      component?: never;
+      cardColumns?: never;
+    };
 
 export interface DataDisplayToolbarActionContext<TData> {
   openCreate: (type?: SurfaceType) => void;

@@ -435,7 +435,6 @@ export function DataDisplay<TData, TParams extends BasePaginationQuery>({
           activeForm={activeForm}
           onRowClick={onRowClick}
           getActionContext={getActionContext}
-          renderer={renderer}
           openDetailExpandable={(row, index) =>
             getActionContext(row, index).openDetail("expandable")
           }

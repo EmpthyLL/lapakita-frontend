@@ -48,7 +48,7 @@ export function useInfiniteSearch<
   onError,
 }: UseInfiniteSearchProps<TData, TQuery, TOutput>) {
   const formattedSelectedId = React.useMemo(() => {
-    if (!selected_id) return undefined;
+    if (selected_id == null) return undefined;
     if (Array.isArray(selected_id)) {
       if (selected_id.length === 0) return undefined;
       return selected_id.map(String).join(",");
@@ -73,6 +73,7 @@ export function useInfiniteSearch<
       loadMode === "none" ? undefined : initialPageParam,
       loadMode,
       queryParams,
+      formattedSelectedId,
     ],
     queryFn: async ({ pageParam = initialPageParam }) => {
       try {
