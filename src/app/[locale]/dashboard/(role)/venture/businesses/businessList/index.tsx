@@ -21,7 +21,7 @@ export default function BusinessList() {
     queryFn: getBusinesses,
     queryKey: (params) => ["businesses", params],
     searchKey: "search",
-    searchPlaceholder: "Cari nama bisnis...",
+    searchPlaceholder: "Search businesses...",
     defaultParams: { page: 1 },
   };
 
@@ -34,12 +34,12 @@ export default function BusinessList() {
         showFilter
         showCount
         onRowClick={(row) => {
-          router.push(`/dashboard/business/${row.id}`);
+          router.push(`/dashboard/venture/businesses/${row.id}`);
         }}
         form={{
           type: "dialog",
           title: "Business Management",
-          description: "Kelola data bisnis untuk masuk ke business mode.",
+          description: "Manage business data to enter business mode.",
           component: BusinessForm,
           size: "md",
         }}

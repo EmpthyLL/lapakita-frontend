@@ -38,7 +38,16 @@ export interface NavItem {
   role?: Role;
 }
 
-// ── 1. MAIN DASHBOARD NAV (DITAMBAHKAN NOTIFIKASI DI TIAP ROLE) ────────────────
+export function stripLocalePrefix(pathname: string): string {
+  const segments = pathname.split("/").filter(Boolean);
+  const dashboardIdx = segments.findIndex(
+    (seg) => seg.toLowerCase() === "dashboard",
+  );
+  if (dashboardIdx === -1) return pathname;
+  return "/" + segments.slice(dashboardIdx).join("/");
+}
+
+// ── 1. MAIN DASHBOARD NAV ──────────────────────────────────────────────────
 export const DASHBOARD_NAV: Record<Role, NavItem[]> = {
   venture: [
     {
@@ -158,7 +167,7 @@ export const DASHBOARD_NAV: Record<Role, NavItem[]> = {
   ],
 };
 
-// ── 2. WALLET & FINANCIAL NAV (5 ITEMS - ALERTS DI PALING BAWAH) ─────────────
+// ── 2. WALLET & FINANCIAL NAV ──────────────────────────────────────────────
 export const WALLET_NAV: NavItem[] = [
   {
     label: "Wallet Overview",
@@ -192,7 +201,7 @@ export const WALLET_NAV: NavItem[] = [
   },
 ];
 
-// ── 3. SETTINGS NAV (6 WEB / 5 MOBILE - NOTIFIKASI DI PALING BAWAH) ──────────
+// ── 3. SETTINGS NAV ────────────────────────────────────────────────────────
 export const SETTINGS_NAV: NavItem[] = [
   {
     label: "General Profile",
@@ -232,9 +241,26 @@ export const SETTINGS_NAV: NavItem[] = [
   },
 ];
 
-// ── 4. BUSINESS WORKSPACE NAV (POS & PROCUREMENT) ──────────────────────────
+// ── 4. BUSINESS WORKSPACE NAV ──────────────────────────────────────────────
+export const BUSINESS_LIST_HREF = "/dashboard/venture/businesses";
+
+export function extractBusinessId(pathname: string): string | null {
+  const cleanPath = stripLocalePrefix(pathname);
+  const segments = cleanPath.split("/").filter(Boolean);
+  // Pola: ["dashboard", "venture", "businesses", ":id", ...]
+  if (
+    segments[0] === "dashboard" &&
+    segments[1] === "venture" &&
+    segments[2] === "businesses" &&
+    segments[3]
+  ) {
+    return segments[3];
+  }
+  return null;
+}
+
 export function getBusinessWorkspaceNav(businessId: string): NavItem[] {
-  const base = `/dashboard/business/${businessId}`;
+  const base = `/dashboard/venture/businesses/${businessId}`;
   return [
     {
       label: "Business Overview",
@@ -261,27 +287,18 @@ export function getBusinessWorkspaceNav(businessId: string): NavItem[] {
       icon: Boxes,
     },
     {
-      label: "Team & Permissions",
-      mobileLabel: "Team",
-      href: `${base}/team`,
+      label: "Staff & Permissions",
+      mobileLabel: "Staff",
+      href: `${base}/Staff`,
       icon: Users,
     },
     {
       label: "Supplier Marketplace",
-      mobileLabel: "Supplier",
+      mobileLabel: "Marketplace",
       href: `${base}/marketplace`,
       icon: Store,
     },
   ];
-}
-
-export const BUSINESS_LIST_HREF = "/dashboard/venture/businesses";
-
-export function extractBusinessId(pathname: string): string | null {
-  const segments = pathname.split("/").filter(Boolean);
-  const bizIdx = segments.findIndex((seg) => seg === "business");
-  if (bizIdx === -1) return null;
-  return segments[bizIdx + 1] ?? null;
 }
 
 // ── 5. FOOTER NAV ──────────────────────────────────────────────────────────

@@ -7,6 +7,7 @@ import {
   UpdateBusinessFrontValues,
 } from "../schema/business/business_front";
 import { CreateBusinessValues } from "../schema/business/create_business";
+import { BusinessDetailOverviewResponse } from "../schema/business/get_business_detail";
 import {
   GetBusinessListResponse,
   ListBusinessQueryParams,
@@ -21,6 +22,15 @@ export async function getBusinesses(
   const response = await api.get<GetBusinessListResponse>("/businesses", {
     params,
   });
+  return response.data;
+}
+
+export async function getBusinessDetail(
+  id: string,
+): Promise<BusinessDetailOverviewResponse> {
+  const response = await api.get<BusinessDetailOverviewResponse>(
+    `/businesses/${id}`,
+  );
   return response.data;
 }
 
@@ -73,19 +83,9 @@ export async function updateBusinessFront(
   frontId: string,
   payload: UpdateBusinessFrontValues,
 ): Promise<BusinessFrontResponse> {
-  const normalizedPayload: UpdateBusinessFrontValues = {
-    ...payload,
-    ...(payload.store_url !== undefined
-      ? {
-          store_url: payload.store_url?.trim()
-            ? payload.store_url.trim()
-            : null,
-        }
-      : {}),
-  };
   const response = await api.patch<BusinessFrontResponse>(
     `/businesses/front/${frontId}`,
-    normalizedPayload,
+    payload,
   );
   return response.data;
 }

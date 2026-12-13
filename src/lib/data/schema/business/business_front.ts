@@ -60,7 +60,7 @@ export const updateBusinessFrontSchema = z.object({
     .min(2, "Store name must be at least 2 characters")
     .max(255, "Store name must be at most 255 characters")
     .optional(),
-  store_url: z.string().optional(),
+  store_url: z.string().url("Invalid URL format").optional(),
   is_active: z.boolean().optional(),
 });
 

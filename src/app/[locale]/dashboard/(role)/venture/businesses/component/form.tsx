@@ -59,7 +59,7 @@ export function BusinessForm({
     defaultValues: {
       business_type_id: "",
       name: row?.name ?? "",
-      logo_url: row?.logo_url ?? null,
+      logo_url: row?.logo_url ?? "",
     },
   });
 
@@ -68,7 +68,7 @@ export function BusinessForm({
       const payload: CreateBusinessValues = {
         business_type_id: values.business_type_id,
         name: values.name,
-        logo_url: values.logo_url?.trim() ? values.logo_url.trim() : null,
+        logo_url: values.logo_url,
       };
 
       if (isEdit && row) {
@@ -127,8 +127,8 @@ export function BusinessForm({
                   valueKey="id"
                   labelKey="label"
                   groupKey="group_name"
-                  placeholder="Cari atau pilih business type..."
-                  emptyText="Business type tidak ditemukan."
+                  placeholder="Search business types..."
+                  emptyText="No business types found."
                   showClearButton
                   size="md"
                 />

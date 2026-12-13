@@ -28,18 +28,18 @@ import {
   WALLET_NAV,
   extractBusinessId,
   getBusinessWorkspaceNav,
+  stripLocalePrefix,
 } from "./DashboardNav";
 
-function isNavActive(pathname: string, href: string) {
-  return pathname === href || pathname.endsWith(href);
+function isNavActive(cleanPath: string, href: string, isRootItem: boolean) {
+  if (isRootItem) {
+    return cleanPath === href;
+  }
+  return cleanPath === href || cleanPath.startsWith(`${href}/`);
 }
 
-function isFooterActive(pathname: string, href: string) {
-  if (href === "/dashboard") {
-    return pathname === "/dashboard";
-  }
-
-  return pathname === href || pathname.startsWith(`${href}/`);
+function isFooterActive(cleanPath: string, href: string) {
+  return cleanPath === href || cleanPath.startsWith(`${href}/`);
 }
 
 const ROLE_THEME_CLASSES: Record<Role, { active: string; hover: string }> = {
@@ -67,6 +67,7 @@ export function DashboardSidebar({
   setMobileOpen,
 }: DashboardSidebarProps) {
   const pathname = usePathname();
+  const cleanPath = stripLocalePrefix(pathname);
   const [collapsed, setCollapsed] = useState(false);
 
   const { activeRole, isWalletPage, isSettingsPage, session } =
@@ -75,9 +76,9 @@ export function DashboardSidebar({
   const sessionActiveRole =
     (session?.user?.activeRole as Role) || activeRole || "venture";
 
-  const businessId = extractBusinessId(pathname);
+  const businessId = extractBusinessId(cleanPath);
   const isBusinessPage = Boolean(businessId);
-  const isGeneralPage = isWalletPage || isSettingsPage;
+  const isGeneralPage = !isBusinessPage && (isWalletPage || isSettingsPage);
 
   let rawNavItems = DASHBOARD_NAV[activeRole] ?? DASHBOARD_NAV.venture;
   let sectionLabel =
@@ -141,7 +142,6 @@ export function DashboardSidebar({
       )}
 
       <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
-        {/* Item pertama khusus mode Business: Back ke daftar business */}
         {isBusinessPage && (
           <div className="mb-3 pb-3 border-b border-border">
             {(() => {
@@ -216,8 +216,8 @@ export function DashboardSidebar({
           </div>
         )}
 
-        {navItems.map((item) => {
-          const active = isNavActive(pathname, item.href);
+        {navItems.map((item, idx) => {
+          const active = isNavActive(cleanPath, item.href, idx === 0);
 
           const roleTheme = ROLE_THEME_CLASSES[
             isBusinessPage ? "venture" : activeRole
@@ -264,7 +264,7 @@ export function DashboardSidebar({
 
       <div className="space-y-1 border-t border-border px-3 py-4">
         {DASHBOARD_FOOTER_NAV.map((item) => {
-          const active = isFooterActive(pathname, item.href);
+          const active = isFooterActive(cleanPath, item.href);
           const linkEl = (
             <Link
               href={item.href}

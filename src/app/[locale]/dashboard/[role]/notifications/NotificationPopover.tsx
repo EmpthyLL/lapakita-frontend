@@ -162,8 +162,10 @@ export function NotificationPopover() {
       </PopoverTrigger>
 
       <PopoverContent
-        align="end"
-        className="w-[calc(100vw-2rem)] sm:w-88 p-0 z-60 shadow-xl rounded-2xl border-border/80 overflow-hidden bg-background mx-2 sm:mx-0"
+        align="center"
+        sideOffset={8}
+        collisionPadding={8}
+        className="w-[calc(100vw-1rem)] max-w-none sm:w-88 sm:max-w-sm p-0 z-60 shadow-xl rounded-2xl border-border/80 overflow-hidden bg-background"
       >
         <div className="flex items-center justify-between border-b border-border/60 bg-secondary/20 px-3.5 sm:px-4 py-3">
           <div className="flex min-w-0 items-center gap-2">

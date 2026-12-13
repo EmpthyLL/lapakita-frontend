@@ -27,6 +27,13 @@ interface RoleSelectPopoverProps {
   showGeneral?: boolean;
 }
 
+const ACTIVE_BORDER_RING: Record<RoleAndAll, string> = {
+  all: "border-border ring-2 ring-ring/20",
+  venture: "border-venture ring-2 ring-venture/20",
+  owner: "border-owner ring-2 ring-owner/20",
+  supplier: "border-supplier ring-2 ring-supplier/20",
+};
+
 export function RoleSelectPopover({
   value,
   onChange,
@@ -60,6 +67,8 @@ export function RoleSelectPopover({
   );
 
   const currentConfig = ROLES_CONFIG[value] ?? ROLES_CONFIG.venture;
+  const activeBorderRing =
+    ACTIVE_BORDER_RING[value] ?? ACTIVE_BORDER_RING.venture;
   const isGeneral = value === "all";
 
   const roles: RoleAndAll[] = showGeneral
@@ -79,7 +88,7 @@ export function RoleSelectPopover({
             className={cn(
               "size-9 shrink-0 rounded-lg border-border text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground",
               !isGeneral && currentConfig.borderClass,
-              open && "ring-2 ring-primary/20",
+              open && activeBorderRing,
               className,
             )}
           >
@@ -147,7 +156,7 @@ export function RoleSelectPopover({
               isGeneral
                 ? "border-border text-foreground"
                 : currentConfig.borderClass,
-              open && "ring-2 ring-primary/20",
+              open && activeBorderRing,
               className,
             )}
           >
@@ -295,7 +304,7 @@ export function RoleSelectPopover({
           className={cn(
             "flex h-11 w-full cursor-pointer items-center justify-between gap-2 px-3.5 text-xs font-semibold outline-none transition-all duration-150 shadow-none border bg-background border-border hover:bg-secondary/50",
             !isGeneral && currentConfig.borderClass,
-            open && "ring-2 ring-primary/20",
+            open && activeBorderRing,
             className,
           )}
         >

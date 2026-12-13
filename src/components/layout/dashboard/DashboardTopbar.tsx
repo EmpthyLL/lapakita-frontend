@@ -15,8 +15,10 @@ import {
 } from "@/components/ui/menubar";
 import { useRoleContext } from "@/hooks/use-role-context";
 import { getCountryFlag } from "@/lib/countries";
+import { getBusinessDetail } from "@/lib/data/api/business";
 import { cn } from "@/lib/utils";
 import { Role, RoleAndAll } from "@/types";
+import { useQuery } from "@tanstack/react-query";
 import {
   ArrowLeft,
   ChevronDown,
@@ -30,7 +32,11 @@ import { signOut } from "next-auth/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { NotificationPopover } from "../../../app/[locale]/dashboard/[role]/notifications/NotificationPopover";
-import { BUSINESS_LIST_HREF, extractBusinessId } from "./DashboardNav";
+import {
+  BUSINESS_LIST_HREF,
+  extractBusinessId,
+  stripLocalePrefix,
+} from "./DashboardNav";
 
 interface DashboardTopbarProps {
   userName?: string;
@@ -65,52 +71,45 @@ const getRoleThemeClasses = (role: Role) => {
   }
 };
 
-function useBreadcrumb(pathname: string, businessId: string | null) {
-  const segments = pathname.split("/").filter(Boolean);
-  const dashboardIdx = segments.findIndex(
-    (s) => s.toLowerCase() === "dashboard",
-  );
-  const filteredSegments =
-    dashboardIdx !== -1 ? segments.slice(dashboardIdx + 1) : segments;
+function formatSegmentLabel(seg: string) {
+  return seg
+    .replace(/[_-]/g, " ")
+    .split(" ")
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(" ");
+}
 
-  // Mode Business: mulai dari [id] sebagai "Overview", lalu sub-route berikutnya
-  if (businessId && filteredSegments[0]?.toLowerCase() === "business") {
-    const bizSegments = filteredSegments.slice(1); // [businessId, ...subpages]
-    const baseOffset = dashboardIdx !== -1 ? dashboardIdx + 2 : 1;
+function useBreadcrumb(
+  cleanPath: string,
+  businessId: string | null,
+  businessName?: string,
+) {
+  const segments = cleanPath.split("/").filter(Boolean);
 
-    return bizSegments.map((seg, i) => {
-      const cleanedLabel =
-        i === 0
-          ? "Overview"
-          : seg
-              .replace(/[_-]/g, " ")
-              .split(" ")
-              .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-              .join(" ");
+  if (businessId) {
+    const businessesIdx = segments.findIndex((s) => s === "businesses");
+    if (businessesIdx !== -1 && segments[businessesIdx + 1]) {
+      const subPages = segments.slice(businessesIdx + 2);
+      const baseHref = `/dashboard/venture/businesses/${businessId}`;
 
-      return {
-        label: cleanedLabel,
-        href: "/" + segments.slice(0, baseOffset + i + 1).join("/"),
-      };
-    });
+      return [
+        {
+          label: businessName || "Overview",
+          href: baseHref,
+        },
+        ...subPages.map((seg, i) => ({
+          label: formatSegmentLabel(seg),
+          href: `${baseHref}/${subPages.slice(0, i + 1).join("/")}`,
+        })),
+      ];
+    }
   }
 
-  return filteredSegments.map((seg, i) => {
-    const isRoleRoot = i === 0;
-    const cleanedLabel = isRoleRoot
-      ? "Dashboard"
-      : seg
-          .replace(/[_-]/g, " ")
-          .split(" ")
-          .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-          .join(" ");
-
-    const baseOffset = dashboardIdx !== -1 ? dashboardIdx + 1 : 0;
-    return {
-      label: cleanedLabel,
-      href: "/" + segments.slice(0, baseOffset + i + 1).join("/"),
-    };
-  });
+  const filteredSegments = segments.slice(1); // strip "dashboard"
+  return filteredSegments.map((seg, i) => ({
+    label: i === 0 ? "Dashboard" : formatSegmentLabel(seg),
+    href: "/dashboard/" + filteredSegments.slice(0, i + 1).join("/"),
+  }));
 }
 
 export function DashboardTopbar({
@@ -118,9 +117,22 @@ export function DashboardTopbar({
   userAvatarUrl: propAvatarUrl,
 }: DashboardTopbarProps) {
   const pathname = usePathname();
-  const businessId = extractBusinessId(pathname);
+  const cleanPath = stripLocalePrefix(pathname);
+  const businessId = extractBusinessId(cleanPath);
   const isBusinessPage = Boolean(businessId);
-  const breadcrumb = useBreadcrumb(pathname, businessId);
+
+  const { data: businessDetail } = useQuery({
+    queryKey: ["business-detail", businessId],
+    queryFn: () => getBusinessDetail(businessId!),
+    enabled: isBusinessPage && Boolean(businessId),
+    staleTime: 60_000,
+  });
+
+  const breadcrumb = useBreadcrumb(
+    cleanPath,
+    businessId,
+    businessDetail?.profile?.name,
+  );
 
   const {
     activeRole: detectedRole,
@@ -177,23 +189,24 @@ export function DashboardTopbar({
   };
 
   return (
-    <header className="sticky top-0 z-40 flex h-16 items-center justify-between border-b border-border bg-background/95 px-4 sm:px-6 backdrop-blur">
-      <div className="flex items-center gap-3 min-w-0">
-        {/* Tombol Back khusus di halaman Business Workspace */}
+    <header className="sticky top-0 z-40 flex h-16 items-center justify-between gap-2 border-b border-border bg-background/95 px-3 sm:px-6 backdrop-blur">
+      <div className="flex flex-1 items-center gap-2 min-w-0">
         {isBusinessPage && (
-          <Link href={BUSINESS_LIST_HREF} aria-label="Back to Businesses">
+          <Link
+            href={BUSINESS_LIST_HREF}
+            aria-label="Back to Businesses"
+            className="md:hidden shrink-0"
+          >
             <Button
-              variant="outline"
-              size="sm"
-              className="h-8 gap-1.5 rounded-lg px-2.5 text-xs shrink-0"
+              variant="ghost"
+              size="icon"
+              className="h-8 w-8 rounded-lg text-muted-foreground hover:text-foreground"
             >
-              <ArrowLeft className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Back</span>
+              <ArrowLeft className="h-4 w-4" />
             </Button>
           </Link>
         )}
 
-        {/* BREADCRUMB: Hanya tampil di Web (hidden di mobile) */}
         <nav className="hidden md:flex items-center gap-1.5 text-sm text-muted-foreground truncate">
           {breadcrumb.map((crumb, i) => (
             <span
@@ -218,7 +231,7 @@ export function DashboardTopbar({
         </nav>
       </div>
 
-      <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      <div className="flex items-center gap-1 sm:gap-2 shrink-0">
         <LanguageSwitcher showLabel={false} />
 
         <NotificationPopover />

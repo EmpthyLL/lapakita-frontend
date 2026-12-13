@@ -5,7 +5,7 @@ import { useMutation } from "@tanstack/react-query";
 import { LogIn } from "lucide-react";
 import { signIn } from "next-auth/react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 
 import { GoogleButton } from "@/components/common/GoogleButton";
@@ -28,6 +28,7 @@ import { AuthDivider } from "../AuthDivider";
 import { AuthShell } from "../AuthShell";
 
 export default function LoginPage() {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const requestedCallback = searchParams.get("callback") || "/dashboard";
   const callback =
@@ -48,15 +49,22 @@ export default function LoginPage() {
       const authData = res.data;
 
       if (authData) {
-        await signIn("credentials", {
+        const signInResult = await signIn("credentials", {
           accessToken: authData.access_token,
           refreshToken: authData.refresh_token,
           userData: JSON.stringify(authData.user),
-          callbackUrl: callback,
-          redirect: true,
+          redirectTo: callback,
+          redirect: false,
         });
 
+        if (signInResult?.error) {
+          handleError(signInResult.error);
+          return;
+        }
+
         if (res.message) showToast.success(res.message);
+        router.replace(callback);
+        router.refresh();
       }
     },
     onError: handleError,

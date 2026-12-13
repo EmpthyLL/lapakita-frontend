@@ -5,23 +5,23 @@ import {
   MobileBottomNav,
 } from "@/components/common/MobileBottomNav";
 import { useRoleContext } from "@/hooks/use-role-context";
-import { ArrowLeft } from "lucide-react";
 import { usePathname } from "next/navigation";
 import {
-  BUSINESS_LIST_HREF,
   DASHBOARD_NAV,
   NavItem,
   SETTINGS_NAV,
   WALLET_NAV,
   extractBusinessId,
   getBusinessWorkspaceNav,
+  stripLocalePrefix,
 } from "./DashboardNav";
 
 export function DashboardMobileBottomNav() {
   const pathname = usePathname();
+  const cleanPath = stripLocalePrefix(pathname);
   const { activeRole, isWalletPage, isSettingsPage } = useRoleContext();
 
-  const businessId = extractBusinessId(pathname);
+  const businessId = extractBusinessId(cleanPath);
   const isBusinessPage = Boolean(businessId);
 
   let items: NavItem[] = DASHBOARD_NAV[activeRole] || DASHBOARD_NAV.venture;
@@ -36,12 +36,13 @@ export function DashboardMobileBottomNav() {
     items = items.filter((item) => !item.href.includes("/notifications"));
   }
 
-  const mappedItems: BottomNavItem[] = items.map((item) => {
+  const bottomItems: BottomNavItem[] = items.map((item) => {
     const isRoot =
       item.href === `/dashboard/${activeRole}` ||
       item.href === "/dashboard/wallet" ||
       item.href === "/dashboard/settings" ||
-      (isBusinessPage && item.href === `/dashboard/business/${businessId}`);
+      (isBusinessPage &&
+        item.href === `/dashboard/venture/businesses/${businessId}`);
 
     return {
       label: item.mobileLabel,
@@ -49,25 +50,13 @@ export function DashboardMobileBottomNav() {
       icon: item.icon,
       matchPrefixes: isRoot
         ? []
-        : pathname === item.href || pathname.endsWith(item.href)
+        : cleanPath === item.href || cleanPath.startsWith(`${item.href}/`)
           ? [item.href]
           : undefined,
     };
   });
 
-  const bottomItems: BottomNavItem[] = isBusinessPage
-    ? [
-        {
-          label: "Back",
-          href: BUSINESS_LIST_HREF,
-          icon: ArrowLeft,
-          matchPrefixes: [],
-        },
-        ...mappedItems,
-      ]
-    : mappedItems;
-
-  const isGeneralPage = isWalletPage || isSettingsPage;
+  const isGeneralPage = !isBusinessPage && (isWalletPage || isSettingsPage);
 
   return (
     <MobileBottomNav
