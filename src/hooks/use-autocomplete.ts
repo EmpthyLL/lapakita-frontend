@@ -141,12 +141,32 @@ export function useAutocomplete<
 
   const groupedOptions = React.useMemo(() => {
     if (!groupKey) return null;
-    const groups = new Map<string, TData[]>();
-    for (const option of filteredOptions) {
-      const groupLabel = String(option[groupKey] ?? "").trim();
-      if (!groups.has(groupLabel)) groups.set(groupLabel, []);
-      groups.get(groupLabel)!.push(option);
-    }
+    type OptionSection = {
+      label: string;
+      options: TData[];
+      firstIndex: number;
+    };
+
+    const sections: OptionSection[] = [];
+    const groups = new Map<string, OptionSection>();
+
+    filteredOptions.forEach((option, index) => {
+      const rawGroup = option[groupKey];
+      const groupLabel = rawGroup == null ? "" : String(rawGroup).trim();
+      if (!groupLabel) {
+        sections.push({ label: "", options: [option], firstIndex: index });
+        return;
+      }
+
+      let section = groups.get(groupLabel);
+      if (!section) {
+        section = { label: groupLabel, options: [], firstIndex: index };
+        groups.set(groupLabel, section);
+        sections.push(section);
+      }
+      section.options.push(option);
+    });
+
     const groupOrderIndex = new Map(
       (groupOrder ?? []).map((group, index) => [
         group.toLocaleLowerCase(),
@@ -154,28 +174,27 @@ export function useAutocomplete<
       ]),
     );
 
-    return Array.from(groups.entries())
-      .map(([group, options]) => [
-        group,
-        [...options].sort((a, b) =>
-          String(a[labelKey] ?? "").localeCompare(
-            String(b[labelKey] ?? ""),
-            undefined,
-            { sensitivity: "base" },
-          ),
-        ),
-      ] as [string, TData[]])
-      .sort(([a], [b]) => {
-        const orderA = groupOrderIndex.get(a.toLocaleLowerCase());
-        const orderB = groupOrderIndex.get(b.toLocaleLowerCase());
-        if (orderA !== undefined || orderB !== undefined) {
-          if (orderA === undefined) return 1;
-          if (orderB === undefined) return -1;
-          if (orderA !== orderB) return orderA - orderB;
-        }
-        return a.localeCompare(b, undefined, { sensitivity: "base" });
-      });
-  }, [filteredOptions, groupKey, groupOrder, labelKey]);
+    const orderedGroups = Array.from(groups.values()).sort((a, b) => {
+      const orderA = groupOrderIndex.get(a.label.toLocaleLowerCase());
+      const orderB = groupOrderIndex.get(b.label.toLocaleLowerCase());
+      if (orderA !== undefined || orderB !== undefined) {
+        if (orderA === undefined) return 1;
+        if (orderB === undefined) return -1;
+        if (orderA !== orderB) return orderA - orderB;
+      }
+      return a.firstIndex - b.firstIndex;
+    });
+
+    let groupIndex = 0;
+    return sections.map((section) => {
+      if (!section.label) {
+        return [section.label, section.options] as [string, TData[]];
+      }
+
+      const orderedGroup = orderedGroups[groupIndex++];
+      return [orderedGroup.label, orderedGroup.options] as [string, TData[]];
+    });
+  }, [filteredOptions, groupKey, groupOrder]);
 
   const handleClearSearch = (e: React.MouseEvent) => {
     e.stopPropagation();

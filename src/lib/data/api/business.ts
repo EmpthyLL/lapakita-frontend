@@ -7,7 +7,10 @@ import {
   UpdateBusinessFrontValues,
 } from "../schema/business/business_front";
 import { CreateBusinessValues } from "../schema/business/create_business";
-import { BusinessDetailOverviewResponse } from "../schema/business/get_business_detail";
+import {
+  BusinessDetailOverviewResponse,
+  GetBusinessDetailApiResponse,
+} from "../schema/business/get_business_detail";
 import {
   GetBusinessListResponse,
   ListBusinessQueryParams,
@@ -28,10 +31,10 @@ export async function getBusinesses(
 export async function getBusinessDetail(
   id: string,
 ): Promise<BusinessDetailOverviewResponse> {
-  const response = await api.get<BusinessDetailOverviewResponse>(
+  const response = await api.get<GetBusinessDetailApiResponse>(
     `/businesses/${id}`,
   );
-  return response.data;
+  return response.data.data;
 }
 
 export async function createBusiness(payload: CreateBusinessValues) {

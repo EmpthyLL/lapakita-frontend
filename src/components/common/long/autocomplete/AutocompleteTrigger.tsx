@@ -101,15 +101,21 @@ export const AutocompleteTrigger = React.forwardRef<
         "flex w-full cursor-pointer items-center gap-2 overflow-hidden",
         s.trigger,
         triggerClass,
+        renderTriggerAsCustom && "h-auto",
       )}
     >
-      <div className="flex min-w-0 flex-1 items-center gap-2 text-start truncate">
+      <div
+        className={cn(
+          "flex min-w-0 flex-1 items-center gap-2 text-start",
+          !renderTriggerAsCustom && "truncate",
+        )}
+      >
         {isLoading && (
           <Loader2 className="h-5 w-5 shrink-0 animate-spin text-muted-foreground" />
         )}
 
         {render && selectedOption && !open && renderTriggerAsCustom ? (
-          <div className="flex-1 min-w-0 truncate">
+          <div className="flex min-w-0 flex-1 items-center">
             {render(selectedOption)}
           </div>
         ) : (

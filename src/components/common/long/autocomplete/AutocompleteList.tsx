@@ -199,19 +199,25 @@ export function AutocompleteList<T extends Record<string, any>>({
                 {emptyText}
               </CommandEmpty>
             ) : groupedOptions ? (
-              groupedOptions.map(([groupLabel, groupOptions]) => (
-                <CommandGroup
-                  key={groupLabel}
-                  heading={
-                    <span className="px-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                      {groupLabel}
-                    </span>
-                  }
-                  className="p-0 **:[[cmdk-group-heading]]:px-2 **:[[cmdk-group-heading]]:py-1.5"
-                >
-                  {groupOptions.map((option) => renderOptionRow(option, true))}
-                </CommandGroup>
-              ))
+              groupedOptions.flatMap(([groupLabel, groupOptions]) =>
+                groupLabel ? (
+                  <CommandGroup
+                    key={groupLabel}
+                    heading={
+                      <span className="px-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                        {groupLabel}
+                      </span>
+                    }
+                    className="p-0 **:[[cmdk-group-heading]]:px-2 **:[[cmdk-group-heading]]:py-1.5"
+                  >
+                    {groupOptions.map((option) =>
+                      renderOptionRow(option, true),
+                    )}
+                  </CommandGroup>
+                ) : (
+                  groupOptions.map((option) => renderOptionRow(option, false))
+                ),
+              )
             ) : (
               <CommandGroup className="p-0">
                 {filteredOptions.map((option) =>

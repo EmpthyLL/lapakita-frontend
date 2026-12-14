@@ -122,7 +122,6 @@ export function PaymentMethodForm({
                   valueKey="value"
                   labelKey="label"
                   searchKey="label"
-                  iconKey="icon"
                   placeholder="Cari atau pilih bank/e-wallet..."
                   emptyText="Provider tidak ditemukan."
                   showClearButton

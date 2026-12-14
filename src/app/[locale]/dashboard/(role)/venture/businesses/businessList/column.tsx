@@ -10,8 +10,8 @@ import {
 import { Business } from "@/lib/data/schema/business/list_business";
 import { cn } from "@/lib/utils";
 import { Building2, Calendar, ExternalLink, Store, Tag } from "lucide-react";
+import { getPlatformMeta } from "../[id]/component/config";
 import { BusinessRowActions } from "./rowAction";
-import { getPlatformMeta } from "../component/config";
 
 function formatCreatedAt(date: string | undefined) {
   if (!date) return "-";

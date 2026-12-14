@@ -1,3 +1,5 @@
+import { ResponseData } from "../base";
+
 export interface BusinessProfileResponse {
   id: string;
   name: string;
@@ -92,3 +94,6 @@ export interface BusinessDetailOverviewResponse {
   profile: BusinessProfileResponse;
   overview: BusinessOverviewMetrics;
 }
+
+export type GetBusinessDetailApiResponse =
+  ResponseData<BusinessDetailOverviewResponse>;

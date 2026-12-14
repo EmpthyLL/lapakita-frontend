@@ -5,7 +5,7 @@ export interface PlatformMeta {
   value: string;
   label: string;
   logo: string | LucideIcon;
-  group: string;
+  group?: string;
 }
 
 const platformLogo = (name: string) => `/img/platform/${name}.svg`;
@@ -14,7 +14,6 @@ const otherPlatform = {
   value: "other",
   label: "Other",
   logo: MoreHorizontal,
-  group: "Other",
 } as const;
 
 export const BUSINESS_FRONT_PLATFORMS = [
@@ -22,8 +21,8 @@ export const BUSINESS_FRONT_PLATFORMS = [
     value: "offline_stall",
     label: "Offline Stall",
     logo: Store,
-    group: "Offline",
   },
+  { value: "website", label: "Website", logo: Globe },
   {
     value: "shopee",
     label: "Shopee",
@@ -150,14 +149,11 @@ export const BUSINESS_FRONT_PLATFORMS = [
     logo: platformLogo("google_business"),
     group: "Social",
   },
-  { value: "website", label: "Website", logo: Globe, group: "Website" },
   otherPlatform,
 ] as const satisfies readonly PlatformMeta[];
 
 export type BusinessFrontPlatform =
   (typeof BUSINESS_FRONT_PLATFORMS)[number]["value"];
-export type PlatformGroup =
-  (typeof BUSINESS_FRONT_PLATFORMS)[number]["group"];
 
 const PLATFORM_VALUES = BUSINESS_FRONT_PLATFORMS.map(({ value }) => value);
 

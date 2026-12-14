@@ -1,7 +1,7 @@
 "use client";
 
 import { cn } from "@/lib/utils";
-import { Check } from "lucide-react";
+import { Check, Info } from "lucide-react";
 import { STALL_PERMANENCE_TABS } from "./constants/permanance";
 import { StallPermanenceType } from "./constants/types";
 
@@ -19,36 +19,71 @@ export function StallPermanenceTabs({
   const active = STALL_PERMANENCE_TABS.find((t) => t.value === value);
 
   if (mode === "compact") {
-    return (
-      <div className="flex w-full flex-nowrap items-center gap-1.5 overflow-x-auto pb-1">
+    const renderCompactTabs = (fullWidth: boolean) => (
+      <div
+        className={cn(
+          "items-center gap-1.5",
+          fullWidth ? "grid grid-cols-3" : "hidden w-full flex-nowrap sm:flex",
+        )}
+      >
         {STALL_PERMANENCE_TABS.map((tab) => {
           const isActive = tab.value === value;
           const Icon = tab.icon;
+          const mobileLabel =
+            tab.value === "semi-permanent"
+              ? "Managed"
+              : tab.value === "temporary"
+                ? "Temporary"
+                : "Standalone";
 
           return (
             <button
               key={tab.value}
               type="button"
               onClick={() => onChange(tab.value)}
+              aria-pressed={isActive}
+              aria-label={tab.label}
+              title={tab.shortLabel}
               className={cn(
-                "group relative flex shrink-0 items-center gap-2 whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-semibold transition-all outline-none",
+                "group relative flex min-w-0 items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition-all outline-none",
+                fullWidth && "w-full truncate px-1.5 text-[11px]",
                 isActive
-                  ? "bg-primary text-primary-foreground shadow-sm shadow-primary/20 ring-2 ring-primary/20"
-                  : "border border-border/60 bg-secondary/30 text-muted-foreground hover:border-primary/40 hover:bg-secondary/60 hover:text-foreground",
+                  ? "border-primary/30 bg-primary/10 text-primary"
+                  : "border-border/60 bg-secondary/30 text-muted-foreground hover:border-primary/40 hover:bg-secondary/60 hover:text-foreground",
               )}
             >
               <Icon
                 className={cn(
                   "size-4 shrink-0 transition-colors",
                   isActive
-                    ? "text-primary-foreground"
+                    ? "text-primary"
                     : "text-muted-foreground group-hover:text-primary",
                 )}
               />
-              <span>{tab.shortLabel}</span>
+              <span className="truncate">
+                {fullWidth ? mobileLabel : tab.shortLabel}
+              </span>
             </button>
           );
         })}
+      </div>
+    );
+
+    return (
+      <div className="w-full">
+        {renderCompactTabs(false)}
+        <div className="sm:hidden">{renderCompactTabs(true)}</div>
+        {active && (
+          <div className="mt-2 flex items-start gap-2 px-1 text-left">
+            <Info className="mt-0.5 size-4 shrink-0 text-info/80" />
+            <p className="text-xs leading-relaxed text-muted-foreground">
+              <span className="font-semibold text-foreground/80">
+                {active.shortLabel}:
+              </span>{" "}
+              {active.description}
+            </p>
+          </div>
+        )}
       </div>
     );
   }

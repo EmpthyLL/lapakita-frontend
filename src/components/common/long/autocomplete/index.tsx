@@ -69,7 +69,8 @@ const SIZE_STYLES: Record<
 // Interface Objek Render Terpadu
 export interface AutocompleteRenderConfig<T> {
   item?: (option: T) => React.ReactNode;
-  triggerAsCustom?: boolean; // Apakah trigger ikut dirender custom atau normal
+  matchItemRenderToTrigger?: boolean;
+  triggerAsCustom?: boolean;
 }
 
 export interface AutocompleteProps<
@@ -319,7 +320,10 @@ export function Autocomplete<
             iconKey={iconKey}
             indicatorIcon={indicatorIcon}
             render={renderConfig?.item}
-            renderTriggerAsCustom={renderConfig?.triggerAsCustom}
+            renderTriggerAsCustom={
+              renderConfig?.matchItemRenderToTrigger ??
+              renderConfig?.triggerAsCustom
+            }
             sizeStyle={s}
             triggerClass={cn(triggerClass, className)}
             inputClass={inputClass}
