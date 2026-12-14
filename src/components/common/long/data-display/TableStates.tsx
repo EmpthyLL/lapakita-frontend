@@ -35,9 +35,18 @@ export function SkeletonRows({
   return (
     <>
       {Array.from({ length: rows }).map((_, r) => (
-        <TableRow key={`skeleton-${r}`} className="hover:bg-transparent">
+        <TableRow
+          key={`skeleton-${r}`}
+          className="block border-b border-border/60 hover:bg-transparent md:table-row md:border-x-0 md:border-t-0"
+        >
           {Array.from({ length: columnCount }).map((_, c) => (
-            <TableCell key={c}>
+            <TableCell
+              key={c}
+              className={cn(
+                "block border-b border-border/60 last:border-b-0 md:table-cell md:border-b-0",
+                c === 0 && "hidden md:table-cell",
+              )}
+            >
               <Skeleton
                 className="h-4 rounded-full bg-primary/10"
                 style={{
@@ -62,8 +71,11 @@ export function EmptyState({
   const t = useTranslations("common.data_display");
 
   return (
-    <TableRow className="hover:bg-transparent">
-      <TableCell colSpan={columnCount} className="py-14 text-center">
+    <TableRow className="block hover:bg-transparent md:table-row">
+      <TableCell
+        colSpan={columnCount}
+        className="block py-14 text-center md:table-cell"
+      >
         <div className="flex flex-col items-center gap-2">
           <span className="flex h-11 w-11 items-center justify-center rounded-full bg-primary/10 text-primary">
             <Inbox className="h-5 w-5" />

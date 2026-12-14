@@ -5,7 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
 import { ArrowRight, UserCheck } from "lucide-react";
 import { useSession } from "next-auth/react";
-import { useRouter } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { useForm } from "react-hook-form";
 
@@ -31,8 +31,15 @@ import { showToast } from "@/lib/toast";
 import { AuthShell } from "../AuthShell";
 
 export default function CompleteProfilePage() {
-  const router = useRouter();
+  const searchParams = useSearchParams();
   const { data: session, update: updateSession } = useSession();
+  const requestedCallback = searchParams.get("callback") || "/dashboard";
+  const callback =
+    requestedCallback.startsWith("/") &&
+    !requestedCallback.startsWith("//") &&
+    !requestedCallback.includes("\\")
+      ? requestedCallback
+      : "/dashboard";
 
   const user = session?.user;
   const isInitializedRef = useRef(false);
@@ -82,8 +89,7 @@ export default function CompleteProfilePage() {
           },
         });
 
-        router.push("/dashboard");
-        router.refresh();
+        window.location.assign(callback);
       }
     },
     onError: handleError,

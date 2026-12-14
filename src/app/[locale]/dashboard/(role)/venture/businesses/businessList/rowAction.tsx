@@ -36,7 +36,7 @@ export function BusinessRowActions({
         size="icon-sm"
         title="Edit Business"
         onClick={() => action.openEdit("dialog")}
-        className="h-8 w-8 rounded-xl text-muted-foreground hover:bg-primary/10 hover:text-primary"
+        className="h-8 w-8 rounded-xl"
       >
         <Pencil className="size-4" />
       </Button>

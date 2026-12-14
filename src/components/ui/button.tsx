@@ -52,6 +52,37 @@ const buttonVariants = cva(
         "outline-info":
           "border-info/30 bg-info/10 text-info hover:bg-info/20 focus-visible:ring-info/20 dark:bg-info/20 dark:hover:bg-info/30",
 
+        /* Ghost Roles & Statuses */
+        "ghost-venture":
+          "text-venture hover:bg-venture/10 focus-visible:ring-venture/50",
+        "ghost-owner":
+          "text-owner hover:bg-owner/10 focus-visible:ring-owner/50",
+        "ghost-supplier":
+          "text-supplier hover:bg-supplier/10 focus-visible:ring-supplier/50",
+        "ghost-success":
+          "text-success hover:bg-success/10 focus-visible:ring-success/50",
+        "ghost-warning":
+          "text-warning hover:bg-warning/10 focus-visible:ring-warning/50",
+        "ghost-destructive":
+          "text-destructive hover:bg-destructive/10 focus-visible:ring-destructive/50",
+        "ghost-info": "text-info hover:bg-info/10 focus-visible:ring-info/50",
+
+        /* Link Roles & Statuses */
+        "link-venture":
+          "text-venture underline-offset-4 hover:underline focus-visible:ring-venture/50",
+        "link-owner":
+          "text-owner underline-offset-4 hover:underline focus-visible:ring-owner/50",
+        "link-supplier":
+          "text-supplier underline-offset-4 hover:underline focus-visible:ring-supplier/50",
+        "link-success":
+          "text-success underline-offset-4 hover:underline focus-visible:ring-success/50",
+        "link-warning":
+          "text-warning underline-offset-4 hover:underline focus-visible:ring-warning/50",
+        "link-destructive":
+          "text-destructive underline-offset-4 hover:underline focus-visible:ring-destructive/50",
+        "link-info":
+          "text-info underline-offset-4 hover:underline focus-visible:ring-info/50",
+
         /* Standards */
         outline:
           "border-border bg-background hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50",

@@ -7,12 +7,12 @@ import { showToast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import { useMutation } from "@tanstack/react-query";
 import { signIn } from "next-auth/react";
-import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { GoogleIcon } from "../icon/SocialIcon";
 
 interface GoogleButtonProps {
   className?: string;
+  callback?: string;
 }
 
 declare global {
@@ -22,8 +22,10 @@ declare global {
   }
 }
 
-export function GoogleButton({ className }: GoogleButtonProps) {
-  const router = useRouter();
+export function GoogleButton({
+  className,
+  callback = "/dashboard",
+}: GoogleButtonProps) {
   const [isGsiReady, setIsGsiReady] = useState(false);
 
   const googleAuthMutation = useMutation({
@@ -44,8 +46,13 @@ export function GoogleButton({ className }: GoogleButtonProps) {
       }
 
       if (res.message) showToast.success(res.message);
-      router.push("/dashboard");
-      router.refresh();
+      const safeCallback =
+        callback.startsWith("/") &&
+        !callback.startsWith("//") &&
+        !callback.includes("\\")
+          ? callback
+          : "/dashboard";
+      window.location.assign(safeCallback);
     },
     onError: (error) => {
       handleError(error);

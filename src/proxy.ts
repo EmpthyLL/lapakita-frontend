@@ -67,14 +67,27 @@ export default async function middleware(request: NextRequest) {
 
   if (isAuthenticated) {
     if (isProfileIncomplete && isDashboardPage(pathname)) {
-      return NextResponse.redirect(
-        new URL(`/${locale}/complete-profile`, request.url),
+      const completeProfileUrl = new URL(
+        `/${locale}/complete-profile`,
+        request.url,
       );
+      completeProfileUrl.searchParams.set(
+        "callback",
+        `${request.nextUrl.pathname}${request.nextUrl.search}`,
+      );
+      return NextResponse.redirect(completeProfileUrl);
     }
 
     if (!isProfileIncomplete && isCompleteProfilePage(pathname)) {
+      const requestedCallback = request.nextUrl.searchParams.get("callback");
+      const callback =
+        requestedCallback?.startsWith("/") &&
+        !requestedCallback.startsWith("//") &&
+        !requestedCallback.includes("\\")
+          ? requestedCallback
+          : `/${locale}/dashboard`;
       return NextResponse.redirect(
-        new URL(`/${locale}/dashboard`, request.url),
+        new URL(callback, request.url),
       );
     }
 
