@@ -1,3 +1,4 @@
+import { Badge } from "@/components/ui/badge";
 import { Layers } from "lucide-react";
 import Image from "next/image";
 
@@ -15,9 +16,12 @@ export function AboutHero() {
 
       <div className="relative mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-4 py-20 sm:px-6 sm:py-28 lg:grid-cols-2 lg:px-8">
         <div>
-          <span className="inline-flex items-center rounded-full bg-primary-secondary px-3 py-1 text-xs font-semibold uppercase tracking-wider text-primary">
+          <Badge
+            variant="primary"
+            className="h-auto px-3 py-1 text-xs font-semibold uppercase tracking-wider"
+          >
             About Lapakita
-          </span>
+          </Badge>
           <h1 className="font-heading mt-5 text-balance text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
             Re-architecting Local Commerce Ecosystems for SMEs
           </h1>

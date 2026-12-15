@@ -7,6 +7,7 @@ import type {
   StartDateValue,
   TempStartDateValue,
 } from "@/components/common/search/constants/types";
+import { Badge } from "@/components/ui/badge";
 import type { StallDetail } from "@/lib/data/schema/stall/get_stall_detail";
 import {
   CalendarClock,
@@ -132,12 +133,13 @@ export function StallLeaseRules({ stall }: { stall: StallDetail }) {
           </div>
           <div className="mt-2 flex flex-wrap gap-1.5">
             {stall.leaseRules.startDateOptions.map((opt) => (
-              <span
+              <Badge
                 key={String(opt)}
-                className="rounded-full border border-primary/20 bg-primary/5 px-2.5 py-1 text-xs font-medium text-primary"
+                variant="primary"
+                className="h-auto px-2.5 py-1 text-xs font-medium"
               >
                 {formatTempStartDate(opt)}
-              </span>
+              </Badge>
             ))}
           </div>
         </div>
@@ -203,12 +205,13 @@ export function StallLeaseRules({ stall }: { stall: StallDetail }) {
           </p>
           <div className="mt-2 flex flex-wrap gap-1.5">
             {sortedStartDates.map((opt) => (
-              <span
+              <Badge
                 key={String(opt)}
-                className="rounded-full border border-primary/20 bg-primary/5 px-2.5 py-1 text-xs font-medium text-primary"
+                variant="primary"
+                className="h-auto px-2.5 py-1 text-xs font-medium"
               >
                 {formatStartDate(opt)}
-              </span>
+              </Badge>
             ))}
           </div>
         </div>

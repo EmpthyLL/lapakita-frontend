@@ -1,5 +1,6 @@
 "use client";
 
+import { Badge } from "@/components/ui/badge";
 import { Suspense, useState } from "react";
 import { BillingCycle, BillingToggle } from "./BillingToggle";
 import { PricingBreakdown } from "./PricingBreakdown";
@@ -22,9 +23,12 @@ function PricingHero() {
           }}
         />
         <div className="relative mx-auto flex max-w-4xl flex-col items-center px-4 py-20 text-center sm:px-6 sm:py-24 lg:px-8">
-          <span className="inline-flex items-center rounded-full bg-primary-secondary px-3 py-1 text-xs font-semibold uppercase tracking-wider text-primary">
+          <Badge
+            variant="primary"
+            className="h-auto px-3 py-1 text-xs font-semibold uppercase tracking-wider"
+          >
             Transparent Pricing
-          </span>
+          </Badge>
           <h1 className="font-heading mt-5 max-w-3xl text-balance text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
             Fair Plans for Every Stage of Your Business
           </h1>

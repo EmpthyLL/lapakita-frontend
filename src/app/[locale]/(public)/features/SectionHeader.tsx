@@ -1,3 +1,4 @@
+import { Badge } from "@/components/ui/badge";
 import { Role } from "@/types";
 
 interface SectionHeadingProps {
@@ -15,15 +16,12 @@ export function SectionHeading({
 }: SectionHeadingProps) {
   return (
     <div className="mx-auto max-w-2xl text-center">
-      <span
-        className="inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-wider"
-        style={{
-          backgroundColor: `var(--${color}-secondary)`,
-          color: `var(--${color})`,
-        }}
+      <Badge
+        variant={color}
+        className="h-auto px-3 py-1 text-xs font-semibold uppercase tracking-wider"
       >
         {badge}
-      </span>
+      </Badge>
       <h2 className="font-heading mt-4 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
         {title}
       </h2>

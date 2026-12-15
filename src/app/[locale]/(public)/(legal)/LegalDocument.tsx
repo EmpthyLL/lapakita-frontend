@@ -2,6 +2,7 @@
 
 import { Spinner } from "@/components/common/Spinner";
 import { TocList } from "@/components/common/TOCList";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { getLegals } from "@/lib/data/api/public";
 import { DocType } from "@/lib/data/schema/public/get_legal";
@@ -51,12 +52,15 @@ export function LegalDocument({ docType }: { docType: DocType }) {
           </p>
 
           {formattedLastUpdated && (
-            <div className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1 text-[11px] font-medium text-muted-foreground">
+            <Badge
+              variant="secondary"
+              className="mt-3 h-auto gap-1.5 px-3 py-1 text-[11px] font-medium [&>svg]:size-3.5!"
+            >
               <Clock className="size-3.5 text-primary" />
               <span>
                 {t("last_updated")}: {formattedLastUpdated}
               </span>
-            </div>
+            </Badge>
           )}
         </div>
 
@@ -84,7 +88,8 @@ export function LegalDocument({ docType }: { docType: DocType }) {
               </p>
               <Button
                 onClick={() => refetch()}
-                variant="outline"
+                variant="default"
+                mode="outline"
                 size="sm"
                 className="mt-5 gap-2 font-semibold"
               >

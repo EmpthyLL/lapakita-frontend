@@ -272,7 +272,7 @@ export function AvatarInput({
         <DialogFooter className="flex gap-2 sm:justify-end pt-4">
           <Button
             type="button"
-            variant="outline"
+            variant="default" mode="outline"
             onClick={() => setIsOpenCropModal(false)}
             className="rounded-xl"
           >

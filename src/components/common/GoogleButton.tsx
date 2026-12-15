@@ -105,7 +105,7 @@ export function GoogleButton({
   return (
     <Button
       type="button"
-      variant="outline"
+      variant="default" mode="outline"
       size="lg"
       disabled={isLoading}
       isLoading={googleAuthMutation.isPending}

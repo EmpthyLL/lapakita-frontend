@@ -1,5 +1,6 @@
 "use client";
 
+import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 
 export type BillingCycle = "monthly" | "annually";
@@ -35,16 +36,14 @@ export function BillingToggle({ value, onValueChange }: BillingToggleProps) {
         )}
       >
         Billed Annually
-        <span
+        <Badge
+          variant={value === "annually" ? "glass" : "success"}
           className={cn(
-            "rounded-full px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide",
-            value === "annually"
-              ? "bg-white/20 text-white"
-              : "bg-owner-secondary text-owner",
+            "h-auto px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide",
           )}
         >
           Save 25%
-        </span>
+        </Badge>
       </button>
     </div>
   );

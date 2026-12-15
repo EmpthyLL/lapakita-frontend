@@ -2,8 +2,8 @@
 "use client";
 
 import { StallSearchSchemaType } from "@/lib/data/schema/stall/get_stall";
-import { useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   DEFAULT_BEP_MONTHS,
   DEFAULT_CAPITAL_BY_PERMANENCE,
@@ -99,135 +99,143 @@ export function getCleanBackendQuery(
   return queryObj;
 }
 
+function getBudgetApplied(searchParams: Pick<URLSearchParams, "get">) {
+  return Boolean(
+    searchParams.get("bepMonths") ||
+    searchParams.get("capital") ||
+    searchParams.get("paymentCycle") ||
+    searchParams.get("rentRange") ||
+    searchParams.get("depositRange"),
+  );
+}
+
+function parseStallSearchParams(
+  searchParams: Pick<URLSearchParams, "get">,
+): Omit<StallSearchSchemaType, "page" | "limit"> {
+  const permanenceType =
+    (searchParams.get("permanenceType") as StallPermanenceType) || "permanent";
+
+  const parseRange = (
+    value: string | null,
+    defaultValue: [number, number],
+  ): [number, number] => {
+    if (!value) return defaultValue;
+    try {
+      const parsed = JSON.parse(value);
+      if (Array.isArray(parsed) && parsed.length === 2) {
+        return [Number(parsed[0]), Number(parsed[1])];
+      }
+    } catch {}
+    return defaultValue;
+  };
+
+  return {
+    location: searchParams.get("location") || "",
+    permanenceType,
+    landmarkEntries: searchParams.get("landmarkEntries")
+      ? JSON.parse(searchParams.get("landmarkEntries")!)
+      : [],
+    propertyType: searchParams.get("propertyType")
+      ? (searchParams
+          .get("propertyType")!
+          .split(",") as StallPropertyTypeValue[])
+      : [],
+    placement: (searchParams.get("placement") as StallPlacement) || "",
+    businessType: searchParams.get("businessType") || "",
+    facilities: searchParams.get("facilities")
+      ? searchParams.get("facilities")!.split(",")
+      : [],
+    bepMonths: searchParams.get("bepMonths") || String(DEFAULT_BEP_MONTHS),
+    capital: searchParams.get("capital")
+      ? Number(searchParams.get("capital"))
+      : DEFAULT_CAPITAL_BY_PERMANENCE[permanenceType],
+    rentRange: parseRange(searchParams.get("rentRange"), [
+      GENERAL_RENT_RANGE.min,
+      GENERAL_RENT_RANGE.max,
+    ]),
+    depositRange: parseRange(searchParams.get("depositRange"), [
+      DEPOSIT_RANGE.min,
+      DEPOSIT_RANGE.max,
+    ]),
+    startDate:
+      permanenceType !== "temporary" ? searchParams.get("startDate") || "" : "",
+    minLeasePeriod:
+      permanenceType !== "temporary"
+        ? searchParams.get("minLeasePeriod") || ""
+        : "",
+    customLeaseMonths: searchParams.get("customLeaseMonths") || "",
+    customStartDay: searchParams.get("customStartDay") || "",
+    customBepMonths: searchParams.get("customBepMonths")
+      ? Number(searchParams.get("customBepMonths"))
+      : null,
+    paymentCycle:
+      permanenceType !== "temporary"
+        ? (searchParams.get("paymentCycle") as PaymentCycle) || ""
+        : "",
+    eventOperatingDays:
+      permanenceType === "temporary"
+        ? searchParams.get("eventOperatingDays") || ""
+        : "",
+    attendanceRequirement:
+      permanenceType === "temporary"
+        ? searchParams.get("attendanceRequirement") || ""
+        : "",
+    cancellationPolicy:
+      permanenceType === "temporary"
+        ? searchParams.get("cancellationPolicy") || ""
+        : "",
+    sizeRange: parseRange(searchParams.get("sizeRange"), [
+      STALL_SIZE_RANGE.min,
+      STALL_SIZE_RANGE.max,
+    ]),
+    floorCountRange: parseRange(searchParams.get("floorCountRange"), [
+      FLOOR_COUNT_RANGE.min,
+      FLOOR_COUNT_RANGE.min,
+    ]),
+    openingTime:
+      permanenceType === "semi-permanent"
+        ? searchParams.get("openingTime") || "10:00"
+        : "10:00",
+    closingTime:
+      permanenceType === "semi-permanent"
+        ? searchParams.get("closingTime") || "22:00"
+        : "22:00",
+    is24Hours:
+      permanenceType === "semi-permanent" &&
+      searchParams.get("is24Hours") === "true",
+    registrationDeadline: searchParams.get("registrationDeadline")
+      ? Number(searchParams.get("registrationDeadline"))
+      : null,
+    eventDurationDays: searchParams.get("eventDurationDays")
+      ? Number(searchParams.get("eventDurationDays"))
+      : null,
+    sortBy: searchParams.get("sortBy") || "recommended",
+  };
+}
+
 export function useStallSearchQuery() {
   const router = useRouter();
+  const pathname = usePathname();
   const searchParams = useSearchParams();
+  const searchString = searchParams.toString();
+  const internalNavigationSearch = useRef<string | null>(null);
   const [budgetApplied, setBudgetApplied] = useState(() =>
-    Boolean(
-      searchParams.get("bepMonths") ||
-      searchParams.get("capital") ||
-      searchParams.get("paymentCycle") ||
-      searchParams.get("rentRange") ||
-      searchParams.get("depositRange"),
-    ),
+    getBudgetApplied(searchParams),
+  );
+  const [params, setParams] = useState(() =>
+    parseStallSearchParams(searchParams),
   );
 
-  const [params, setParams] = useState<
-    Omit<StallSearchSchemaType, "page" | "limit">
-  >(() => {
-    const permType =
-      (searchParams.get("permanenceType") as StallPermanenceType) ||
-      "permanent";
+  useEffect(() => {
+    if (internalNavigationSearch.current === searchString) {
+      internalNavigationSearch.current = null;
+      return;
+    }
 
-    const parseRange = (
-      val: string | null,
-      defaultVal: [number, number],
-    ): [number, number] => {
-      if (!val) return defaultVal;
-      try {
-        const parsed = JSON.parse(val);
-        if (Array.isArray(parsed) && parsed.length === 2)
-          return [Number(parsed[0]), Number(parsed[1])];
-      } catch {}
-      return defaultVal;
-    };
-
-    const parseFloorRange = (
-      val: string | null,
-      defaultVal: [number, number],
-    ): [number, number] => {
-      if (!val) return defaultVal;
-      try {
-        const parsed = JSON.parse(val);
-        if (Array.isArray(parsed) && parsed.length === 2)
-          return [Number(parsed[0]), Number(parsed[1])];
-      } catch {}
-      return defaultVal;
-    };
-
-    return {
-      location: searchParams.get("location") || "",
-      permanenceType: permType,
-      landmarkEntries: searchParams.get("landmarkEntries")
-        ? JSON.parse(searchParams.get("landmarkEntries")!)
-        : [],
-      propertyType: searchParams.get("propertyType")
-        ? (searchParams
-            .get("propertyType")!
-            .split(",") as StallPropertyTypeValue[])
-        : [],
-      placement: (searchParams.get("placement") as StallPlacement) || "",
-      businessType: searchParams.get("businessType") || "",
-      facilities: searchParams.get("facilities")
-        ? searchParams.get("facilities")!.split(",")
-        : [],
-      bepMonths: searchParams.get("bepMonths") || String(DEFAULT_BEP_MONTHS),
-      capital: searchParams.get("capital")
-        ? Number(searchParams.get("capital"))
-        : DEFAULT_CAPITAL_BY_PERMANENCE[permType],
-      rentRange: parseRange(searchParams.get("rentRange"), [
-        GENERAL_RENT_RANGE.min,
-        GENERAL_RENT_RANGE.max,
-      ]),
-      depositRange: parseRange(searchParams.get("depositRange"), [
-        DEPOSIT_RANGE.min,
-        DEPOSIT_RANGE.max,
-      ]),
-      startDate:
-        permType !== "temporary" ? searchParams.get("startDate") || "" : "",
-      minLeasePeriod:
-        permType !== "temporary"
-          ? searchParams.get("minLeasePeriod") || ""
-          : "",
-      customLeaseMonths: searchParams.get("customLeaseMonths") || "",
-      customStartDay: searchParams.get("customStartDay") || "",
-      customBepMonths: searchParams.get("customBepMonths")
-        ? Number(searchParams.get("customBepMonths"))
-        : null,
-      paymentCycle:
-        permType !== "temporary"
-          ? (searchParams.get("paymentCycle") as PaymentCycle) || ""
-          : "",
-      eventOperatingDays:
-        permType === "temporary"
-          ? searchParams.get("eventOperatingDays") || ""
-          : "",
-      attendanceRequirement:
-        permType === "temporary"
-          ? searchParams.get("attendanceRequirement") || ""
-          : "",
-      cancellationPolicy:
-        permType === "temporary"
-          ? searchParams.get("cancellationPolicy") || ""
-          : "",
-      sizeRange: parseRange(searchParams.get("sizeRange"), [
-        STALL_SIZE_RANGE.min,
-        STALL_SIZE_RANGE.max,
-      ]),
-      floorCountRange: parseFloorRange(searchParams.get("floorCountRange"), [
-        FLOOR_COUNT_RANGE.min,
-        FLOOR_COUNT_RANGE.min,
-      ]),
-      openingTime:
-        permType === "semi-permanent"
-          ? searchParams.get("openingTime") || "10:00"
-          : "10:00",
-      closingTime:
-        permType === "semi-permanent"
-          ? searchParams.get("closingTime") || "22:00"
-          : "22:00",
-      is24Hours:
-        permType === "semi-permanent" &&
-        searchParams.get("is24Hours") === "true",
-      registrationDeadline: searchParams.get("registrationDeadline")
-        ? Number(searchParams.get("registrationDeadline"))
-        : null,
-      eventDurationDays: searchParams.get("eventDurationDays")
-        ? Number(searchParams.get("eventDurationDays"))
-        : null,
-      sortBy: searchParams.get("sortBy") || "recommended",
-    };
-  });
+    const nextSearchParams = new URLSearchParams(searchString);
+    setParams(parseStallSearchParams(nextSearchParams));
+    setBudgetApplied(getBudgetApplied(nextSearchParams));
+  }, [searchString]);
 
   const setParamValues = useCallback(
     (newValues: Partial<Omit<StallSearchSchemaType, "page" | "limit">>) => {
@@ -239,6 +247,38 @@ export function useStallSearchQuery() {
   const getExistingParams = useCallback(() => {
     return new URLSearchParams(window.location.search);
   }, []);
+
+  const navigateSearch = useCallback(
+    (mode: "hero" | "full", query: URLSearchParams, replace = false) => {
+      const queryString = query.toString();
+      const basePath = mode === "hero" ? "/stalls" : pathname;
+      const href = queryString ? `${basePath}?${queryString}` : basePath;
+
+      if (queryString !== searchString) {
+        internalNavigationSearch.current = queryString;
+      }
+
+      if (replace) {
+        router.replace(href, { scroll: false });
+      } else {
+        router.push(href, { scroll: false });
+      }
+    },
+    [pathname, router, searchString],
+  );
+
+  const clearSearchParams = useCallback(
+    (mode: "hero" | "full", keys?: string[]) => {
+      const query = keys ? getExistingParams() : new URLSearchParams();
+      keys?.forEach((key) => query.delete(key));
+      if (!keys) {
+        setParams(parseStallSearchParams(query));
+        setBudgetApplied(false);
+      }
+      navigateSearch(mode, query, true);
+    },
+    [getExistingParams, navigateSearch],
+  );
 
   const commitPermanenceChange = useCallback(
     (mode: "hero" | "full", permanenceType: StallPermanenceType) => {
@@ -255,11 +295,9 @@ export function useStallSearchQuery() {
       ].forEach((key) => query.delete(key));
       removeIrrelevantPermanenceQuery(query, permanenceType);
 
-      const queryString = query.toString();
-      if (mode === "hero") router.push(`/stalls?${queryString}`);
-      else router.push(`?${queryString}`, { scroll: false });
+      navigateSearch(mode, query);
     },
-    [router, getExistingParams],
+    [getExistingParams, navigateSearch],
   );
 
   const commitPrimarySearch = useCallback(
@@ -285,14 +323,9 @@ export function useStallSearchQuery() {
         query.delete("sortBy");
       }
 
-      const queryString = query.toString();
-      if (mode === "hero") {
-        router.push(`/stalls?${queryString}`);
-      } else {
-        router.push(`?${queryString}`, { scroll: false });
-      }
+      navigateSearch(mode, query);
     },
-    [params, router, getExistingParams],
+    [params, getExistingParams, navigateSearch],
   );
 
   const commitPresetSearch = useCallback(
@@ -378,11 +411,9 @@ export function useStallSearchQuery() {
         query.delete("depositRange");
       }
 
-      const queryString = query.toString();
-      if (mode === "hero") router.push(`/stalls?${queryString}`);
-      else router.push(`?${queryString}`, { scroll: false });
+      navigateSearch(mode, query);
     },
-    [params, router, getExistingParams],
+    [params, getExistingParams, navigateSearch],
   );
 
   const commitLandmarksSearch = useCallback(
@@ -403,14 +434,9 @@ export function useStallSearchQuery() {
         query.delete("landmarkEntries");
       }
 
-      const queryString = query.toString();
-      if (mode === "hero") {
-        router.push(`/stalls?${queryString}`);
-      } else {
-        router.push(`?${queryString}`, { scroll: false });
-      }
+      navigateSearch(mode, query);
     },
-    [params.landmarkEntries, router, getExistingParams],
+    [params.landmarkEntries, getExistingParams, navigateSearch],
   );
 
   const commitSpaceDetailsSearch = useCallback(
@@ -465,14 +491,9 @@ export function useStallSearchQuery() {
         }
       }
 
-      const queryString = query.toString();
-      if (mode === "hero") {
-        router.push(`/stalls?${queryString}`);
-      } else {
-        router.push(`?${queryString}`, { scroll: false });
-      }
+      navigateSearch(mode, query);
     },
-    [params, router, getExistingParams],
+    [params, getExistingParams, navigateSearch],
   );
 
   const commitPropertyTypeSearch = useCallback(
@@ -485,14 +506,9 @@ export function useStallSearchQuery() {
         query.delete("propertyType");
       }
 
-      const queryString = query.toString();
-      if (mode === "hero") {
-        router.push(`/stalls?${queryString}`);
-      } else {
-        router.push(`?${queryString}`, { scroll: false });
-      }
+      navigateSearch(mode, query);
     },
-    [params.propertyType, router, getExistingParams],
+    [params.propertyType, getExistingParams, navigateSearch],
   );
 
   const commitBudgetSearch = useCallback(
@@ -532,19 +548,14 @@ export function useStallSearchQuery() {
         query.delete("depositRange");
       }
 
-      const queryString = query.toString();
-      if (mode === "hero") {
-        router.push(`/stalls?${queryString}`);
-      } else {
-        router.push(`?${queryString}`, { scroll: false });
-      }
+      navigateSearch(mode, query);
     },
     [
       params.bepMonths,
       params.capital,
       params.rentRange,
       params.depositRange,
-      router,
+      navigateSearch,
       getExistingParams,
     ],
   );
@@ -565,11 +576,9 @@ export function useStallSearchQuery() {
         "depositRange",
       ].forEach((key) => query.delete(key));
 
-      const queryString = query.toString();
-      if (mode === "hero") router.push(`/stalls?${queryString}`);
-      else router.push(`?${queryString}`, { scroll: false });
+      navigateSearch(mode, query);
     },
-    [router, getExistingParams],
+    [getExistingParams, navigateSearch],
   );
 
   const commitLeaseTermsSearch = useCallback(
@@ -603,14 +612,9 @@ export function useStallSearchQuery() {
         else query.delete("cancellationPolicy");
       }
 
-      const queryString = query.toString();
-      if (mode === "hero") {
-        router.push(`/stalls?${queryString}`);
-      } else {
-        router.push(`?${queryString}`, { scroll: false });
-      }
+      navigateSearch(mode, query);
     },
-    [params, router, getExistingParams],
+    [params, getExistingParams, navigateSearch],
   );
 
   const commitFacilitiesSearch = useCallback(
@@ -623,14 +627,9 @@ export function useStallSearchQuery() {
         query.delete("facilities");
       }
 
-      const queryString = query.toString();
-      if (mode === "hero") {
-        router.push(`/stalls?${queryString}`);
-      } else {
-        router.push(`?${queryString}`, { scroll: false });
-      }
+      navigateSearch(mode, query);
     },
-    [params.facilities, router, getExistingParams],
+    [params.facilities, getExistingParams, navigateSearch],
   );
 
   return {
@@ -642,6 +641,7 @@ export function useStallSearchQuery() {
     budgetApplied,
     clearBudgetApplied,
     clearBudgetSearch,
+    clearSearchParams,
     commitLandmarksSearch,
     commitSpaceDetailsSearch,
     commitPropertyTypeSearch,

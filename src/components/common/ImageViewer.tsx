@@ -1,5 +1,6 @@
 "use client";
 
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -176,9 +177,12 @@ const ImageViewer: React.FC<ImageViewerProps> = ({
         {/* Footer Bar */}
         <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 border-t border-border/80 bg-secondary/50 backdrop-blur-md px-5 py-3 text-xs">
           <div className="flex items-center gap-2 min-w-0">
-            <span className="inline-flex items-center rounded-full bg-primary/15 px-2.5 py-0.5 text-[11px] font-semibold text-primary">
+            <Badge
+              variant="primary"
+              className="h-auto px-2.5 py-0.5 text-[11px] font-semibold"
+            >
               {documentType}
-            </span>
+            </Badge>
             <span className="font-semibold text-foreground truncate max-w-50 sm:max-w-md">
               {alt}
             </span>
@@ -187,7 +191,8 @@ const ImageViewer: React.FC<ImageViewerProps> = ({
           <div className="flex items-center gap-2">
             <Button
               type="button"
-              variant="outline"
+              variant="default"
+              mode="outline"
               size="sm"
               onClick={() => setIsOpen(false)}
               className="h-8 rounded-xl px-4 text-xs font-semibold"

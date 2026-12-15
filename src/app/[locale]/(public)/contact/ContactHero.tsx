@@ -1,3 +1,4 @@
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Building2, MessageCircle, ShieldCheck } from "lucide-react";
 import Image from "next/image";
@@ -17,9 +18,12 @@ export function ContactHero() {
       <div className="relative mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 px-4 py-16 sm:px-6 sm:py-20 lg:grid-cols-2 lg:gap-12 lg:px-8 lg:py-24">
         {/* Left: copy */}
         <div className="text-center lg:text-left">
-          <span className="inline-flex items-center rounded-full bg-primary-secondary px-3 py-1 text-xs font-semibold uppercase tracking-wider text-primary">
+          <Badge
+            variant="primary"
+            className="h-auto px-3 py-1 text-xs font-semibold uppercase tracking-wider"
+          >
             Get in Touch
-          </span>
+          </Badge>
           <h1 className="font-heading mt-5 text-balance text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
             We&apos;re Here to Help Your Business Thrive
           </h1>
@@ -39,7 +43,7 @@ export function ContactHero() {
                 Chat on WhatsApp
               </a>
             </Button>
-            <Button asChild size="lg" variant="outline">
+            <Button asChild size="lg" variant="default" mode="outline">
               <a href="#contact-form">Send a message instead</a>
             </Button>
           </div>

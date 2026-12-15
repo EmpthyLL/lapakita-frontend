@@ -1,6 +1,7 @@
 "use client";
 
 import { DataDisplayActionProps } from "@/components/common/long/data-display/constant";
+import { Badge } from "@/components/ui/badge";
 import { PaymentMethodItem } from "@/lib/data/schema/wallet/payment_method";
 import { CreditCard, ShieldCheck, Wifi } from "lucide-react";
 import {
@@ -50,10 +51,13 @@ export function PaymentMethodCard({
 
           <div className="flex items-center gap-1.5 shrink-0">
             {row.is_primary && (
-              <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-success/10 px-2 py-0.5 text-[10px] font-semibold text-success">
+              <Badge
+                variant="success"
+                className="h-auto shrink-0 gap-1 px-2 py-0.5 text-[10px] font-semibold"
+              >
                 <ShieldCheck className="h-3 w-3" />
                 Primary
-              </span>
+              </Badge>
             )}
 
             <div

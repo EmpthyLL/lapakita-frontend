@@ -1,5 +1,6 @@
 "use client";
 
+import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { Role } from "@/types";
 import { Lock } from "lucide-react";
@@ -40,7 +41,13 @@ function FeatureIcon({
 }
 
 /** VENTURE — Bento/Spotlight: first item is a large hero card, rest sit beside it. */
-function VentureGroup({ group, color }: { group: FeatureGroup; color: string }) {
+function VentureGroup({
+  group,
+  color,
+}: {
+  group: FeatureGroup;
+  color: string;
+}) {
   const [spotlight, ...rest] = group.items;
 
   return (
@@ -128,13 +135,7 @@ function OwnerGroup({ group, color }: { group: FeatureGroup; color: string }) {
 }
 
 /** SUPPLIER — Network/Flow: cards chained by a connecting line + arrow. */
-function SupplierGroup({
-  group,
-  color,
-}: {
-  group: FeatureGroup;
-  color: string;
-}) {
+function SupplierGroup({ group, color }: { group: FeatureGroup; color: Role }) {
   return (
     <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
       {group.items.map((item, i) => (
@@ -156,12 +157,13 @@ function SupplierGroup({
             {item.tier === "premium" && <PremiumBadge />}
             <div className="flex items-center gap-3">
               <FeatureIcon item={item} color={color} />
-              <span
-                className="flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-bold text-white"
+              <Badge
+                variant={color}
+                className="h-6 w-6 shrink-0 justify-center rounded-full p-0 text-[11px] font-bold text-white"
                 style={{ backgroundColor: `var(--${color})` }}
               >
                 {i + 1}
-              </span>
+              </Badge>
             </div>
             <h4 className="mt-4 font-semibold text-foreground">{item.title}</h4>
             <p className="mt-1.5 text-sm text-muted-foreground">
@@ -193,15 +195,12 @@ export function RoleContentSection({ content }: { content: RoleContent }) {
     <section className="py-20 sm:py-28">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
-          <span
-            className="inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-wider"
-            style={{
-              backgroundColor: `var(--${color}-secondary)`,
-              color: `var(--${color})`,
-            }}
+          <Badge
+            variant={color}
+            className="h-auto px-3 py-1 text-xs font-semibold uppercase tracking-wider"
           >
             {badge}
-          </span>
+          </Badge>
           <h2 className="font-heading mt-4 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
             {headline}
           </h2>

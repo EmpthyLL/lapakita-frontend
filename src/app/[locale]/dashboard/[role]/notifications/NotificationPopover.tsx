@@ -1,5 +1,6 @@
 "use client";
 
+import { Badge } from "@/components/ui/badge";
 import {
   Popover,
   PopoverContent,
@@ -173,22 +174,23 @@ export function NotificationPopover() {
               Notifications
             </span>
             {unreadCount > 0 && (
-              <span className="flex h-4 min-w-4 shrink-0 items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-bold text-destructive-foreground">
+              <Badge
+                variant="destructive"
+                className="h-4 min-w-4 shrink-0 px-1 text-[10px] font-bold"
+              >
                 {unreadCount}
-              </span>
+              </Badge>
             )}
-            <span
+            <Badge
+              variant={
+                isWalletPage ? "warning" : isSettingsPage ? "muted" : activeRole
+              }
               className={cn(
-                "truncate rounded-full border px-2 py-0.5 text-[10px] font-bold capitalize tracking-wide hidden xs:inline-flex",
-                isWalletPage
-                  ? "bg-warning/10 text-warning border-warning/20"
-                  : isSettingsPage
-                    ? "bg-muted text-muted-foreground border-border"
-                    : getRoleBadgeTheme(activeRole as Role),
+                "h-auto truncate border px-2 py-0.5 text-[10px] font-bold capitalize tracking-wide hidden xs:inline-flex",
               )}
             >
               {contextLabel}
-            </span>
+            </Badge>
           </div>
 
           <div className="flex items-center gap-2">
@@ -205,10 +207,13 @@ export function NotificationPopover() {
             )}
 
             {permission === "granted" ? (
-              <div className="flex items-center gap-1 text-success text-xs font-medium bg-success/10 px-2 py-0.5 rounded-full">
+              <Badge
+                variant="success"
+                className="h-auto gap-1 px-2 py-0.5 text-xs font-medium [&>svg]:size-3.5!"
+              >
                 <CheckCircle2 className="size-3.5" />
                 <span className="hidden sm:inline">Active</span>
-              </div>
+              </Badge>
             ) : (
               <button
                 type="button"

@@ -36,7 +36,7 @@ export function StallDetailTopBar({
         <div className="flex shrink-0 items-center gap-1.5">
           <Button
             type="button"
-            variant="outline"
+            variant="default" mode="outline"
             size="icon"
             onClick={() => setSaved((s) => !s)}
             aria-pressed={saved}
@@ -55,7 +55,7 @@ export function StallDetailTopBar({
             trigger={
               <Button
                 type="button"
-                variant="outline"
+                variant="default" mode="outline"
                 size="icon"
                 aria-label="Share this stall"
                 className="h-9 w-9 rounded-full"

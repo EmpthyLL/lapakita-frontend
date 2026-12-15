@@ -162,7 +162,8 @@ export function DocumentForm({
                 <FormLabel>Document Label / Subtype</FormLabel>
                 <Button
                   type="button"
-                  variant="ghost"
+                  variant="default"
+                  mode="ghost"
                   size="sm"
                   className="h-6 px-2 text-[11px] text-muted-foreground hover:text-foreground"
                   onClick={() => {
@@ -276,22 +277,10 @@ export function DocumentForm({
                 <DocumentInput
                   title="Upload Document Scan"
                   multiple={false}
-                  value={
-                    field.value
-                      ? {
-                          name: "document-file",
-                          size: 0,
-                          type: "image/jpeg",
-                          base64: field.value,
-                        }
-                      : null
-                  }
-                  onChange={(doc) => {
-                    if (doc && !Array.isArray(doc)) {
-                      field.onChange(doc.base64);
-                    } else {
-                      field.onChange("");
-                    }
+                  accept={["image", "pdf"]}
+                  value={field.value}
+                  onChange={(val) => {
+                    field.onChange(typeof val === "string" ? val : "");
                   }}
                 />
               </FormControl>
@@ -303,7 +292,8 @@ export function DocumentForm({
         <DialogFooter className="pt-4 border-t border-border flex gap-2">
           <Button
             type="button"
-            variant="outline"
+            variant="default"
+            mode="outline"
             onClick={close}
             className="rounded-xl"
           >

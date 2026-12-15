@@ -1,6 +1,6 @@
 "use client";
 
-import { DataDisplayRendererProps } from "@/components/common/long/data-display/constant";
+import { DataDisplayActionProps } from "@/components/common/long/data-display/constant";
 import { Button } from "@/components/ui/button";
 import {
   deletePaymentMethod,
@@ -14,7 +14,7 @@ import { Star, Trash2 } from "lucide-react";
 
 export function PaymentMethodPrimaryAction({
   row,
-}: DataDisplayRendererProps<PaymentMethodItem>) {
+}: DataDisplayActionProps<PaymentMethodItem>) {
   const queryClient = useQueryClient();
 
   const primaryMutation = useMutation({
@@ -32,12 +32,12 @@ export function PaymentMethodPrimaryAction({
 
   return (
     <Button
-      variant="ghost"
+      variant="default" mode="ghost"
       size="icon-sm"
       onClick={() => primaryMutation.mutate()}
       isLoading={primaryMutation.isPending}
       title="Set as Primary"
-      className="h-8 w-8 rounded-xl text-muted-foreground hover:text-primary hover:bg-primary/10"
+      className="h-8 w-8 rounded-xl"
     >
       <Star className="h-4 w-4" />
     </Button>
@@ -47,7 +47,7 @@ export function PaymentMethodPrimaryAction({
 export function PaymentMethodDeleteAction({
   row,
   action,
-}: DataDisplayRendererProps<PaymentMethodItem>) {
+}: DataDisplayActionProps<PaymentMethodItem>) {
   const queryClient = useQueryClient();
 
   const deleteMutation = useMutation({

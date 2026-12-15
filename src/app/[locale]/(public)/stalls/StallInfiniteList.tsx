@@ -17,7 +17,8 @@ import { useCallback } from "react";
 import { StallResultsToolbar } from "./StallResultsToolbar";
 
 export function StallInfiniteList() {
-  const { params, setParamValues, commitPrimarySearch } = useStallSearchQuery();
+  const { params, setParamValues, commitPrimarySearch, clearSearchParams } =
+    useStallSearchQuery();
   const searchParams = useSearchParams();
 
   // Gunakan string serialization dari searchParams sebagai bagian dari queryKey agar re-fetch terpanggil reaktif
@@ -56,16 +57,7 @@ export function StallInfiniteList() {
   }
 
   function handleResetFilters() {
-    setParamValues({
-      permanenceType: "permanent",
-      location: "",
-      propertyType: [],
-      placement: "",
-      businessType: "",
-      facilities: [],
-      landmarkEntries: [],
-    });
-    commitPrimarySearch("full");
+    clearSearchParams("full");
   }
 
   if (isLoading) {
@@ -75,12 +67,8 @@ export function StallInfiniteList() {
   const totalCount = meta?.totalItems ?? stalls.length;
 
   if (totalCount === 0 && !isLoading) {
-    const hasActiveFilters = Boolean(
-      params.location ||
-      params.businessType ||
-      params.propertyType.length > 0 ||
-      params.facilities.length > 0 ||
-      params.placement,
+    const hasActiveFilters = Object.keys(queryFromUrl).some(
+      (key) => !["sortBy", "page", "limit"].includes(key),
     );
 
     return (

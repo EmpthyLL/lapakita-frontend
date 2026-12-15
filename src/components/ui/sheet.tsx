@@ -88,7 +88,7 @@ const SheetContent = React.forwardRef<
         {showCloseButton && (
           <DialogPrimitive.Close asChild data-slot="sheet-close">
             <Button
-              variant="ghost"
+              variant="default" mode="ghost"
               className="absolute top-3 right-3"
               size="icon-sm"
             >

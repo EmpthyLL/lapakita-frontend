@@ -10,27 +10,27 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        /* Default Primary (Dynamic based on route: Venture / Owner / Supplier) */
+        /* Default Primary */
         default: "bg-primary text-primary-foreground hover:bg-primary/90",
         primary: "bg-primary text-primary-foreground hover:bg-primary/90",
         "primary-secondary":
-          "bg-primary-secondary text-primary border border-primary/20 hover:bg-primary/10",
+          "border-primary/20 bg-primary-secondary text-primary hover:bg-primary/10",
 
         /* Fixed Explicit Roles */
         venture:
           "bg-venture text-venture-foreground hover:bg-venture/90 focus-visible:ring-venture/50",
         "venture-secondary":
-          "bg-venture-secondary text-venture border border-venture/30 hover:bg-venture/10",
+          "border-venture/30 bg-venture-secondary text-venture hover:bg-venture/10",
 
         owner:
-          "bg-owner text-owner-foreground hover:bg-owner/90 font-semibold focus-visible:ring-owner/50",
+          "bg-owner font-semibold text-owner-foreground hover:bg-owner/90 focus-visible:ring-owner/50",
         "owner-secondary":
-          "bg-owner-secondary text-owner border border-owner/30 hover:bg-owner/10",
+          "border-owner/30 bg-owner-secondary text-owner hover:bg-owner/10",
 
         supplier:
           "bg-supplier text-supplier-foreground hover:bg-supplier/90 focus-visible:ring-supplier/50",
         "supplier-secondary":
-          "bg-supplier-secondary text-supplier border border-supplier/30 hover:bg-supplier/10",
+          "border-supplier/30 bg-supplier-secondary text-supplier hover:bg-supplier/10",
 
         /* Statuses */
         success:
@@ -82,6 +82,26 @@ const buttonVariants = cva(
           "text-destructive underline-offset-4 hover:underline focus-visible:ring-destructive/50",
         "link-info":
           "text-info underline-offset-4 hover:underline focus-visible:ring-info/50",
+
+        /* Glass (Blur Semi-Transparan) */
+        glass:
+          "border-white/25 bg-white/20 text-white backdrop-blur-md hover:bg-white/30 focus-visible:ring-white/40",
+        "glass-primary":
+          "border-primary/30 bg-primary/20 text-primary backdrop-blur-md hover:bg-primary/30 focus-visible:ring-primary/40",
+        "glass-venture":
+          "border-venture/30 bg-venture/20 text-venture backdrop-blur-md hover:bg-venture/30 focus-visible:ring-venture/40",
+        "glass-owner":
+          "border-owner/30 bg-owner/20 text-owner backdrop-blur-md hover:bg-owner/30 focus-visible:ring-owner/40",
+        "glass-supplier":
+          "border-supplier/30 bg-supplier/20 text-supplier backdrop-blur-md hover:bg-supplier/30 focus-visible:ring-supplier/40",
+        "glass-success":
+          "border-success/30 bg-success/20 text-success backdrop-blur-md hover:bg-success/30 focus-visible:ring-success/40",
+        "glass-warning":
+          "border-warning/30 bg-warning/20 text-warning backdrop-blur-md hover:bg-warning/30 focus-visible:ring-warning/40",
+        "glass-destructive":
+          "border-destructive/30 bg-destructive/20 text-destructive backdrop-blur-md hover:bg-destructive/30 focus-visible:ring-destructive/40",
+        "glass-info":
+          "border-info/30 bg-info/20 text-info backdrop-blur-md hover:bg-info/30 focus-visible:ring-info/40",
 
         /* Standards */
         outline:

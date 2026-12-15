@@ -174,7 +174,8 @@ function CarouselItem({ className, ...props }: React.ComponentProps<"div">) {
 
 function CarouselPrevious({
   className,
-  variant = "outline",
+  variant = "default",
+  mode = "outline",
   size = "icon-sm",
   ...props
 }: React.ComponentProps<typeof Button>) {
@@ -184,6 +185,7 @@ function CarouselPrevious({
     <Button
       data-slot="carousel-previous"
       variant={variant}
+      mode={mode}
       size={size}
       className={cn(
         "absolute touch-manipulation",
@@ -204,7 +206,8 @@ function CarouselPrevious({
 
 function CarouselNext({
   className,
-  variant = "outline",
+  variant = "default",
+  mode = "outline",
   size = "icon-sm",
   ...props
 }: React.ComponentProps<typeof Button>) {
@@ -214,6 +217,7 @@ function CarouselNext({
     <Button
       data-slot="carousel-next"
       variant={variant}
+      mode={mode}
       size={size}
       className={cn(
         "absolute touch-manipulation",

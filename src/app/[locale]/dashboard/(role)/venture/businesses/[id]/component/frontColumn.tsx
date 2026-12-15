@@ -2,6 +2,7 @@
 
 import { OptionIcon } from "@/components/common/input/OptionIcon";
 import { createColumnHelpers } from "@/components/common/long/data-display/constant";
+import { Badge } from "@/components/ui/badge";
 import { BusinessFrontResponse } from "@/lib/data/schema/business/business_front";
 import { cn } from "@/lib/utils";
 import { ExternalLink, Globe, Store, Tag } from "lucide-react";
@@ -64,16 +65,12 @@ export function useBusinessFrontColumns() {
       key: "is_active",
       header: "Status",
       render: (isActive) => (
-        <span
-          className={cn(
-            "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold",
-            isActive
-              ? "bg-success/10 text-success"
-              : "bg-muted text-muted-foreground",
-          )}
+        <Badge
+          variant={isActive ? "success" : "secondary"}
+          className={cn("h-auto px-2.5 py-0.5 text-xs font-semibold")}
         >
           {isActive ? "Active" : "Inactive"}
-        </span>
+        </Badge>
       ),
     }),
     action({

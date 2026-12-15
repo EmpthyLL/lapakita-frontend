@@ -266,7 +266,7 @@ export function PhoneForm({
         />
 
         <DialogFooter className="pt-4 border-t border-border flex gap-2">
-          <Button type="button" variant="outline" onClick={close}>
+          <Button type="button" variant="default" mode="outline" onClick={close}>
             Cancel
           </Button>
           <Button type="submit" isLoading={mutation.isPending}>

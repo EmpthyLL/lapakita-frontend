@@ -1,9 +1,6 @@
 "use client";
 
-import {
-  DocumentFileItem,
-  DocumentInput,
-} from "@/components/common/input/DocumentInput";
+import { DocumentInput } from "@/components/common/input/DocumentInput";
 import {
   Form,
   FormControl,
@@ -33,18 +30,6 @@ import { showToast } from "@/lib/toast";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
-
-function toDocumentItem(src?: string | null): DocumentFileItem | null {
-  if (!src) return null;
-  const isDataUrl = src.startsWith("data:");
-  const mimeMatch = isDataUrl ? src.match(/^data:([^;]+);base64,/) : null;
-  return {
-    name: "business-logo",
-    size: 0,
-    type: mimeMatch?.[1] || "image/*",
-    base64: src,
-  };
-}
 
 export function BusinessForm({
   row,
@@ -147,16 +132,12 @@ export function BusinessForm({
               <FormControl>
                 <DocumentInput
                   multiple={false}
-                  accept="image/*"
+                  accept="image"
                   hasError={Boolean(fieldState.error)}
-                  value={toDocumentItem(field.value)}
-                  onChange={(doc) => {
-                    if (doc && !Array.isArray(doc)) {
-                      field.onChange(doc.base64);
-                    } else {
-                      field.onChange("");
-                    }
-                  }}
+                  value={field.value}
+                  onChange={(val) =>
+                    field.onChange(typeof val === "string" ? val : "")
+                  }
                 />
               </FormControl>
               <FormMessage />
@@ -167,7 +148,7 @@ export function BusinessForm({
         <DialogFooter className="flex gap-2 border-t border-border pt-4">
           <Button
             type="button"
-            variant="outline"
+            variant="default" mode="outline"
             onClick={close}
             className="rounded-xl"
           >

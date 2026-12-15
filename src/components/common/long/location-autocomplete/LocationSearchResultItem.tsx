@@ -1,5 +1,6 @@
 "use client";
 
+import { Badge } from "@/components/ui/badge";
 import { AreaGeneralResponseData } from "@/lib/data/schema/master/location";
 import { cn } from "@/lib/utils";
 import type { LucideIcon } from "lucide-react";
@@ -50,15 +51,15 @@ export function LocationSearchResultItem({
           <span className="truncate font-semibold text-foreground">
             {area.title}
           </span>
-          <span
+          <Badge
             className={cn(
-              "shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider",
+              "h-auto shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider",
               config.bgClass,
               config.iconClass,
             )}
           >
             {t(`types.${area.type}`)}
-          </span>
+          </Badge>
         </span>
         <span className="block truncate text-[11px] font-normal text-muted-foreground mt-0.5">
           {area.subtitle}

@@ -56,7 +56,7 @@ export function StallReviewsSection({ stallId }: { stallId: string }) {
         <div className="mt-5 flex flex-col items-center gap-2">
           <Button
             type="button"
-            variant="outline"
+            variant="default" mode="outline"
             onClick={() => fetchNextPage()}
             disabled={isFetchingNextPage}
             className="gap-1.5 rounded-full px-5"

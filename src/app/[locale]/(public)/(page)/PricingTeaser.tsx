@@ -176,7 +176,7 @@ export function PricingTeaser() {
                 {tier.buttonVariant === "custom-featured" ? (
                   <Button
                     asChild
-                    variant="outline"
+                    mode="outline"
                     className="w-full border-white/40 bg-white/10 text-white hover:bg-white hover:text-primary font-bold transition-colors backdrop-blur-sm"
                   >
                     <Link href="/pricing">{tier.ctaText}</Link>
@@ -184,7 +184,10 @@ export function PricingTeaser() {
                 ) : (
                   <Button
                     asChild
-                    variant={tier.buttonVariant}
+                    variant="default"
+                    mode={
+                      tier.buttonVariant === "outline" ? "outline" : "solid"
+                    }
                     className="w-full font-semibold"
                   >
                     <Link href="/pricing">{tier.ctaText}</Link>
@@ -196,7 +199,7 @@ export function PricingTeaser() {
         </div>
 
         <div className="mt-12 text-center">
-          <Button asChild variant="outline" size="lg">
+          <Button asChild variant="default" mode="outline" size="lg">
             <Link href="/pricing" className="gap-2">
               Compare Full Feature Matrix & FAQs
               <ArrowRight className="h-4 w-4" />

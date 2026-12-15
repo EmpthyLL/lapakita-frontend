@@ -3,6 +3,7 @@ import {
   DataDisplayQuery,
 } from "@/components/common/long/data-display/constant";
 import { SurfaceComponentProps } from "@/components/common/SurfaceRenderer";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { PaginatedResponse } from "@/lib/data/schema/base";
 import {
@@ -109,9 +110,12 @@ export function useStallColumns() {
         key: "category",
         header: "Category",
         render: (val) => (
-          <span className="inline-flex items-center rounded-md bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">
+          <Badge
+            variant="primary"
+            className="h-auto rounded-md px-2 py-0.5 text-xs font-semibold"
+          >
             {String(val)}
-          </span>
+          </Badge>
         ),
       }),
       field({
@@ -124,18 +128,15 @@ export function useStallColumns() {
           const isPending = status === "pending";
 
           return (
-            <span
-              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium ${
-                isVerified
-                  ? "bg-success/10 text-success"
-                  : isPending
-                    ? "bg-warning/10 text-warning"
-                    : "bg-destructive/10 text-destructive"
-              }`}
+            <Badge
+              variant={
+                isVerified ? "success" : isPending ? "warning" : "destructive"
+              }
+              className="h-auto gap-1 px-2.5 py-0.5 text-xs font-medium"
             >
               <CheckCircle2 className="h-3 w-3" />
               {status}
-            </span>
+            </Badge>
           );
         },
       }),
@@ -273,7 +274,7 @@ export function StallForm({
         />
       </div>
       <div className="flex justify-end gap-2 pt-4">
-        <Button variant="outline" size="sm" onClick={close}>
+        <Button variant="default" mode="outline" size="sm" onClick={close}>
           Batal
         </Button>
         <Button size="sm" onClick={() => close()}>

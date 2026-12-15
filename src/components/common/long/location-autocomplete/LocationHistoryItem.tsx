@@ -1,5 +1,6 @@
 "use client";
 
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { AreaHistoryItemResponse } from "@/lib/data/schema/master/area_history";
 import { AreaGeneralResponseData } from "@/lib/data/schema/master/location";
@@ -60,9 +61,12 @@ export function LocationHistoryItem({
             <span className="truncate font-semibold text-foreground">
               {area.title || area.full_label}
             </span>
-            <span className="shrink-0 rounded-md bg-secondary px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
+            <Badge
+              variant="secondary"
+              className="h-auto shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-medium"
+            >
               Recent
-            </span>
+            </Badge>
             {formattedTime && (
               <span className="shrink-0 text-[10px] font-normal text-muted-foreground/80">
                 • {formattedTime}
@@ -80,7 +84,8 @@ export function LocationHistoryItem({
 
       {/* Tombol Hapus Single Item Menggunakan Button Ghost */}
       <Button
-        variant="ghost"
+        variant="default"
+        mode="ghost"
         size="icon-xs"
         onMouseDown={(e) => e.preventDefault()}
         onClick={(e) => {

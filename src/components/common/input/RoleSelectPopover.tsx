@@ -80,7 +80,7 @@ export function RoleSelectPopover({
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
           <Button
-            variant="outline"
+            variant="default" mode="outline"
             size="icon-sm"
             disabled={disabled}
             aria-label="Switch role"
@@ -148,7 +148,7 @@ export function RoleSelectPopover({
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
           <Button
-            variant="outline"
+            variant="default" mode="outline"
             size="sm"
             disabled={disabled}
             className={cn(
@@ -229,7 +229,7 @@ export function RoleSelectPopover({
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
           <Button
-            variant="ghost"
+            variant="default" mode="ghost"
             size="sm"
             disabled={disabled}
             aria-expanded={open}
@@ -298,7 +298,7 @@ export function RoleSelectPopover({
       <PopoverTrigger asChild>
         <Button
           type="button"
-          variant="outline"
+          variant="default" mode="outline"
           size="sm"
           disabled={disabled}
           className={cn(

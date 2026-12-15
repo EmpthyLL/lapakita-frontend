@@ -1,5 +1,6 @@
 "use client";
 
+import { Badge } from "@/components/ui/badge";
 import { StallReview } from "@/lib/data/schema/review/get_stall_review";
 import { format } from "date-fns";
 import { CornerDownRight, Star, X } from "lucide-react";
@@ -85,9 +86,12 @@ export function StallReviewCard({ review }: { review: StallReview }) {
             <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5">
               <p className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
                 {review.ownerResponse.ownerName}
-                <span className="rounded-full bg-owner-secondary px-1.5 py-0.5 text-[10px] font-medium text-owner">
+                <Badge
+                  variant="owner"
+                  className="h-auto px-1.5 py-0.5 text-[10px] font-medium"
+                >
                   Owner
-                </span>
+                </Badge>
               </p>
               <span className="text-[11px] text-muted-foreground">
                 {format(new Date(review.ownerResponse.createdAt), "d MMM yyyy")}

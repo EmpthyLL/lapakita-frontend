@@ -1,5 +1,6 @@
 "use client";
 
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Check, Sparkles } from "lucide-react";
@@ -111,10 +112,13 @@ export function PricingCards({ billingCycle }: { billingCycle: BillingCycle }) {
             )}
 
             {card.badge && (
-              <span className="relative mb-4 inline-flex w-fit items-center gap-1 rounded-full bg-white/20 px-3 py-1 text-xs font-bold uppercase tracking-wide text-white backdrop-blur">
+              <Badge
+                variant={"glass"}
+                className="relative mb-4 h-auto w-fit gap-1 px-3 py-1 text-xs font-bold uppercase tracking-wide"
+              >
                 <Sparkles className="h-3 w-3" />
                 {card.badge}
-              </span>
+              </Badge>
             )}
 
             <h3
@@ -196,7 +200,8 @@ export function PricingCards({ billingCycle }: { billingCycle: BillingCycle }) {
                     ? "bg-primary text-primary-foreground hover:bg-primary/90"
                     : "border border-border bg-transparent text-foreground hover:bg-secondary",
               )}
-              variant={card.variant === "role" ? "default" : "outline"}
+              variant="default"
+              mode={card.variant === "role" ? "solid" : "outline"}
             >
               <Link href={card.href}>
                 {isFeatured && <Sparkles className="mr-1.5 h-4 w-4" />}

@@ -53,7 +53,7 @@ export default function NotFound() {
               </Link>
               <Link href="/stalls" className="w-full sm:w-auto">
                 <Button
-                  variant="outline"
+                  variant="default" mode="outline"
                   className="w-full sm:w-auto justify-center flex items-center gap-2"
                 >
                   <LayoutGrid className="h-4 w-4" />

@@ -81,11 +81,12 @@ export function PhoneRowActions({ row, action }: PhoneRowActionsProps) {
   const phoneDisplayLabel = `${row.number || "+62"} ${row.dial_code || ""}`;
 
   return (
-    <Menubar className="border-none bg-transparent p-0 shadow-none h-auto w-auto">
+    <Menubar className="bg-transparent p-0 shadow-none h-auto w-auto">
       <MenubarMenu>
         <MenubarTrigger asChild>
           <Button
-            variant="ghost"
+            variant="default"
+            mode="ghost"
             size="icon"
             className="h-8 w-8 text-muted-foreground hover:text-foreground cursor-pointer p-0"
           >

@@ -7,7 +7,7 @@ export function StallHeader({ stall }: { stall: StallDetail }) {
   return (
     <div>
       <div className="flex flex-wrap items-center gap-2">
-        <Badge className="border-none bg-primary-secondary font-medium text-primary">
+        <Badge className="font-medium" variant={"primary"}>
           {getStallConstantLabel("propertyType", stall.propertyTypeValue)}
         </Badge>
         <Badge variant="outline" className="capitalize">

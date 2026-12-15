@@ -1,6 +1,7 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 "use client";
 
+import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { Plus, X } from "lucide-react";
@@ -94,9 +95,12 @@ export function LandmarkRadiusPicker({
               className="rounded-xl border border-border bg-secondary/20 p-3"
             >
               <div className="mb-2 flex items-center justify-between">
-                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-secondary text-[11px] font-semibold text-muted-foreground">
+                <Badge
+                  variant="secondary"
+                  className="h-5 w-5 shrink-0 justify-center rounded-full p-0 text-[11px] font-semibold"
+                >
                   {index + 1}
-                </span>
+                </Badge>
                 <button
                   type="button"
                   onClick={() => removeEntry(index)}

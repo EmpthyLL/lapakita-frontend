@@ -32,7 +32,7 @@ export function BusinessRowActions({
       onClick={(e) => e.stopPropagation()}
     >
       <Button
-        variant="ghost"
+        variant="default" mode="ghost"
         size="icon-sm"
         title="Edit Business"
         onClick={() => action.openEdit("dialog")}

@@ -1,6 +1,6 @@
 "use client";
 
-import { cn } from "@/lib/utils";
+import { Badge } from "@/components/ui/badge";
 import { ChevronRight } from "lucide-react";
 import {
   ColumnConfig,
@@ -8,12 +8,12 @@ import {
   FieldColumnDef,
 } from "../constant";
 
-const NUMBER_BADGE_COLORS = [
-  "text-info bg-info/10 border-info/20",
-  "text-destructive bg-destructive/10 border-destructive/20",
-  "text-success bg-success/10 border-success/20",
-  "text-warning bg-warning/10 border-warning/20",
-];
+const NUMBER_BADGE_VARIANTS = [
+  "info",
+  "destructive",
+  "success",
+  "warning",
+] as const;
 
 export function ListRowCard<TData>({
   row,
@@ -46,19 +46,17 @@ export function ListRowCard<TData>({
     : null;
 
   const displayIndex = String(index + 1).padStart(2, "0");
-  const badgeColorClass =
-    NUMBER_BADGE_COLORS[index % NUMBER_BADGE_COLORS.length];
+  const badgeVariant =
+    NUMBER_BADGE_VARIANTS[index % NUMBER_BADGE_VARIANTS.length];
 
   return (
     <div className="group flex items-center gap-4 rounded-2xl border border-border bg-card p-4 transition-all hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md hover:shadow-primary/5">
-      <span
-        className={cn(
-          "flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border font-mono font-bold",
-          badgeColorClass,
-        )}
+      <Badge
+        variant={badgeVariant}
+        className="h-11 w-11 shrink-0 justify-center rounded-2xl p-0 font-mono font-bold"
       >
         {displayIndex}
-      </span>
+      </Badge>
 
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-semibold text-foreground">
@@ -71,13 +69,14 @@ export function ListRowCard<TData>({
               ? col.render(row[col.key], row, index)
               : String(row[col.key] ?? "");
             return (
-              <span
+              <Badge
                 key={String(col.key)}
-                className="flex items-center gap-1 rounded-lg bg-secondary/60 px-2 py-0.5 text-[11px] font-medium text-muted-foreground"
+                variant="secondary"
+                className="h-auto gap-1 rounded-lg px-2 py-0.5 text-[11px] font-medium"
               >
                 {Icon && <Icon className="h-3 w-3 text-primary" />}
                 {value}
-              </span>
+              </Badge>
             );
           })}
         </div>

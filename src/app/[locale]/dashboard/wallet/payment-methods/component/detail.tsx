@@ -2,6 +2,7 @@
 "use client";
 
 import { SurfaceComponentProps } from "@/components/common/SurfaceRenderer";
+import { Badge } from "@/components/ui/badge";
 import { PaymentMethodItem } from "@/lib/data/schema/wallet/payment_method";
 import { CreditCard, Hash, ShieldCheck, User } from "lucide-react";
 import { formatPayoutType, PAYOUT_PROVIDERS } from "./config";
@@ -25,9 +26,12 @@ export function PaymentMethodDetail({
         {/* Atas: Primary Badge */}
         <div className="flex items-center h-2">
           {method.is_primary && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-success/10 px-2 py-0.5 text-[11px] font-bold text-success">
+            <Badge
+              variant="success"
+              className="h-auto gap-1 px-2 py-0.5 text-[11px] font-bold"
+            >
               <ShieldCheck className="h-3 w-3" /> Primary Account
-            </span>
+            </Badge>
           )}
         </div>
 

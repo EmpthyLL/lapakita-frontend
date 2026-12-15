@@ -34,7 +34,7 @@ export function LoadMoreFooter({
       <div className="relative -mt-10 flex justify-center pb-2">
         <Button
           type="button"
-          variant="outline"
+          variant="default" mode="outline"
           size="lg"
           onClick={onClick}
           disabled={isLoading}

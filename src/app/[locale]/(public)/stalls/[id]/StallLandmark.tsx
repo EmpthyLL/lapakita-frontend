@@ -2,6 +2,7 @@
 
 import { getStallConstantLabel } from "@/components/common/search/constants/labels";
 import { LANDMARK_CATEGORIES } from "@/components/common/search/constants/landmark";
+import { Badge } from "@/components/ui/badge";
 import type { NearbyLandmark } from "@/lib/data/schema/stall/get_stall_detail";
 import { MapPin } from "lucide-react";
 
@@ -41,9 +42,12 @@ export function StallLandmarks({ landmarks }: { landmarks: NearbyLandmark[] }) {
                   </p>
                 </div>
               </div>
-              <span className="shrink-0 text-xs font-semibold text-primary bg-primary/5 px-2.5 py-1 rounded-full border border-primary/10">
+              <Badge
+                variant="primary"
+                className="h-auto shrink-0 px-2.5 py-1 text-xs font-semibold"
+              >
                 {landmark.distanceKm} km
-              </span>
+              </Badge>
             </div>
           );
         })}

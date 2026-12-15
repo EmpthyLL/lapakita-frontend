@@ -233,7 +233,7 @@ export function SiteFooter() {
           </div>
 
           <div className="flex items-center gap-4">
-            <LanguageSwitcher variant="outline" />
+            <LanguageSwitcher mode="outline" />
 
             <div className="flex items-center justify-center gap-2">
               {SOCIALS.map(({ icon: Icon, href, label }) => (

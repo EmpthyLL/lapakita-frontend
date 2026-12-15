@@ -1,6 +1,7 @@
 "use client";
 
 import { Spinner } from "@/components/common/Spinner";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useRoleContext } from "@/hooks/use-role-context";
 import { getNotifications } from "@/lib/data/api/notification";
@@ -192,9 +193,12 @@ export default function RoleNotificationsPage() {
                   {pageTitle}
                 </h1>
                 {unreadCount > 0 && (
-                  <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-destructive px-1.5 text-xs font-bold text-destructive-foreground">
+                  <Badge
+                    variant="destructive"
+                    className="h-5 min-w-5 px-1.5 text-xs font-bold"
+                  >
                     {unreadCount}
-                  </span>
+                  </Badge>
                 )}
               </div>
               <p className="text-xs text-muted-foreground mt-0.5">
@@ -209,7 +213,8 @@ export default function RoleNotificationsPage() {
 
           {unreadCount > 0 && (
             <Button
-              variant="outline"
+              variant="default"
+              mode="outline"
               size="sm"
               onClick={handleMarkAllAsRead}
               className="gap-2 rounded-xl text-xs font-semibold self-start sm:self-auto"
@@ -308,9 +313,12 @@ export default function RoleNotificationsPage() {
                         <p className="text-sm font-semibold text-foreground tracking-tight">
                           {item.title}
                         </p>
-                        <span className="rounded-full border border-border/80 bg-secondary/50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                        <Badge
+                          variant="secondary"
+                          className="h-auto px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider"
+                        >
                           {item.category}
-                        </span>
+                        </Badge>
                       </div>
                       <p className="text-xs text-muted-foreground/90 leading-relaxed">
                         {item.description}

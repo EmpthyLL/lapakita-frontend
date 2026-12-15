@@ -2,6 +2,7 @@
 /* eslint-disable @next/next/no-img-element */
 "use client";
 
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import {
   FileSpreadsheet,
@@ -11,23 +12,168 @@ import {
   Trash2,
   UploadCloud,
 } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-export interface DocumentFileItem {
+export type DocumentAcceptPreset =
+  | "all"
+  | "image"
+  | "document"
+  | "spreadsheet"
+  | "pdf"
+  | "word"
+  | "excel"
+  | "csv"
+  | "jpg"
+  | "png"
+  | "webp"
+  | "svg";
+
+const ACCEPT_PRESET_MAP: Record<
+  DocumentAcceptPreset,
+  { accept: string; label: string }
+> = {
+  all: {
+    accept: "image/*,application/pdf,.doc,.docx,.xls,.xlsx,.csv",
+    label: "Images, PDF, Word, Excel",
+  },
+  image: {
+    accept: "image/*",
+    label: "Images",
+  },
+  document: {
+    accept: "application/pdf,.doc,.docx",
+    label: "PDF & Word",
+  },
+  spreadsheet: {
+    accept: ".xls,.xlsx,.csv",
+    label: "Excel & CSV",
+  },
+  pdf: {
+    accept: "application/pdf,.pdf",
+    label: "PDF",
+  },
+  word: {
+    accept:
+      ".doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    label: "Word",
+  },
+  excel: {
+    accept:
+      ".xls,.xlsx,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    label: "Excel",
+  },
+  csv: {
+    accept: ".csv,text/csv",
+    label: "CSV",
+  },
+  jpg: {
+    accept: "image/jpeg,.jpg,.jpeg",
+    label: "JPG",
+  },
+  png: {
+    accept: "image/png,.png",
+    label: "PNG",
+  },
+  webp: {
+    accept: "image/webp,.webp",
+    label: "WebP",
+  },
+  svg: {
+    accept: "image/svg+xml,.svg",
+    label: "SVG",
+  },
+};
+
+interface FileMeta {
+  value: string;
   name: string;
-  size: number;
+  size?: number;
   type: string;
-  base64: string;
 }
 
 interface DocumentInputProps {
   title?: string;
   multiple?: boolean;
-  value?: DocumentFileItem | DocumentFileItem[] | null;
-  onChange: (value: DocumentFileItem | DocumentFileItem[] | null) => void;
-  accept?: string;
+  value?: string | string[] | null;
+  onChange: (value: string | string[] | null) => void;
+  accept?: DocumentAcceptPreset | DocumentAcceptPreset[];
   maxSizeMB?: number;
   hasError?: boolean;
+  showInfo?: boolean;
+}
+
+function resolveAcceptConfig(
+  accept: DocumentAcceptPreset | DocumentAcceptPreset[] = "all",
+): { acceptAttr: string; labelText: string } {
+  const presets = Array.isArray(accept) ? accept : [accept];
+  const uniquePresets = Array.from(new Set(presets));
+
+  const acceptAttr = uniquePresets
+    .map((key) => ACCEPT_PRESET_MAP[key]?.accept)
+    .filter(Boolean)
+    .join(",");
+
+  const labelText = uniquePresets
+    .map((key) => ACCEPT_PRESET_MAP[key]?.label)
+    .filter(Boolean)
+    .join(", ");
+
+  return {
+    acceptAttr: acceptAttr || ACCEPT_PRESET_MAP.all.accept,
+    labelText: labelText || ACCEPT_PRESET_MAP.all.label,
+  };
+}
+
+function parseValueToMeta(val: string, prevMeta?: FileMeta): FileMeta {
+  if (prevMeta && prevMeta.value === val) {
+    return prevMeta;
+  }
+
+  if (val.startsWith("data:")) {
+    const match = val.match(/^data:([^;]+);base64,/);
+    const mime = match?.[1] || "application/octet-stream";
+    const subType = mime.split("/")[1]?.split("+")[0]?.toUpperCase() || "FILE";
+    const base64Part = val.split(",")[1] || "";
+    const approxBytes = Math.round((base64Part.length * 3) / 4);
+
+    const friendlyName = mime.startsWith("image/")
+      ? `Uploaded Image (${subType})`
+      : mime === "application/pdf"
+        ? "Uploaded Document (PDF)"
+        : `Uploaded File (${subType})`;
+
+    return {
+      value: val,
+      name: friendlyName,
+      size: approxBytes,
+      type: mime,
+    };
+  }
+
+  const cleanPath = val.split("?")[0] || val;
+  const segments = cleanPath.split("/");
+  const fileName = segments[segments.length - 1] || "document";
+  const ext = fileName.includes(".")
+    ? fileName.split(".").pop()?.toLowerCase() || ""
+    : "";
+
+  let type = "application/octet-stream";
+  if (["jpg", "jpeg", "png", "gif", "webp", "svg", "avif"].includes(ext)) {
+    type = `image/${ext === "jpg" ? "jpeg" : ext}`;
+  } else if (ext === "pdf") {
+    type = "application/pdf";
+  } else if (["xlsx", "xls", "csv"].includes(ext)) {
+    type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+  } else if (["doc", "docx"].includes(ext)) {
+    type =
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+  }
+
+  return {
+    value: val,
+    name: fileName,
+    type,
+  };
 }
 
 export function DocumentInput({
@@ -35,24 +181,32 @@ export function DocumentInput({
   multiple = false,
   value,
   onChange,
-  accept = "image/*,application/pdf,.doc,.docx,.xls,.xlsx,.csv",
+  accept = "all",
   maxSizeMB = 5,
   hasError,
+  showInfo = false,
 }: DocumentInputProps) {
-  const [items, setItems] = useState<DocumentFileItem[]>([]);
+  const [items, setItems] = useState<FileMeta[]>([]);
   const [isDragActive, setIsDragActive] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const editInputRef = useRef<HTMLInputElement>(null);
+  const editingIndexRef = useRef<number | null>(null);
 
-  const convertFileToBase64 = (file: File): Promise<DocumentFileItem> => {
+  const { acceptAttr, labelText } = useMemo(
+    () => resolveAcceptConfig(accept),
+    [accept],
+  );
+
+  const convertFileToMeta = (file: File): Promise<FileMeta> => {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
       reader.readAsDataURL(file);
       reader.onload = () => {
         resolve({
+          value: reader.result as string,
           name: file.name,
           size: file.size,
-          type: file.type,
-          base64: reader.result as string,
+          type: file.type || "application/octet-stream",
         });
       };
       reader.onerror = (error) => reject(error);
@@ -60,7 +214,7 @@ export function DocumentInput({
   };
 
   const handleFiles = useCallback(
-    async (acceptedFiles: File[]) => {
+    async (acceptedFiles: File[], replaceIndex?: number) => {
       const validFiles = acceptedFiles.filter(
         (f) => f.size <= maxSizeMB * 1024 * 1024,
       );
@@ -68,26 +222,54 @@ export function DocumentInput({
       if (validFiles.length === 0) return;
 
       try {
-        const convertedItems = await Promise.all(
-          validFiles.map((file) => convertFileToBase64(file)),
+        const converted = await Promise.all(
+          validFiles.map((file) => convertFileToMeta(file)),
         );
 
         if (multiple) {
-          const currentItems = Array.isArray(value) ? value : [];
-          const nextItems = [...currentItems, ...convertedItems];
-          onChange(nextItems);
+          const currentVals = Array.isArray(value) ? value : [];
+          const currentItems = currentVals.map((currentValue) =>
+            parseValueToMeta(
+              currentValue,
+              items.find((item) => item.value === currentValue),
+            ),
+          );
+          const nextItems = [...currentItems];
+
+          if (
+            replaceIndex !== undefined &&
+            replaceIndex >= 0 &&
+            replaceIndex < nextItems.length
+          ) {
+            nextItems.splice(replaceIndex, 1, converted[0]);
+          } else {
+            nextItems.push(...converted);
+          }
+
+          const nextVals = nextItems.map((item) => item.value);
           setItems(nextItems);
+          onChange(nextVals);
         } else {
-          const targetItem = convertedItems[0] || null;
-          onChange(targetItem);
-          setItems(targetItem ? [targetItem] : []);
+          const target = converted[0] || null;
+          setItems(target ? [target] : []);
+          onChange(target ? target.value : null);
         }
       } catch (error) {
         console.error("Failed to convert files to base64", error);
       }
     },
-    [multiple, value, onChange, maxSizeMB],
+    [multiple, value, items, onChange, maxSizeMB],
   );
+
+  const openAddPicker = () => inputRef.current?.click();
+
+  const openEditPicker = (index: number) => {
+    editingIndexRef.current = index;
+    if (editInputRef.current) {
+      editInputRef.current.value = "";
+      editInputRef.current.click();
+    }
+  };
 
   const onDragOver = (e: React.DragEvent) => {
     e.preventDefault();
@@ -109,14 +291,36 @@ export function DocumentInput({
     e.target.value = "";
   };
 
+  const onEditInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const selected = Array.from(e.target.files || []);
+    const editingIndex = editingIndexRef.current;
+    editingIndexRef.current = null;
+    if (selected.length && editingIndex !== null) {
+      handleFiles(selected, editingIndex);
+    }
+    e.target.value = "";
+  };
+
   useEffect(() => {
     if (!value || (Array.isArray(value) && value.length === 0)) {
       setItems([]);
       if (inputRef.current) inputRef.current.value = "";
     } else if (Array.isArray(value)) {
-      setItems(value);
-    } else if (value) {
-      setItems([value]);
+      setItems((prev) =>
+        value.map((v) =>
+          parseValueToMeta(
+            v,
+            prev.find((p) => p.value === v),
+          ),
+        ),
+      );
+    } else if (typeof value === "string") {
+      setItems((prev) => [
+        parseValueToMeta(
+          value,
+          prev.find((p) => p.value === value),
+        ),
+      ]);
     }
   }, [value]);
 
@@ -124,17 +328,32 @@ export function DocumentInput({
     e.stopPropagation();
 
     if (multiple && Array.isArray(value)) {
-      const nextItems = value.filter((_, i) => i !== index);
-      onChange(nextItems.length > 0 ? nextItems : null);
+      const nextVals = value.filter((_, i) => i !== index);
+      const nextItems = items.filter((_, i) => i !== index);
       setItems(nextItems);
+      onChange(nextVals.length > 0 ? nextVals : null);
     } else {
-      onChange(null);
       setItems([]);
+      onChange(null);
+      if (inputRef.current) inputRef.current.value = "";
     }
+  };
+
+  const clearAllFiles = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    setItems([]);
+    onChange(null);
+    if (inputRef.current) inputRef.current.value = "";
+    if (editInputRef.current) editInputRef.current.value = "";
   };
 
   const hasFiles = items.length > 0;
   const singleItem = !multiple && items[0];
+
+  const isImageItem = (item: FileMeta) =>
+    item.type.startsWith("image/") ||
+    item.value.startsWith("data:image/") ||
+    /\.(png|jpe?g|gif|webp|svg|avif)(\?|$)/i.test(item.value);
 
   const renderFileIcon = (type: string, name: string) => {
     if (type.startsWith("image/"))
@@ -172,7 +391,7 @@ export function DocumentInput({
         onDragLeave={onDragLeave}
         onDrop={onDrop}
         onClick={() => {
-          if (!hasFiles || multiple) inputRef.current?.click();
+          if (!hasFiles) openAddPicker();
         }}
         className={cn(
           "relative w-full overflow-hidden rounded-3xl border-2 border-dashed transition-all duration-300",
@@ -181,8 +400,6 @@ export function DocumentInput({
             : hasFiles && multiple
               ? "border-border bg-secondary/20 cursor-default"
               : "border-border/80 hover:border-primary/50 hover:bg-muted/50 cursor-pointer shadow-xs",
-
-          /* Error states (matches parent <Field data-invalid="true">, aria-invalid, or hasError prop) */
           "group-data-[invalid=true]/field:border-destructive group-data-[invalid=true]/field:bg-destructive/5 group-data-[invalid=true]/field:hover:border-destructive",
           "aria-invalid:border-destructive aria-invalid:bg-destructive/5 aria-invalid:hover:border-destructive",
           hasError &&
@@ -193,9 +410,16 @@ export function DocumentInput({
           ref={inputRef}
           type="file"
           multiple={multiple}
-          accept={accept}
+          accept={acceptAttr}
           className="hidden"
           onChange={onInputChange}
+        />
+        <input
+          ref={editInputRef}
+          type="file"
+          accept={acceptAttr}
+          className="hidden"
+          onChange={onEditInputChange}
         />
 
         {!hasFiles && (
@@ -215,7 +439,7 @@ export function DocumentInput({
                 : "Seret & letakkan file atau klik"}
             </p>
             <p className="text-muted-foreground mt-1 text-xs">
-              Mendukung Gambar, PDF, Word, Excel (Max {maxSizeMB}MB)
+              Supports {labelText} (Max {maxSizeMB}MB)
             </p>
           </div>
         )}
@@ -223,9 +447,9 @@ export function DocumentInput({
         {!multiple && singleItem && (
           <div className="relative flex items-center gap-4 p-4 bg-card rounded-3xl border border-border shadow-xs">
             <div className="relative size-16 shrink-0 overflow-hidden rounded-2xl bg-muted border border-border flex items-center justify-center">
-              {singleItem.type.startsWith("image/") ? (
+              {isImageItem(singleItem) ? (
                 <img
-                  src={singleItem.base64}
+                  src={singleItem.value}
                   alt="preview"
                   className="size-full object-cover"
                 />
@@ -239,18 +463,24 @@ export function DocumentInput({
                 {singleItem.name}
               </span>
               <span className="text-xs text-muted-foreground mt-0.5 font-mono">
-                {(singleItem.size / 1024).toFixed(1)} KB — Klik ganti file
+                {typeof singleItem.size === "number"
+                  ? `${(singleItem.size / 1024).toFixed(1)} KB — `
+                  : ""}
+                Click to change file
               </span>
             </div>
 
-            <button
-              type="button"
+            <Button
+              variant="destructive"
+              mode="outline"
+              size="icon-xs"
               onClick={(e) => removeFile(0, e)}
-              className="absolute top-3 right-3 flex size-7 items-center justify-center rounded-full bg-destructive/15 text-destructive border border-destructive/30 shadow-sm transition-transform hover:scale-110 active:scale-95 outline-none z-10"
+              className="absolute top-3 right-3 z-10 rounded-full shadow-sm"
               title="Hapus Dokumen"
+              aria-label="Hapus Dokumen"
             >
-              <Trash2 className="size-3.5" />
-            </button>
+              <Trash2 />
+            </Button>
 
             <div
               className="absolute inset-0 z-0 cursor-pointer"
@@ -260,68 +490,124 @@ export function DocumentInput({
         )}
 
         {multiple && (
-          <div className="p-4 sm:p-5">
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+          <div className="p-2.5 sm:p-5">
+            {hasFiles && (
+              <div className="mb-2.5 flex items-center justify-between gap-2 px-1 sm:mb-4 sm:px-0">
+                <span className="text-xs font-medium text-muted-foreground">
+                  {items.length} file{items.length === 1 ? "" : "s"}
+                </span>
+                <Button
+                  variant="destructive"
+                  mode="ghost"
+                  size="sm"
+                  onClick={clearAllFiles}
+                >
+                  <Trash2 />
+                  Delete All
+                </Button>
+              </div>
+            )}
+
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3 lg:grid-cols-4">
               {items.map((item, idx) => {
-                const isImage = item.type.startsWith("image/");
+                const isImage = isImageItem(item);
 
                 return (
                   <div
-                    key={idx}
-                    className="group bg-card relative overflow-hidden rounded-2xl border border-border shadow-xs transition-all hover:shadow-md hover:border-primary/40 flex flex-col"
+                    key={`${item.value}-${idx}`}
+                    className="group relative flex min-w-0 items-center overflow-hidden rounded-xl border border-border bg-card shadow-xs transition-all hover:border-primary/40 hover:shadow-md sm:flex-col sm:rounded-2xl"
                   >
-                    <div className="flex aspect-video items-center justify-center overflow-hidden bg-muted/40">
-                      {isImage ? (
-                        <img
-                          src={item.base64}
-                          alt="preview"
-                          className="size-full object-cover transition-transform duration-300 group-hover:scale-105"
-                        />
-                      ) : (
-                        <div className="flex flex-col items-center">
-                          {renderFileIcon(item.type, item.name)}
-                          <span className="text-[10px] uppercase font-bold mt-1 text-muted-foreground tracking-wider">
-                            {item.name.split(".").pop() || "FILE"}
-                          </span>
-                        </div>
-                      )}
-                    </div>
+                    <Button
+                      variant="default"
+                      mode="ghost"
+                      onClick={() => openEditPicker(idx)}
+                      className="h-auto min-w-0 flex-1 justify-start rounded-none p-0 text-left font-normal whitespace-normal sm:w-full sm:flex-col sm:items-stretch"
+                      aria-label={`Ganti ${item.name}`}
+                      title="Klik untuk mengganti file"
+                    >
+                      <div className="m-2 flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-muted/40 sm:m-0 sm:aspect-video sm:size-auto sm:w-full sm:rounded-none">
+                        {isImage ? (
+                          <img
+                            src={item.value}
+                            alt=""
+                            className="size-full object-cover transition-transform duration-300 sm:group-hover:scale-105"
+                          />
+                        ) : (
+                          <div className="flex flex-col items-center">
+                            {renderFileIcon(item.type, item.name)}
+                            <span className="mt-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                              {item.name.split(".").pop() || "FILE"}
+                            </span>
+                          </div>
+                        )}
+                      </div>
 
-                    <div className="flex items-center justify-between p-2.5 text-xs bg-card border-t border-border mt-auto">
-                      <div className="flex flex-col min-w-0 pr-2">
+                      <div className="flex min-w-0 flex-1 flex-col p-2.5 text-xs sm:w-full sm:border-t sm:border-border">
                         <p className="truncate font-medium text-foreground">
                           {item.name}
                         </p>
-                        <p className="text-[10px] text-muted-foreground font-mono mt-0.5">
-                          {(item.size / 1024).toFixed(1)} KB
-                        </p>
+                        {typeof item.size === "number" && (
+                          <p className="mt-0.5 text-[10px] font-mono text-muted-foreground">
+                            {(item.size / 1024).toFixed(1)} KB
+                          </p>
+                        )}
+                        <span className="mt-0.5 text-[10px] text-muted-foreground sm:hidden">
+                          Ketuk untuk mengganti
+                        </span>
                       </div>
+                    </Button>
 
-                      <button
-                        type="button"
-                        onClick={(e) => removeFile(idx, e)}
-                        className="flex size-6 shrink-0 items-center justify-center rounded-full bg-destructive/15 text-destructive border border-destructive/30 transition-all hover:scale-110 active:scale-95 shadow-xs"
-                        title="Hapus File"
-                      >
-                        <Trash2 className="size-3" />
-                      </button>
-                    </div>
+                    <Button
+                      variant="destructive"
+                      mode="outline"
+                      size="icon-sm"
+                      onClick={(e) => removeFile(idx, e)}
+                      className="mr-2 rounded-full sm:absolute sm:top-2 sm:right-2 sm:mr-0"
+                      title="Hapus file"
+                      aria-label={`Hapus ${item.name}`}
+                    >
+                      <Trash2 />
+                    </Button>
                   </div>
                 );
               })}
 
-              <button
-                type="button"
-                onClick={() => inputRef.current?.click()}
-                className="border-border text-muted-foreground hover:border-primary/50 hover:text-primary hover:bg-primary/5 flex aspect-video flex-col items-center justify-center rounded-2xl border-2 border-dashed transition-all"
+              <Button
+                variant="default"
+                mode="outline"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  openAddPicker();
+                }}
+                className="h-auto min-h-14 rounded-xl border-2 border-dashed sm:aspect-video sm:flex-col sm:rounded-2xl"
               >
-                <Plus className="size-5 mb-1" />
-                <span className="text-xs font-semibold">Tambah</span>
-              </button>
+                <Plus />
+                <span>Add</span>
+              </Button>
             </div>
           </div>
         )}
       </div>
+
+      {showInfo && (
+        <p className="text-xs text-muted-foreground">
+          {multiple ? (
+            <>
+              Total file terpilih:{" "}
+              <span className="font-medium text-foreground">
+                {items.length} file
+              </span>
+            </>
+          ) : (
+            <>
+              File terpilih:{" "}
+              <span className="font-medium text-foreground">
+                {singleItem ? singleItem.name : "Belum ada file"}
+              </span>
+            </>
+          )}
+        </p>
+      )}
     </div>
   );
 }

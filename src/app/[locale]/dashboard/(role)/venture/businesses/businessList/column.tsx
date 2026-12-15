@@ -2,6 +2,7 @@
 
 import { OptionIcon } from "@/components/common/input/OptionIcon";
 import { createColumnHelpers } from "@/components/common/long/data-display/constant";
+import { Badge } from "@/components/ui/badge";
 import {
   Popover,
   PopoverContent,
@@ -62,9 +63,12 @@ export function useBusinessColumns() {
       header: "Business Type",
       icon: Tag,
       render: (name) => (
-        <span className="inline-flex items-center rounded-md bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary">
+        <Badge
+          variant="primary"
+          className="h-auto rounded-md bg-px-2.5 py-0.5 text-xs font-semibold"
+        >
           {name || "-"}
-        </span>
+        </Badge>
       ),
     }),
     field({
@@ -130,16 +134,14 @@ export function useBusinessColumns() {
                         </div>
 
                         <div className="flex shrink-0 items-center gap-1.5">
-                          <span
+                          <Badge
+                            variant={front.is_active ? "success" : "secondary"}
                             className={cn(
-                              "rounded-full px-1.5 py-0.5 text-[10px] font-medium",
-                              front.is_active
-                                ? "bg-success/10 text-success"
-                                : "bg-muted text-muted-foreground",
+                              "h-auto px-1.5 py-0.5 text-[10px] font-medium",
                             )}
                           >
                             {front.is_active ? "Active" : "Inactive"}
-                          </span>
+                          </Badge>
                           {front.store_url && (
                             <a
                               href={front.store_url}

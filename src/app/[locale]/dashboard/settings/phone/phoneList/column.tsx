@@ -62,9 +62,12 @@ export function usePhoneColumns() {
       icon: ShieldCheck,
       render: (val) =>
         val ? (
-          <span className="inline-flex items-center gap-1 rounded-full bg-success/10 px-2.5 py-0.5 text-xs font-medium text-success">
+          <Badge
+            variant="success"
+            className="h-auto gap-1 px-2.5 py-0.5 text-xs font-medium"
+          >
             <CheckCircle2 className="h-3 w-3" /> Primary
-          </span>
+          </Badge>
         ) : (
           <span className="text-xs text-muted-foreground">Backup</span>
         ),

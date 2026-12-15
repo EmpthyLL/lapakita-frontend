@@ -68,7 +68,7 @@ export function DatePicker({
     <Popover open={isOpen} onOpenChange={setIsOpen}>
       <div
         className={cn(
-          buttonVariants({ variant: "outline" }),
+          buttonVariants({ variant: "default", mode: "outline" }),
           "border-input bg-background ring-offset-background text-md file:text-md flex h-10 w-full justify-start rounded-md border px-3 file:border-0 file:bg-transparent file:font-medium focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50",
 
           /* Focus state normal */

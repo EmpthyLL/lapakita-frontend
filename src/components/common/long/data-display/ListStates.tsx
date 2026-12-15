@@ -1,6 +1,7 @@
 "use client";
 
 import { cn } from "@/lib/utils";
+import { Badge } from "@/components/ui/badge";
 import { Inbox } from "lucide-react";
 import { useTranslations } from "next-intl";
 
@@ -104,9 +105,12 @@ export function ListFooterCount({
         {t("rows")}
       </span>
       {updating && (
-        <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
+        <Badge
+          variant="primary"
+          className="h-auto border-none px-2 py-0.5 text-xs font-medium"
+        >
           {t("updating")}
-        </span>
+        </Badge>
       )}
     </div>
   );

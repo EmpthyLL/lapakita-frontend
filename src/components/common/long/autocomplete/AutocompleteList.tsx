@@ -237,7 +237,7 @@ export function AutocompleteList<T extends Record<string, any>>({
             <div className="sticky bottom-0 border-t border-border bg-popover p-2">
               <Button
                 type="button"
-                variant="ghost"
+                variant="default" mode="ghost"
                 size="sm"
                 onClick={onAddAction}
                 className="h-9 w-full justify-start gap-2 rounded-lg px-2.5 text-xs font-semibold text-primary hover:bg-primary/10"

@@ -144,6 +144,7 @@ export default function StallSearch({
     commitPresetSearch,
     budgetApplied,
     clearBudgetApplied,
+    clearSearchParams,
     commitLandmarksSearch,
     commitSpaceDetailsSearch,
     commitPropertyTypeSearch,
@@ -169,6 +170,11 @@ export default function StallSearch({
   });
 
   useEffect(() => {
+    if (!params.businessType) {
+      setSelectedTypeObj(null);
+      return;
+    }
+
     if (params.businessType && !selectedTypeObj && businessTypes.length > 0) {
       const found = businessTypes.find((bt) => bt.id === params.businessType);
       if (found) {
@@ -383,7 +389,6 @@ export default function StallSearch({
     commitPrimarySearch(mode);
   }
 
-  // Reset All mencakup pembersihan state dan membersihkan URL sekaligus melalui commitPrimarySearch
   function resetAllFilters() {
     setSelectedTypeObj(null);
     clearBudgetApplied();
@@ -414,8 +419,7 @@ export default function StallSearch({
       eventDurationDays: null,
     });
 
-    // Redirect bersih langsung ke query default / kosong tanpa filter lanjutan
-    window.history.pushState({}, "", window.location.pathname);
+    clearSearchParams(mode);
   }
 
   // Active counts per individual section
@@ -423,7 +427,12 @@ export default function StallSearch({
     (e) => e.landmark,
   ).length;
 
-  const spaceActiveCount =
+  const primaryActiveCount =
+    (params.location ? 1 : 0) +
+    (params.businessType ? 1 : 0) +
+    (params.permanenceType !== "permanent" ? 1 : 0);
+
+  const spaceDetailsActiveCount =
     (params.placement ? 1 : 0) +
     (params.floorCountRange[0] !== FLOOR_COUNT_RANGE.min ||
     params.floorCountRange[1] !== FLOOR_COUNT_RANGE.min
@@ -437,8 +446,9 @@ export default function StallSearch({
     (params.closingTime !== "22:00" ? 1 : 0) +
     (params.is24Hours ? 1 : 0) +
     (params.registrationDeadline !== null ? 1 : 0) +
-    (params.eventDurationDays !== null ? 1 : 0) +
-    (params.propertyType.length > 0 ? params.propertyType.length : 0);
+    (params.eventDurationDays !== null ? 1 : 0);
+  const propertyTypeActiveCount = params.propertyType.length;
+  const spaceActiveCount = spaceDetailsActiveCount + propertyTypeActiveCount;
 
   const budgetActiveCount = budgetApplied
     ? (params.bepMonths && params.bepMonths !== String(DEFAULT_BEP_MONTHS)
@@ -462,6 +472,9 @@ export default function StallSearch({
   const leaseTermsActiveCount =
     (params.startDate ? 1 : 0) +
     (params.minLeasePeriod ? 1 : 0) +
+    (params.customLeaseMonths ? 1 : 0) +
+    (params.customStartDay ? 1 : 0) +
+    (params.customBepMonths !== null ? 1 : 0) +
     (params.eventOperatingDays ? 1 : 0) +
     (params.attendanceRequirement ? 1 : 0) +
     (params.cancellationPolicy ? 1 : 0);
@@ -470,6 +483,7 @@ export default function StallSearch({
   const budgetFacilitiesActiveCount = budgetActiveCount + facilitiesActiveCount;
 
   const totalActiveFilterCount =
+    primaryActiveCount +
     landmarksActiveCount +
     spaceActiveCount +
     budgetActiveCount +
@@ -488,7 +502,7 @@ export default function StallSearch({
             type="button"
             onClick={() => {
               setParamValues({ landmarkEntries: [] });
-              commitLandmarksSearch(mode);
+              clearSearchParams(mode, ["landmarkEntries"]);
             }}
             className="flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
           >
@@ -534,9 +548,17 @@ export default function StallSearch({
                 registrationDeadline: null,
                 eventDurationDays: null,
               });
-              // Commit kedua sub-bagian space agar bersih total dari URL
-              commitSpaceDetailsSearch(mode);
-              commitPropertyTypeSearch(mode);
+              clearSearchParams(mode, [
+                "placement",
+                "propertyType",
+                "sizeRange",
+                "floorCountRange",
+                "openingTime",
+                "closingTime",
+                "is24Hours",
+                "registrationDeadline",
+                "eventDurationDays",
+              ]);
             }}
             className="flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
           >
@@ -549,6 +571,7 @@ export default function StallSearch({
       <div className="space-y-1">
         <FilterAccordionSection
           title={t("sections.space_details")}
+          activeCount={spaceDetailsActiveCount}
           onApply={() => commitSpaceDetailsSearch(mode)}
         >
           <StallSpaceFilter
@@ -591,6 +614,7 @@ export default function StallSearch({
 
         <FilterAccordionSection
           title={t("sections.property_type")}
+          activeCount={propertyTypeActiveCount}
           onApply={() => commitPropertyTypeSearch(mode)}
         >
           <PropertyTypePicker
@@ -624,8 +648,15 @@ export default function StallSearch({
                 depositRange: [DEPOSIT_RANGE.min, DEPOSIT_RANGE.max],
                 facilities: [],
               });
-              commitBudgetSearch(mode);
-              commitFacilitiesSearch(mode);
+              clearBudgetApplied();
+              clearSearchParams(mode, [
+                "bepMonths",
+                "capital",
+                "paymentCycle",
+                "rentRange",
+                "depositRange",
+                "facilities",
+              ]);
             }}
             className="flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
           >
@@ -697,11 +728,25 @@ export default function StallSearch({
               setParamValues({
                 startDate: "",
                 minLeasePeriod: "",
+                customLeaseMonths: "",
+                customStartDay: "",
+                customBepMonths: null,
+                paymentCycle: "",
                 eventOperatingDays: "",
                 attendanceRequirement: "",
                 cancellationPolicy: "",
               });
-              commitLeaseTermsSearch(mode);
+              clearSearchParams(mode, [
+                "startDate",
+                "minLeasePeriod",
+                "paymentCycle",
+                "eventOperatingDays",
+                "attendanceRequirement",
+                "cancellationPolicy",
+                "customLeaseMonths",
+                "customStartDay",
+                "customBepMonths",
+              ]);
             }}
             className="flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
           >
@@ -714,6 +759,7 @@ export default function StallSearch({
       <div className="space-y-1">
         <FilterAccordionSection
           title={t("sections.lease_event_terms")}
+          activeCount={leaseTermsActiveCount}
           onApply={() => commitLeaseTermsSearch(mode)}
         >
           <LeaseTermsPicker

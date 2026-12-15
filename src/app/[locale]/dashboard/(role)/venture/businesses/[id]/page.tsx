@@ -1,8 +1,10 @@
 /* eslint-disable @next/next/no-img-element */
 "use client";
 
+import DialogWrapper from "@/components/common/DialogWrapper";
 import { DataDisplay } from "@/components/common/long/data-display";
 import { DataDisplayQuery } from "@/components/common/long/data-display/constant";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getBusinessDetail, getBusinessFronts } from "@/lib/data/api/business";
@@ -10,8 +12,9 @@ import {
   BusinessFrontResponse,
   GetBusinessFrontsQueryParams,
 } from "@/lib/data/schema/business/business_front";
+import { Business } from "@/lib/data/schema/business/list_business";
 import { cn } from "@/lib/utils";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   AlertTriangle,
   Boxes,
@@ -19,6 +22,7 @@ import {
   Calendar,
   Clock,
   PackageX,
+  Pencil,
   Plus,
   Receipt,
   ShoppingBag,
@@ -28,7 +32,8 @@ import {
   Wallet,
 } from "lucide-react";
 import { useParams } from "next/navigation";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
+import { BusinessForm } from "../../businesses/component/form";
 import { useBusinessFrontColumns } from "./component/frontColumn";
 import { BusinessFrontForm } from "./component/frontForm";
 
@@ -57,6 +62,8 @@ export default function BusinessDetailOverviewPage() {
   const params = useParams<{ id: string }>();
   const businessId = params.id;
   const frontColumns = useBusinessFrontColumns();
+  const queryClient = useQueryClient();
+  const [editOpen, setEditOpen] = useState(false);
 
   const { data, isLoading, isError } = useQuery({
     queryKey: ["business-detail", businessId],
@@ -111,8 +118,19 @@ export default function BusinessDetailOverviewPage() {
     overview.expired_stock_count > 0 ||
     overview.expiring_soon_stock_count > 0;
 
+  const businessRow: Business = {
+    id: profile.id,
+    name: profile.name,
+    logo_url: profile.logo_url,
+    business_type_name: profile.business_type_name,
+    fronts: [],
+    total_fronts: profile.total_fronts,
+    created_at: profile.created_at,
+  };
+
   return (
     <div className="mx-auto max-w-6xl space-y-6 pb-12">
+      {/* 1. PROFILE SECTION */}
       {/* 1. PROFILE SECTION */}
       <section className="relative overflow-hidden rounded-3xl border border-border bg-card p-6 shadow-sm sm:p-8">
         <div className="pointer-events-none absolute top-0 right-0 h-36 w-36 translate-x-8 -translate-y-8 rounded-full bg-gradient-brand opacity-10 blur-2xl" />
@@ -135,9 +153,12 @@ export default function BusinessDetailOverviewPage() {
                 <h1 className="font-heading text-xl font-bold text-foreground truncate sm:text-2xl">
                   {profile.name}
                 </h1>
-                <span className="inline-flex items-center rounded-md bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary">
+                <Badge
+                  variant="primary"
+                  className="h-auto rounded-md px-2.5 py-0.5 text-xs font-semibold"
+                >
                   {profile.business_type_name}
-                </span>
+                </Badge>
               </div>
               <div className="mt-1.5 flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
                 <span className="inline-flex items-center gap-1.5">
@@ -151,8 +172,48 @@ export default function BusinessDetailOverviewPage() {
               </div>
             </div>
           </div>
+
+          <div className="shrink-0">
+            <Button
+              type="button"
+              variant="default"
+              mode="outline"
+              size="sm"
+              onClick={() => setEditOpen(true)}
+              className="h-9 gap-1.5 rounded-xl px-3.5 text-xs"
+            >
+              <Pencil className="h-3.5 w-3.5" />
+              Edit
+            </Button>
+          </div>
         </div>
       </section>
+
+      <DialogWrapper
+        open={editOpen}
+        onOpenChange={(nextOpen) => {
+          setEditOpen(nextOpen);
+          if (!nextOpen) {
+            queryClient.invalidateQueries({
+              queryKey: ["business-detail", businessId],
+            });
+          }
+        }}
+        title="Edit Business"
+        desc="Perbarui informasi profil bisnis."
+        size="md"
+      >
+        <BusinessForm
+          row={businessRow}
+          mode="edit"
+          close={() => {
+            setEditOpen(false);
+            queryClient.invalidateQueries({
+              queryKey: ["business-detail", businessId],
+            });
+          }}
+        />
+      </DialogWrapper>
 
       {/* 2. ALERT SECTION */}
       {hasStockAlerts && (
@@ -416,16 +477,14 @@ export default function BusinessDetailOverviewPage() {
                           {staff.role_name}
                         </p>
                       </div>
-                      <span
+                      <Badge
+                        variant={staff.is_active ? "success" : "secondary"}
                         className={cn(
-                          "rounded-full px-2 py-0.5 text-[10px] font-semibold",
-                          staff.is_active
-                            ? "bg-success/10 text-success"
-                            : "bg-muted text-muted-foreground",
+                          "h-auto px-2 py-0.5 text-[10px] font-semibold",
                         )}
                       >
                         {staff.is_active ? "Active" : "Inactive"}
-                      </span>
+                      </Badge>
                     </li>
                   ))}
                 </ul>

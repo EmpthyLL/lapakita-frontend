@@ -1,3 +1,4 @@
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Eye, Layers, Lock, Scale } from "lucide-react";
 import Link from "next/link";
@@ -36,10 +37,13 @@ export function AboutSummary() {
         <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-2">
           {/* Left: narrative + stats */}
           <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-primary-secondary px-3 py-1 text-xs font-semibold uppercase tracking-wider text-primary">
+            <Badge
+              variant="primary"
+              className="h-auto gap-1.5 px-3 py-1 text-xs font-semibold uppercase tracking-wider [&>svg]:size-3.5!"
+            >
               <Layers className="h-3.5 w-3.5" />
               About Lapakita
-            </span>
+            </Badge>
             <h2 className="font-heading mt-4 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
               Re-architecting Local Commerce, Not Just Digitizing It
             </h2>

@@ -130,7 +130,8 @@ export function EcosystemPillars() {
 
                   <Button
                     asChild
-                    variant="ghost"
+                    variant="default"
+                    mode="ghost"
                     className="mt-6 justify-start px-0 hover:bg-transparent"
                     style={{ color: `var(--${pillar.colorVar})` }}
                   >

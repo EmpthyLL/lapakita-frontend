@@ -1,10 +1,7 @@
 "use client";
 
 import { DatePicker } from "@/components/common/input/DatePicker";
-import {
-  DocumentFileItem,
-  DocumentInput,
-} from "@/components/common/input/DocumentInput";
+import { DocumentInput } from "@/components/common/input/DocumentInput";
 import { Chart } from "@/components/common/long/chart";
 import { DataDisplay } from "@/components/common/long/data-display";
 import { createColumnHelpers } from "@/components/common/long/data-display/constant";
@@ -59,7 +56,7 @@ export default function ComponentSandboxPage() {
       render: (row, index, context) => (
         <div className="flex items-center justify-end gap-1">
           <Button
-            variant="ghost"
+            variant="default" mode="ghost"
             size="icon"
             className="h-8 w-8 text-muted-foreground hover:text-foreground"
             onClick={(e) => {
@@ -71,7 +68,7 @@ export default function ComponentSandboxPage() {
             <Eye className="h-4 w-4" />
           </Button>
           <Button
-            variant="ghost"
+            variant="default" mode="ghost"
             size="icon"
             className="h-8 w-8 text-muted-foreground hover:text-foreground"
             onClick={(e) => {
@@ -83,7 +80,7 @@ export default function ComponentSandboxPage() {
             <Pencil className="h-4 w-4" />
           </Button>
           <Button
-            variant="ghost"
+            variant="default" mode="ghost"
             size="icon"
             className="h-8 w-8 text-destructive hover:text-destructive hover:bg-destructive/10"
             onClick={(e) => {
@@ -110,10 +107,8 @@ export default function ComponentSandboxPage() {
     to: new Date(2026, 7, 15),
   });
 
-  const [singleDoc, setSingleDoc] = useState<DocumentFileItem | null>(null);
-  const [multipleDocs, setMultipleDocs] = useState<DocumentFileItem[] | null>(
-    null,
-  );
+  const [singleDoc, setSingleDoc] = useState<string | null>(null);
+  const [multipleDocs, setMultipleDocs] = useState<string[] | null>(null);
   const [isMultipleMode, setIsMultipleMode] = useState(false);
 
   return (
@@ -186,7 +181,7 @@ export default function ComponentSandboxPage() {
               </strong>
             </span>
             <Button
-              variant="outline"
+              variant="default" mode="outline"
               size="sm"
               onClick={() => setIsMultipleMode((prev) => !prev)}
               className="h-8 text-xs rounded-lg"
@@ -196,37 +191,23 @@ export default function ComponentSandboxPage() {
           </div>
 
           {!isMultipleMode ? (
-            <div className="space-y-2">
-              <DocumentInput
-                title="Upload Dokumen Tunggal (KTP / Surat)"
-                multiple={false}
-                value={singleDoc}
-                onChange={(val) => setSingleDoc(val as DocumentFileItem | null)}
-              />
-              <p className="text-xs text-muted-foreground">
-                File terpilih:{" "}
-                <span className="font-medium text-foreground">
-                  {singleDoc ? singleDoc.name : "Belum ada file"}
-                </span>
-              </p>
-            </div>
+            <DocumentInput
+              title="Upload Dokumen Tunggal (KTP / Surat)"
+              multiple={false}
+              accept={["image", "pdf"]}
+              value={singleDoc}
+              onChange={(val) => setSingleDoc(val as string | null)}
+              showInfo
+            />
           ) : (
-            <div className="space-y-2">
-              <DocumentInput
-                title="Upload Dokumen Banyak (Multiple PDF, Excel, Foto)"
-                multiple={true}
-                value={multipleDocs}
-                onChange={(val) =>
-                  setMultipleDocs(val as DocumentFileItem[] | null)
-                }
-              />
-              <p className="text-xs text-muted-foreground">
-                Total file terpilih:{" "}
-                <span className="font-medium text-foreground">
-                  {multipleDocs?.length ?? 0} file
-                </span>
-              </p>
-            </div>
+            <DocumentInput
+              title="Upload Dokumen Banyak (Multiple PDF, Excel, Foto)"
+              multiple={true}
+              accept={["image", "pdf", "excel"]}
+              value={multipleDocs}
+              onChange={(val) => setMultipleDocs(val as string[] | null)}
+              showInfo
+            />
           )}
         </div>
       </Demo>

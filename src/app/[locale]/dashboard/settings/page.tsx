@@ -13,6 +13,7 @@ import {
 import { PhoneSelector } from "@/components/common/input/PhoneSelector";
 import { RoleSelectPopover } from "@/components/common/input/RoleSelectPopover";
 import { Spinner } from "@/components/common/Spinner";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { getGeneralProfile, updateGeneralProfile } from "@/lib/data/api/user";
@@ -204,9 +205,12 @@ export default function GeneralProfilePage() {
                   />{" "}
                   Email Address
                 </span>
-                <span className="inline-flex items-center gap-1 rounded-full bg-success/10 px-2 py-0.5 text-[10px] font-semibold text-success">
+                <Badge
+                  variant="success"
+                  className="h-auto gap-1 px-2 py-0.5 text-[10px] font-semibold"
+                >
                   <ShieldCheck className="h-3 w-3" /> Verified Account
-                </span>
+                </Badge>
               </div>
               <p className="text-sm font-semibold text-foreground pt-0.5 truncate">
                 {profile?.email || "No email linked"}

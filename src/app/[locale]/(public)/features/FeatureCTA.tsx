@@ -1,6 +1,6 @@
-import Link from "next/link";
-import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ArrowRight } from "lucide-react";
+import Link from "next/link";
 
 export function FeaturesCta() {
   return (
@@ -37,7 +37,8 @@ export function FeaturesCta() {
             <Button
               asChild
               size="lg"
-              variant="outline"
+              variant="default"
+              mode="outline"
               className="border-white/40 bg-transparent text-white hover:bg-white/10"
             >
               <Link href="/register">Create Free Account</Link>

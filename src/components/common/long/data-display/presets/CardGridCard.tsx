@@ -1,5 +1,6 @@
 "use client";
 
+import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { ColumnConfig, DataDisplayActionContext } from "../constant";
 
@@ -10,12 +11,12 @@ const GLOW_TINTS = [
   "bg-warning/15",
 ];
 
-const NUMBER_BADGE_COLORS = [
-  "text-info bg-info/10 border-info/20",
-  "text-destructive bg-destructive/10 border-destructive/20",
-  "text-success bg-success/10 border-success/20",
-  "text-warning bg-warning/10 border-warning/20",
-];
+const NUMBER_BADGE_VARIANTS = [
+  "info",
+  "destructive",
+  "success",
+  "warning",
+] as const;
 
 export function CardGridCard<TData>({
   row,
@@ -47,8 +48,8 @@ export function CardGridCard<TData>({
     : null;
 
   const displayIndex = String(index + 1).padStart(2, "0");
-  const badgeColorClass =
-    NUMBER_BADGE_COLORS[index % NUMBER_BADGE_COLORS.length];
+  const badgeVariant =
+    NUMBER_BADGE_VARIANTS[index % NUMBER_BADGE_VARIANTS.length];
 
   return (
     <div className="group relative overflow-hidden rounded-3xl border border-border bg-card p-5 shadow-xs transition-all hover:-translate-y-1 hover:border-primary/40 hover:shadow-md">
@@ -60,24 +61,25 @@ export function CardGridCard<TData>({
       />
 
       <div className="relative flex min-w-0 items-center gap-3">
-        <span
-          className={cn(
-            "flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border font-mono font-bold shadow-xs transition-transform group-hover:scale-105",
-            badgeColorClass,
-          )}
+        <Badge
+          variant={badgeVariant}
+          className="h-12 w-12 shrink-0 justify-center rounded-2xl p-0 font-mono font-bold shadow-xs transition-transform group-hover:scale-105"
         >
           {displayIndex}
-        </span>
+        </Badge>
         <div className="min-w-0">
           <h3 className="truncate text-sm font-bold text-foreground">
             {titleValue}
           </h3>
           {badgeColumn && (
-            <p className="mt-0.5 truncate text-xs text-muted-foreground">
+            <Badge
+              variant="secondary"
+              className="mt-0.5 h-auto max-w-full truncate px-1.5 py-0 text-xs"
+            >
               {badgeColumn.render
                 ? badgeColumn.render(row[badgeColumn.key], row, index)
                 : String(row[badgeColumn.key] ?? "")}
-            </p>
+            </Badge>
           )}
         </div>
       </div>
@@ -90,13 +92,14 @@ export function CardGridCard<TData>({
               ? col.render(row[col.key], row, index)
               : String(row[col.key] ?? "");
             return (
-              <span
+              <Badge
                 key={String(col.key)}
-                className="flex items-center gap-1 rounded-lg bg-secondary px-2 py-1 text-[11px] font-medium text-foreground"
+                variant="secondary"
+                className="h-auto gap-1 rounded-lg px-2 py-1 text-[11px] font-medium"
               >
                 {Icon && <Icon className="h-3 w-3 text-primary" />}
                 {value}
-              </span>
+              </Badge>
             );
           })}
 

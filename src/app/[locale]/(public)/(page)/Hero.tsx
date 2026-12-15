@@ -17,7 +17,7 @@ export function Hero() {
       />
 
       <div className="relative mx-auto flex max-w-5xl flex-col items-center px-4 py-20 text-center sm:px-6 sm:py-28 lg:px-8">
-        <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-transparent bg-gradient-brand/10 px-3 py-1 text-xs font-medium text-primary">
+        <div className="mb-2 inline-flex items-center gap-2 text-md font-medium text-primary">
           <TrendingUp className="h-3.5 w-3.5" />
           Data-driven stall matching for SMEs
         </div>

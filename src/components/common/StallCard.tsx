@@ -80,7 +80,7 @@ export function StallCard({ stall, variant = "row" }: StallCardProps) {
 
     if (days <= 0) return { label: t("registration_closed"), urgent: true };
     if (days === 1) return { label: t("one_day_left"), urgent: true };
-    return { label: t("days_left", { days }), urgent: days <= 3 };
+    return { label: t("days_left", { days }), urgent: days <= 7 };
   }
 
   const propertyTypeObj = STALL_PROPERTY_TYPES.find(
@@ -110,30 +110,33 @@ export function StallCard({ stall, variant = "row" }: StallCardProps) {
 
   const topBadges = (
     <div className="flex flex-wrap items-center gap-1.5">
-      <Badge className="gap-1 border-none bg-black/60 text-[10px] font-medium text-white backdrop-blur-md">
+      <span className="inline-flex h-5 w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-full border-none bg-black/60 px-2 py-0.5 text-[10px] font-medium text-white whitespace-nowrap backdrop-blur-md">
         {PropertyIcon && <PropertyIcon className="h-3 w-3" />}
         {propertyLabel}
-      </Badge>
+      </span>
       {permanenceTab && (
-        <Badge
+        <span
           className={cn(
-            "gap-1 border-none text-[10px] font-medium backdrop-blur-md",
+            "inline-flex h-5 w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-full border-none px-2 py-0.5 text-[10px] font-medium whitespace-nowrap backdrop-blur-md",
             PERMANENCE_BADGE_STYLE[stall.permanenceType],
           )}
         >
           {PermanenceIcon && <PermanenceIcon className="h-3 w-3" />}
           {permanenceTab.shortLabel}
-        </Badge>
+        </span>
       )}
     </div>
   );
 
   const ratingBadge: ReactNode =
     stall.reviewCount > 0 ? (
-      <div className="flex items-center gap-1 rounded-lg bg-white/95 px-2 py-1 text-xs font-bold text-slate-900 shadow-xs backdrop-blur-md">
+      <Badge
+        variant={"glass"}
+        className="h-auto gap-1 rounded-lg px-2 py-1 text-xs font-bold shadow-xs backdrop-blur-md [&>svg]:size-3.5!"
+      >
         <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
         <span>{stall.rating.toFixed(1)}</span>
-      </div>
+      </Badge>
     ) : null;
 
   const metaRow = (
@@ -141,22 +144,21 @@ export function StallCard({ stall, variant = "row" }: StallCardProps) {
       {metaChips.map((chip) => {
         const Icon = chip.icon;
         return (
-          <span
+          <Badge
             key={chip.label}
-            className="flex items-center gap-1 rounded-lg bg-secondary/60 px-2 py-1 text-[11px] font-medium text-foreground"
+            variant="secondary"
+            className="h-auto gap-1 rounded-lg px-2 py-1 text-[11px] font-medium"
           >
             <Icon className="h-3 w-3 text-primary" />
             {chip.label}
-          </span>
+          </Badge>
         );
       })}
       {countdown && (
-        <span
+        <Badge
+          variant={countdown.urgent ? "warning" : "secondary"}
           className={cn(
-            "flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold",
-            countdown.urgent
-              ? "bg-amber-500/15 text-amber-700"
-              : "bg-secondary/60 text-foreground",
+            "h-auto gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold",
           )}
         >
           {countdown.urgent ? (
@@ -165,7 +167,7 @@ export function StallCard({ stall, variant = "row" }: StallCardProps) {
             <Timer className="h-3 w-3 text-primary" />
           )}
           {countdown.label}
-        </span>
+        </Badge>
       )}
     </div>
   );
@@ -283,13 +285,16 @@ export function StallCard({ stall, variant = "row" }: StallCardProps) {
         </div>
 
         {stall.reviewCount > 0 && (
-          <div className="absolute bottom-2.5 left-2.5 flex items-center gap-1 rounded-lg bg-white/95 px-2 py-1 text-xs font-bold text-slate-900 shadow-xs backdrop-blur-md">
+          <Badge
+            className="absolute bottom-2.5 left-2.5 h-auto gap-1 rounded-lg bg px-2 py-1 text-xs font-bold shadow-xs [&>svg]:size-3.5!"
+            variant="secondary"
+          >
             <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
             <span>{stall.rating.toFixed(1)}</span>
             <span className="text-[10px] font-normal text-muted-foreground">
               ({stall.reviewCount})
             </span>
-          </div>
+          </Badge>
         )}
       </div>
 

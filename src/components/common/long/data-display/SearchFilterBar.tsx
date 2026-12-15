@@ -1,5 +1,6 @@
 "use client";
 
+import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { Search, SlidersHorizontal, X, XCircle } from "lucide-react";
@@ -113,9 +114,12 @@ export function SearchFilterBar<
             <SlidersHorizontal className="h-3.5 w-3.5" />
             {t("filters")}
             {hasSelected && (
-              <span className="flex h-4 w-4 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground">
+              <Badge
+                variant="primary"
+                className="h-4 w-4 justify-center rounded-full p-0 text-[10px] font-bold"
+              >
                 {selectedOptions.length}
-              </span>
+              </Badge>
             )}
           </button>
         )}

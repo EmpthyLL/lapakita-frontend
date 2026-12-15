@@ -85,7 +85,8 @@ const inputGroupButtonVariants = cva(
 function InputGroupButton({
   className,
   type = "button",
-  variant = "ghost",
+  variant = "default",
+  mode = "ghost",
   size = "xs",
   ...props
 }: Omit<React.ComponentProps<typeof Button>, "size" | "type"> &
@@ -97,6 +98,7 @@ function InputGroupButton({
       type={type}
       data-size={size}
       variant={variant}
+      mode={mode}
       className={cn(inputGroupButtonVariants({ size }), className)}
       {...props}
     />

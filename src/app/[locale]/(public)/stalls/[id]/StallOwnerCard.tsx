@@ -1,3 +1,4 @@
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { OwnerProfileSummary } from "@/lib/data/schema/stall/get_stall_detail";
 import { toWhatsAppLink } from "@/lib/utils";
@@ -41,10 +42,13 @@ export function StallOwnerCard({ owner }: { owner: OwnerProfileSummary }) {
               className="object-cover"
             />
           </div>
-          <div className="mb-1 inline-flex items-center gap-1.5 rounded-full bg-owner-secondary px-2.5 py-1 text-xs font-medium text-owner">
+          <Badge
+            variant="owner"
+            className="mb-1 h-auto gap-1.5 px-2.5 py-1 text-xs font-medium [&>svg]:size-3.5!"
+          >
             <CalendarDays className="size-3.5" />
             <span>Since {owner.joinedYear}</span>
-          </div>
+          </Badge>
         </div>
 
         <div className="mt-4 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
@@ -56,10 +60,13 @@ export function StallOwnerCard({ owner }: { owner: OwnerProfileSummary }) {
               {owner.name}
             </h3>
             <div className="mt-3 flex flex-wrap items-center gap-2">
-              <div className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/10 px-2.5 py-1 text-sm font-semibold text-amber-700 dark:text-amber-400">
+              <Badge
+                variant="warning"
+                className="h-auto gap-1.5 bg-amber-500/10 px-2.5 py-1 text-sm font-semibold text-amber-700 dark:text-amber-400 [&>svg]:size-4!"
+              >
                 <Star className="size-4 fill-current" />
                 <span>{owner.rating.toFixed(1)}</span>
-              </div>
+              </Badge>
               <span className="text-sm text-muted-foreground">
                 {owner.reviewCount} reviews
               </span>
