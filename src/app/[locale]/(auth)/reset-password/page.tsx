@@ -139,7 +139,7 @@ export default function ResetPasswordPage() {
                 type="submit"
                 isLoading={resetMutation.isPending}
                 size="lg"
-                className="w-full bg-primary text-primary-foreground hover:bg-primary/90"
+                className="w-full"
               >
                 Reset Password
               </Button>

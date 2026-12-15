@@ -34,11 +34,11 @@ export function LoadMoreFooter({
       <div className="relative -mt-10 flex justify-center pb-2">
         <Button
           type="button"
-          variant="outline"
+          variant="outline-primary"
           size="lg"
           onClick={onClick}
           disabled={isLoading}
-          className="gap-2 rounded-full border-primary/30 bg-card px-6 shadow-md hover:border-primary hover:bg-primary/5"
+          className="gap-2 rounded-full bg-card px-6 shadow-md"
         >
           {isLoading ? (
             <Loader2 className="h-4 w-4 animate-spin text-primary" />

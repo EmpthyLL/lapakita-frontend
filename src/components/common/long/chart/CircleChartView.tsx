@@ -143,6 +143,7 @@ export function CircleChartView({
       0,
     );
     if (chartIndex === 0 && chart.chartType === "donut") {
+      // eslint-disable-next-line react-hooks/immutability
       centerTotal = positiveTotal;
       centerCaption = chart.label ?? donutLabel;
     }

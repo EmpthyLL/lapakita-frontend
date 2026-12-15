@@ -20,13 +20,10 @@ function Calendar({
   classNames,
   showOutsideDays = true,
   captionLayout = "label",
-  buttonMode = "ghost",
   formatters,
   components,
   ...props
-}: React.ComponentProps<typeof DayPicker> & {
-  buttonMode?: React.ComponentProps<typeof Button>["mode"];
-}) {
+}: React.ComponentProps<typeof DayPicker>) {
   const defaultClassNames = getDefaultClassNames();
 
   return (
@@ -56,12 +53,12 @@ function Calendar({
           defaultClassNames.nav,
         ),
         button_previous: cn(
-          buttonVariants({ variant: "default", mode: buttonMode }),
+          buttonVariants({ variant: "default" }),
           "size-(--cell-size) aria-disabled:opacity-50 p-0 select-none",
           defaultClassNames.button_previous,
         ),
         button_next: cn(
-          buttonVariants({ variant: "default", mode: buttonMode }),
+          buttonVariants({ variant: "default" }),
           "size-(--cell-size) aria-disabled:opacity-50 p-0 select-none",
           defaultClassNames.button_next,
         ),
@@ -202,7 +199,7 @@ function CalendarDayButton({
   return (
     <Button
       ref={ref}
-      variant="default" mode="ghost"
+      variant="ghost"
       size="icon"
       data-day={day.date.toLocaleDateString()}
       data-selected-single={

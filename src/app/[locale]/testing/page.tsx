@@ -58,7 +58,7 @@ export default function ComponentSandboxPage() {
           <Button
             variant="ghost"
             size="icon"
-            className="h-8 w-8 text-muted-foreground hover:text-foreground"
+            className="h-8 w-8"
             onClick={(e) => {
               e.stopPropagation();
               context.openDetail();
@@ -70,7 +70,7 @@ export default function ComponentSandboxPage() {
           <Button
             variant="ghost"
             size="icon"
-            className="h-8 w-8 text-muted-foreground hover:text-foreground"
+            className="h-8 w-8"
             onClick={(e) => {
               e.stopPropagation();
               context.openEdit();
@@ -80,9 +80,9 @@ export default function ComponentSandboxPage() {
             <Pencil className="h-4 w-4" />
           </Button>
           <Button
-            variant="ghost"
+            variant="ghost-destructive"
             size="icon"
-            className="h-8 w-8 text-destructive hover:text-destructive hover:bg-destructive/10"
+            className="h-8 w-8"
             onClick={(e) => {
               e.stopPropagation();
               context.openDelete(() => {

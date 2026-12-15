@@ -1,6 +1,7 @@
 "use client";
 
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
   Popover,
   PopoverContent,
@@ -55,18 +56,6 @@ const getNotificationIcon = (typeCode: string) => {
     return <Package className="size-4" />;
   if (typeCode.includes("inspection")) return <FileText className="size-4" />;
   return <CheckCircle2 className="size-4" />;
-};
-
-const getRoleBadgeTheme = (role: Role) => {
-  switch (role) {
-    case "owner":
-      return "bg-owner/10 text-owner border-owner/20";
-    case "supplier":
-      return "bg-supplier/10 text-supplier border-supplier/20";
-    case "venture":
-    default:
-      return "bg-venture/10 text-venture border-venture/20";
-  }
 };
 
 export function NotificationPopover() {
@@ -150,16 +139,18 @@ export function NotificationPopover() {
   return (
     <Popover open={open} onOpenChange={handlePopoverChange}>
       <PopoverTrigger asChild>
-        <button
+        <Button
           type="button"
-          className="relative flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground outline-none cursor-pointer"
+          variant="ghost"
+          size="icon"
           aria-label="Notifications"
+          className="relative flex h-9 w-9 items-center justify-center rounded-lg transition-colors cursor-pointer"
         >
           <Bell className="h-4.5 w-4.5" />
           {unreadCount > 0 && (
             <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-destructive animate-pulse" />
           )}
-        </button>
+        </Button>
       </PopoverTrigger>
 
       <PopoverContent
@@ -183,7 +174,11 @@ export function NotificationPopover() {
             )}
             <Badge
               variant={
-                isWalletPage ? "warning" : isSettingsPage ? "muted" : activeRole
+                isWalletPage
+                  ? "warning"
+                  : isSettingsPage
+                    ? "secondary"
+                    : activeRole
               }
               className={cn(
                 "h-auto truncate border px-2 py-0.5 text-[10px] font-bold capitalize tracking-wide hidden xs:inline-flex",

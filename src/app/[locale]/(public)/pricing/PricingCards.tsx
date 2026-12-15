@@ -192,16 +192,14 @@ export function PricingCards({ billingCycle }: { billingCycle: BillingCycle }) {
             <Button
               asChild
               size="lg"
-              className={cn(
-                "relative mt-8 w-full font-bold transition-colors",
+              className={cn("relative mt-8 w-full font-bold transition-colors")}
+              variant={
                 isFeatured
-                  ? "border border-white/40 bg-white/10 text-white backdrop-blur-xs hover:bg-white hover:text-primary"
+                  ? "glass"
                   : card.variant === "role"
-                    ? "bg-primary text-primary-foreground hover:bg-primary/90"
-                    : "border border-border bg-transparent text-foreground hover:bg-secondary",
-              )}
-              variant="default"
-              mode={card.variant === "role" ? "solid" : "outline"}
+                    ? "default"
+                    : "outline"
+              }
             >
               <Link href={card.href}>
                 {isFeatured && <Sparkles className="mr-1.5 h-4 w-4" />}

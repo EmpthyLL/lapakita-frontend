@@ -68,7 +68,7 @@ export function StallSearchPrimaryRow({
 
         <Button
           onClick={onSearch}
-          className="flex h-12 w-full shrink-0 items-center justify-center gap-2 bg-primary px-6 text-primary-foreground hover:bg-primary/90 lg:w-auto"
+          className="flex h-12 w-full shrink-0 items-center justify-center gap-2 px-6 lg:w-auto"
         >
           <Search className="h-4 w-4" />
           <span>{isFull ? t("search_stalls") : t("search_button")}</span>

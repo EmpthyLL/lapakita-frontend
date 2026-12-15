@@ -149,8 +149,7 @@ const PDFViewer: React.FC<PDFViewerProps> = ({
           <div className="flex items-center gap-2">
             <Button
               type="button"
-              variant="default"
-              mode="outline"
+              variant="outline"
               size="sm"
               onClick={() => setIsOpen(false)}
               className="h-8 rounded-xl px-4 text-xs font-semibold"

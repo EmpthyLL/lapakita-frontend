@@ -84,8 +84,7 @@ export function LocationHistoryItem({
 
       {/* Tombol Hapus Single Item Menggunakan Button Ghost */}
       <Button
-        variant="default"
-        mode="ghost"
+        variant="ghost"
         size="icon-xs"
         onMouseDown={(e) => e.preventDefault()}
         onClick={(e) => {
@@ -93,7 +92,7 @@ export function LocationHistoryItem({
           onDelete(area.full_label);
         }}
         title="Delete history item"
-        className="opacity-0 group-hover/item:opacity-100 text-muted-foreground hover:text-foreground transition-opacity ml-2"
+        className="opacity-0 group-hover/item:opacity-100 transition-opacity ml-2"
       >
         <X className="size-3.5" />
       </Button>

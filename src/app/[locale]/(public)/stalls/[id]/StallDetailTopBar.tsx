@@ -36,16 +36,12 @@ export function StallDetailTopBar({
         <div className="flex shrink-0 items-center gap-1.5">
           <Button
             type="button"
-            variant="outline"
+            variant={saved ? "outline-destructive" : "outline"}
             size="icon"
             onClick={() => setSaved((s) => !s)}
             aria-pressed={saved}
             aria-label={saved ? "Remove from saved" : "Save this stall"}
-            className={cn(
-              "h-9 w-9 rounded-full",
-              saved &&
-                "border-destructive/40 bg-destructive/5 text-destructive hover:bg-destructive/10 hover:text-destructive",
-            )}
+            className={cn("h-9 w-9 rounded-full")}
           >
             <Heart className={cn("h-4 w-4", saved && "fill-destructive")} />
           </Button>

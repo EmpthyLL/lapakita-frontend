@@ -825,9 +825,9 @@ export default function StallSearch({
       {isFull && (
         <div className="flex items-center lg:hidden">
           <Button
-            variant="outline"
+            variant="outline-primary"
             onClick={() => setShowMobileFilters((p) => !p)}
-            className="w-full justify-between rounded-xl border-primary/20 bg-primary/5 font-semibold text-primary"
+            className="w-full justify-between rounded-xl font-semibold"
           >
             <span className="flex items-center gap-2">
               <SlidersHorizontal className="h-4 w-4" />
@@ -900,10 +900,10 @@ export default function StallSearch({
                   Active filters applied ({totalActiveFilterCount})
                 </span>
                 <Button
-                  variant="ghost"
+                  variant="ghost-primary"
                   size="sm"
                   onClick={resetAllFilters}
-                  className="h-7 gap-1.5 text-xs font-semibold text-primary hover:text-primary hover:bg-primary/10 hover:underline"
+                  className="h-7 gap-1.5 text-xs font-semibold hover:underline"
                 >
                   <RotateCcw className="h-3 w-3" />
                   Reset all filters

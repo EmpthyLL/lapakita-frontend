@@ -96,14 +96,9 @@ export function FilterItem<TData, TParams extends Record<string, unknown>>({
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <Button
-          variant="outline"
+          variant={hasValue ? "default" : "outline"}
           size="sm"
-          className={cn(
-            "gap-1.5 rounded-full transition-colors",
-            hasValue
-              ? "border-primary/40 bg-primary/10 text-primary hover:bg-primary/15 hover:text-primary"
-              : "border-border text-muted-foreground",
-          )}
+          className={cn("gap-1.5 rounded-full transition-colors")}
         >
           <Icon className="h-3.5 w-3.5" />
           {displayLabel()}
@@ -118,10 +113,9 @@ export function FilterItem<TData, TParams extends Record<string, unknown>>({
           </span>
           <Button
             aria-label={t("remove_filter")}
-            variant="default"
-            mode="ghost"
+            variant="ghost-destructive"
             size="icon"
-            className="h-7 w-7 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+            className="h-7 w-7"
             onClick={() => {
               handleChange(undefined);
               onRemove(option);

@@ -1,3 +1,4 @@
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Check, Sparkles } from "lucide-react";
 import Link from "next/link";
@@ -95,10 +96,13 @@ export function PricingTeaser() {
             >
               <div>
                 {tier.featured && (
-                  <span className="mb-4 inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-1 text-xs font-bold uppercase tracking-wider text-white backdrop-blur-md">
+                  <Badge
+                    variant="glass"
+                    className="mb-4 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wide"
+                  >
                     <Sparkles className="h-3.5 w-3.5" />
                     Most Popular & Best Value
-                  </span>
+                  </Badge>
                 )}
 
                 <h3
@@ -173,26 +177,19 @@ export function PricingTeaser() {
               </div>
 
               <div className="mt-8 pt-4">
-                {tier.buttonVariant === "custom-featured" ? (
-                  <Button
-                    asChild
-                    mode="outline"
-                    className="w-full border-white/40 bg-white/10 text-white hover:bg-white hover:text-primary font-bold transition-colors backdrop-blur-sm"
-                  >
-                    <Link href="/pricing">{tier.ctaText}</Link>
-                  </Button>
-                ) : (
-                  <Button
-                    asChild
-                    variant="default"
-                    mode={
-                      tier.buttonVariant === "outline" ? "outline" : "solid"
-                    }
-                    className="w-full font-semibold"
-                  >
-                    <Link href="/pricing">{tier.ctaText}</Link>
-                  </Button>
-                )}
+                <Button
+                  asChild
+                  variant={
+                    tier.buttonVariant === "custom-featured"
+                      ? "glass"
+                      : tier.buttonVariant === "outline"
+                        ? "outline"
+                        : "default"
+                  }
+                  className="w-full font-semibold"
+                >
+                  <Link href="/pricing">{tier.ctaText}</Link>
+                </Button>
               </div>
             </div>
           ))}

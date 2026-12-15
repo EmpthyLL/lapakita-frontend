@@ -54,10 +54,7 @@ export function AboutSummary() {
               owners, and B2B suppliers.
             </p>
 
-            <Button
-              asChild
-              className="mt-7 bg-primary text-primary-foreground hover:bg-primary/90"
-            >
+            <Button asChild className="mt-7">
               <Link href="/about">
                 Learn More About Us
                 <ArrowRight className="ml-1.5 h-4 w-4" />

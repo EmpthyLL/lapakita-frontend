@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
 import {
   Popover,
   PopoverContent,
@@ -130,22 +131,16 @@ export function CalendarCaption({
           {MONTH_LABELS.map((label, i) => {
             const disabled = isDisabled(selectedYear, i);
             return (
-              <button
+              <Button
+                variant={i === selectedMonth ? "primary" : "ghost"}
                 disabled={disabled}
                 key={label}
                 type="button"
                 onClick={() => handleSelect(new Date(selectedYear, i, 1))}
-                className={cn(
-                  "rounded-md py-1.5 text-center text-sm",
-                  disabled
-                    ? "cursor-not-allowed opacity-40"
-                    : i === selectedMonth
-                      ? "bg-primary text-primary-foreground hover:bg-primary/90"
-                      : "hover:bg-accent hover:text-accent-foreground",
-                )}
+                className={cn("rounded-md py-1.5 text-center text-sm")}
               >
                 {label}
-              </button>
+              </Button>
             );
           })}
         </div>

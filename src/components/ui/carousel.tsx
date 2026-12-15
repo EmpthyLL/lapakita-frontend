@@ -1,13 +1,13 @@
 /* eslint-disable react-hooks/set-state-in-effect */
 "use client";
 
-import * as React from "react";
 import useEmblaCarousel, {
   type UseEmblaCarouselType,
 } from "embla-carousel-react";
+import * as React from "react";
 
-import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 
 type CarouselApi = UseEmblaCarouselType[1];
@@ -174,8 +174,7 @@ function CarouselItem({ className, ...props }: React.ComponentProps<"div">) {
 
 function CarouselPrevious({
   className,
-  variant = "default",
-  mode = "outline",
+  variant = "outline",
   size = "icon-sm",
   ...props
 }: React.ComponentProps<typeof Button>) {
@@ -185,7 +184,6 @@ function CarouselPrevious({
     <Button
       data-slot="carousel-previous"
       variant={variant}
-      mode={mode}
       size={size}
       className={cn(
         "absolute touch-manipulation",
@@ -206,8 +204,7 @@ function CarouselPrevious({
 
 function CarouselNext({
   className,
-  variant = "default",
-  mode = "outline",
+  variant = "outline",
   size = "icon-sm",
   ...props
 }: React.ComponentProps<typeof Button>) {
@@ -217,7 +214,6 @@ function CarouselNext({
     <Button
       data-slot="carousel-next"
       variant={variant}
-      mode={mode}
       size={size}
       className={cn(
         "absolute touch-manipulation",
@@ -237,11 +233,11 @@ function CarouselNext({
 }
 
 export {
-  type CarouselApi,
   Carousel,
   CarouselContent,
   CarouselItem,
-  CarouselPrevious,
   CarouselNext,
+  CarouselPrevious,
   useCarousel,
+  type CarouselApi,
 };

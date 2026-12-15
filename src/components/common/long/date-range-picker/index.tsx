@@ -228,10 +228,9 @@ export const DateRangePicker: FC<DateRangePickerProps> & {
     <Button
       className={cn(
         "w-full justify-start text-xs font-normal",
-        isSelected && "pointer-events-none bg-accent font-semibold",
+        isSelected && "pointer-events-none font-semibold",
       )}
-      variant="default"
-      mode="ghost"
+      variant="ghost"
       onClick={() => {
         setPreset(preset);
       }}
@@ -403,8 +402,7 @@ export const DateRangePicker: FC<DateRangePickerProps> & {
               setIsOpen(false);
               resetValues();
             }}
-            variant="default"
-            mode="ghost"
+            variant="ghost"
             size="sm"
           >
             {t("cancel")}

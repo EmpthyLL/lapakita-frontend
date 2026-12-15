@@ -101,7 +101,7 @@ export function StallInfiniteList() {
           {hasActiveFilters && (
             <Button
               onClick={handleResetFilters}
-              className="mt-6 h-10 gap-2 rounded-xl bg-primary px-5 text-xs font-semibold text-primary-foreground hover:bg-primary/90"
+              className="mt-6 h-10 gap-2 rounded-xl px-5 text-xs font-semibold"
             >
               <RotateCcw className="h-4 w-4" />
               Reset all filters

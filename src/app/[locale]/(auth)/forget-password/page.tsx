@@ -100,7 +100,7 @@ export default function ForgotPasswordPage() {
                 type="submit"
                 isLoading={sendOtpMutation.isPending}
                 size="lg"
-                className="w-full bg-primary text-primary-foreground hover:bg-primary/90"
+                className="w-full"
               >
                 Send Verification Code
               </Button>

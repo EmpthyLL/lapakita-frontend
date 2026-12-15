@@ -105,8 +105,7 @@ function FaqBody() {
             </p>
             <Button
               onClick={() => refetch()}
-              variant="default"
-              mode="outline"
+              variant="outline"
               size="sm"
               className="mt-5 gap-2 font-semibold"
             >
@@ -139,10 +138,7 @@ function FaqBody() {
               </p>
             </div>
           </div>
-          <Button
-            asChild
-            className="bg-primary text-primary-foreground hover:bg-primary/90"
-          >
+          <Button asChild>
             <Link href="/contact">{t("contact.button")}</Link>
           </Button>
         </div>

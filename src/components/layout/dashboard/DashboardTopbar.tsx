@@ -197,11 +197,7 @@ export function DashboardTopbar({
             aria-label="Back to Businesses"
             className="md:hidden shrink-0"
           >
-            <Button
-              variant="default" mode="ghost"
-              size="icon"
-              className="h-8 w-8 rounded-lg text-muted-foreground hover:text-foreground"
-            >
+            <Button variant="ghost" size="icon" className="h-8 w-8 rounded-lg">
               <ArrowLeft className="h-4 w-4" />
             </Button>
           </Link>

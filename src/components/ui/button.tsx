@@ -15,22 +15,30 @@ const buttonVariants = cva(
         primary: "bg-primary text-primary-foreground hover:bg-primary/90",
         "primary-secondary":
           "border-primary/20 bg-primary-secondary text-primary hover:bg-primary/10",
+        "outline-primary":
+          "border-primary/30 bg-primary/10 text-primary hover:bg-primary/20 focus-visible:ring-primary/20 dark:bg-primary/20 dark:hover:bg-primary/30",
 
         /* Fixed Explicit Roles */
         venture:
           "bg-venture text-venture-foreground hover:bg-venture/90 focus-visible:ring-venture/50",
         "venture-secondary":
           "border-venture/30 bg-venture-secondary text-venture hover:bg-venture/10",
+        "outline-venture":
+          "border-venture/30 bg-venture/10 text-venture hover:bg-venture/20 focus-visible:ring-venture/20 dark:bg-venture/20 dark:hover:bg-venture/30",
 
         owner:
           "bg-owner font-semibold text-owner-foreground hover:bg-owner/90 focus-visible:ring-owner/50",
         "owner-secondary":
           "border-owner/30 bg-owner-secondary text-owner hover:bg-owner/10",
+        "outline-owner":
+          "border-owner/30 bg-owner/10 text-owner hover:bg-owner/20 focus-visible:ring-owner/20 dark:bg-owner/20 dark:hover:bg-owner/30",
 
         supplier:
           "bg-supplier text-supplier-foreground hover:bg-supplier/90 focus-visible:ring-supplier/50",
         "supplier-secondary":
           "border-supplier/30 bg-supplier-secondary text-supplier hover:bg-supplier/10",
+        "outline-supplier":
+          "border-supplier/30 bg-supplier/10 text-supplier hover:bg-supplier/20 focus-visible:ring-supplier/20 dark:bg-supplier/20 dark:hover:bg-supplier/30",
 
         /* Statuses */
         success:
@@ -53,6 +61,8 @@ const buttonVariants = cva(
           "border-info/30 bg-info/10 text-info hover:bg-info/20 focus-visible:ring-info/20 dark:bg-info/20 dark:hover:bg-info/30",
 
         /* Ghost Roles & Statuses */
+        "ghost-primary":
+          "text-primary hover:bg-primary/10 focus-visible:ring-primary/50",
         "ghost-venture":
           "text-venture hover:bg-venture/10 focus-visible:ring-venture/50",
         "ghost-owner":
@@ -68,6 +78,8 @@ const buttonVariants = cva(
         "ghost-info": "text-info hover:bg-info/10 focus-visible:ring-info/50",
 
         /* Link Roles & Statuses */
+        "link-primary":
+          "text-primary underline-offset-4 hover:underline focus-visible:ring-primary/50",
         "link-venture":
           "text-venture underline-offset-4 hover:underline focus-visible:ring-venture/50",
         "link-owner":

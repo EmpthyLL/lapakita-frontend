@@ -77,10 +77,7 @@ export function StallPricingCard({ pricing }: { pricing: MultiPeriodPricing }) {
         </div>
       </div>
 
-      <Button
-        size="lg"
-        className="mt-5 w-full bg-primary text-primary-foreground hover:bg-primary/90"
-      >
+      <Button size="lg" className="mt-5 w-full">
         Apply to Lease
       </Button>
       <p className="mt-2 text-center text-xs text-muted-foreground">

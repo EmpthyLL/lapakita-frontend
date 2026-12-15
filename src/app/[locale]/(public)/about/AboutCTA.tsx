@@ -24,23 +24,13 @@ export function AboutCta() {
             and see what we are creating.
           </p>
           <div className="relative mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <Button
-              asChild
-              size="lg"
-              variant="secondary"
-              className="bg-white text-primary hover:bg-white/90"
-            >
+            <Button asChild size="lg" variant="secondary">
               <Link href="/stalls">
                 Explore Available Stalls
                 <ArrowRight className="ml-1.5 h-4 w-4" />
               </Link>
             </Button>
-            <Button
-              asChild
-              size="lg"
-              variant="outline"
-              className="border-white/40 bg-transparent text-white hover:bg-white/10"
-            >
+            <Button asChild size="lg" variant="outline">
               <Link href="/register">Create Free Account</Link>
             </Button>
           </div>

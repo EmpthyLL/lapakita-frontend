@@ -55,8 +55,7 @@ function PaginationLink({
       data-active={isActive}
       className={cn(
         buttonVariants({
-          variant: "default",
-          mode: isActive ? "outline" : "ghost",
+          variant: isActive ? "outline" : "ghost",
           size,
         }),
         className,

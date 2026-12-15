@@ -155,7 +155,7 @@ export default function LoginPage() {
                 type="submit"
                 isLoading={loginMutation.isPending}
                 size="lg"
-                className="w-full bg-primary text-primary-foreground hover:bg-primary/90"
+                className="w-full"
               >
                 Log In
               </Button>

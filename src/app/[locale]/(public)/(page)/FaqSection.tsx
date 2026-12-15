@@ -93,10 +93,7 @@ export function FaqSection() {
               </p>
             </div>
           </div>
-          <Button
-            asChild
-            className="bg-primary text-primary-foreground hover:bg-primary/90"
-          >
+          <Button asChild>
             <Link href="/contact">Contact Us</Link>
           </Button>
         </div>

@@ -42,9 +42,9 @@ export function FilterOptions<TData>({
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <Button
-          variant="outline"
+          variant="outline-primary"
           size="sm"
-          className="h-8 rounded-full border-dashed border-primary/40 px-3 text-xs text-primary hover:border-primary hover:bg-primary/5 hover:text-primary"
+          className="h-8 rounded-full border-dashed px-3 text-xs"
         >
           <Plus className="mr-1.5 size-3.5" />
           {t("add_filter")}

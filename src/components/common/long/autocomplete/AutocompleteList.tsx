@@ -240,7 +240,7 @@ export function AutocompleteList<T extends Record<string, any>>({
                 variant="ghost"
                 size="sm"
                 onClick={onAddAction}
-                className="h-9 w-full justify-start gap-2 rounded-lg px-2.5 text-xs font-semibold text-primary hover:bg-primary/10"
+                className="h-9 w-full justify-start gap-2 rounded-lg px-2.5 text-xs font-semibold"
               >
                 <Plus className="h-4 w-4" />
                 {addConfig.label ?? "Add item"}

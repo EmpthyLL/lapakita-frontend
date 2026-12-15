@@ -150,7 +150,7 @@ export function SiteFooter() {
                 <Button
                   type="submit"
                   size="icon"
-                  className="h-10 w-10 shrink-0 bg-primary text-primary-foreground hover:bg-primary/90"
+                  className="h-10 w-10 shrink-0"
                   aria-label="Submit partnership inquiry"
                 >
                   <ArrowRight className="h-4 w-4" />

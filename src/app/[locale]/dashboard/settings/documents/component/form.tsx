@@ -164,7 +164,7 @@ export function DocumentForm({
                   type="button"
                   variant="ghost"
                   size="sm"
-                  className="h-6 px-2 text-[11px] text-muted-foreground hover:text-foreground"
+                  className="h-6 px-2 text-[11px]"
                   onClick={() => {
                     if (labelInputMode === "preset") {
                       setLabelInputMode("custom");

@@ -282,7 +282,7 @@ export function AvatarInput({
             type="button"
             variant="default"
             onClick={handleConfirmCrop}
-            className="rounded-xl bg-primary text-primary-foreground font-semibold"
+            className="rounded-xl font-semibold"
           >
             Apply & Save
           </Button>

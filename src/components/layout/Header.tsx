@@ -257,7 +257,7 @@ export function SiteHeader() {
             {!isLoggedIn ? (
               <>
                 <Link href="/login">
-                  <Button variant="default" mode="ghost" size="sm">
+                  <Button variant="ghost" size="sm">
                     {t("login")}
                   </Button>
                 </Link>

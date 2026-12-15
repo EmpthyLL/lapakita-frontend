@@ -93,7 +93,7 @@ export function LanguageSwitcher({
           variant="outline"
           size="sm"
           className={cn(
-            "flex h-8 cursor-pointer items-center justify-between gap-1 rounded-md border px-2 text-xs font-semibold outline-none transition-all duration-150 shadow-none",
+            "flex h-8 cursor-pointer items-center justify-between gap-1 rounded-md border px-2 text-xs font-semibold transition-all duration-150 shadow-none",
             activeRoleStyle.border,
             open && cn("ring-2", activeRoleStyle.ring),
             className,

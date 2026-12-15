@@ -86,7 +86,7 @@ export function RoleSelectPopover({
             aria-label="Switch role"
             aria-expanded={open}
             className={cn(
-              "size-9 shrink-0 rounded-lg border-border text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground",
+              "size-9 shrink-0 rounded-lg transition-colors",
               !isGeneral && currentConfig.borderClass,
               open && activeBorderRing,
               className,
@@ -302,7 +302,7 @@ export function RoleSelectPopover({
           size="sm"
           disabled={disabled}
           className={cn(
-            "flex h-11 w-full cursor-pointer items-center justify-between gap-2 px-3.5 text-xs font-semibold outline-none transition-all duration-150 shadow-none border bg-background border-border hover:bg-secondary/50",
+            "flex h-11 w-full cursor-pointer items-center justify-between gap-2 px-3.5 text-xs font-semibold transition-all duration-150 shadow-none",
             !isGeneral && currentConfig.borderClass,
             open && activeBorderRing,
             className,

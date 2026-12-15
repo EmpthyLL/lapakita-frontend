@@ -197,7 +197,7 @@ export default function VerifyOtpPage() {
                 type="submit"
                 isLoading={verifyOtpMutation.isPending}
                 size="lg"
-                className="w-full bg-primary text-primary-foreground hover:bg-primary/90"
+                className="w-full"
               >
                 Verify Code
               </Button>
