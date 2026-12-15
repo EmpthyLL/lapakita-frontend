@@ -252,7 +252,7 @@ export function SurfaceRenderer<TData>({
               )}
             </div>
             <Button
-              variant="default" mode="ghost"
+              variant="ghost"
               size="icon-sm"
               aria-label="Close form"
               title="Close"
@@ -282,7 +282,7 @@ export function SurfaceRenderer<TData>({
               )}
             </div>
             <Button
-              variant="default" mode="ghost"
+              variant="ghost"
               size="icon-sm"
               aria-label="Close details"
               title="Close"

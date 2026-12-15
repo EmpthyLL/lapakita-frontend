@@ -134,7 +134,7 @@ export function ContactFormCard({
         </p>
         <Button
           type="button"
-          variant="default" mode="outline"
+          variant="outline"
           className="mt-6"
           onClick={() => setSubmitted(false)}
         >

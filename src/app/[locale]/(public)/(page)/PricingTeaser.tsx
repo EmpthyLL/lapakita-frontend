@@ -199,7 +199,7 @@ export function PricingTeaser() {
         </div>
 
         <div className="mt-12 text-center">
-          <Button asChild variant="default" mode="outline" size="lg">
+          <Button asChild variant="outline" size="lg">
             <Link href="/pricing" className="gap-2">
               Compare Full Feature Matrix & FAQs
               <ArrowRight className="h-4 w-4" />

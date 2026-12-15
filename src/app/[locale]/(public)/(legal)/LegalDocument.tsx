@@ -88,8 +88,7 @@ export function LegalDocument({ docType }: { docType: DocType }) {
               </p>
               <Button
                 onClick={() => refetch()}
-                variant="default"
-                mode="outline"
+                variant="outline"
                 size="sm"
                 className="mt-5 gap-2 font-semibold"
               >

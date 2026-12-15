@@ -162,8 +162,7 @@ export function DocumentForm({
                 <FormLabel>Document Label / Subtype</FormLabel>
                 <Button
                   type="button"
-                  variant="default"
-                  mode="ghost"
+                  variant="ghost"
                   size="sm"
                   className="h-6 px-2 text-[11px] text-muted-foreground hover:text-foreground"
                   onClick={() => {
@@ -292,8 +291,7 @@ export function DocumentForm({
         <DialogFooter className="pt-4 border-t border-border flex gap-2">
           <Button
             type="button"
-            variant="default"
-            mode="outline"
+            variant="outline"
             onClick={close}
             className="rounded-xl"
           >

@@ -230,7 +230,8 @@ export const DateRangePicker: FC<DateRangePickerProps> & {
         "w-full justify-start text-xs font-normal",
         isSelected && "pointer-events-none bg-accent font-semibold",
       )}
-      variant="default" mode="ghost"
+      variant="default"
+      mode="ghost"
       onClick={() => {
         setPreset(preset);
       }}
@@ -274,7 +275,7 @@ export const DateRangePicker: FC<DateRangePickerProps> & {
       }}
     >
       <PopoverTrigger asChild>
-        <Button size="lg" variant="default" mode="outline">
+        <Button size="lg" variant="outline">
           <div className="text-right">
             <div className="py-1">
               <div>
@@ -402,7 +403,8 @@ export const DateRangePicker: FC<DateRangePickerProps> & {
               setIsOpen(false);
               resetValues();
             }}
-            variant="default" mode="ghost"
+            variant="default"
+            mode="ghost"
             size="sm"
           >
             {t("cancel")}

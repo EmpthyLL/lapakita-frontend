@@ -48,19 +48,19 @@ function DownloadMenu({
     <div className="mb-2 flex justify-end gap-2">
       <Button
         size="sm"
-        variant="default" mode="outline"
+        variant="outline"
         className="gap-1.5"
         onClick={() => download("svg")}
       >
         <Download size={14} />
         Download SVG
       </Button>
-      <Button size="sm" variant="default" mode="outline" onClick={() => download("png")}>
+      <Button size="sm" variant="outline" onClick={() => download("png")}>
         Download PNG
       </Button>
       <Button
         size="sm"
-        variant="default" mode="outline"
+        variant="outline"
         onClick={() => downloadCsv(csvRows, filename)}
       >
         Download CSV

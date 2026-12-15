@@ -104,7 +104,7 @@ export default function StallDetailPage() {
             </Button>
             <Button
               type="button"
-              variant="default" mode="outline"
+              variant="outline"
               onClick={() => router.back()}
               className="gap-2"
             >

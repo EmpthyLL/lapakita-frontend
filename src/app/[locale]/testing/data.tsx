@@ -274,7 +274,7 @@ export function StallForm({
         />
       </div>
       <div className="flex justify-end gap-2 pt-4">
-        <Button variant="default" mode="outline" size="sm" onClick={close}>
+        <Button variant="outline" size="sm" onClick={close}>
           Batal
         </Button>
         <Button size="sm" onClick={() => close()}>

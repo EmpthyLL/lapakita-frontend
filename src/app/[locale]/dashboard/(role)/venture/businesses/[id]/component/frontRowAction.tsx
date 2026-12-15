@@ -38,7 +38,7 @@ export function BusinessFrontRowActions({
       onClick={(e) => e.stopPropagation()}
     >
       <Button
-        variant="default" mode="ghost"
+        variant="ghost"
         size="icon-sm"
         title="Edit Front"
         onClick={() => action.openEdit("dialog")}

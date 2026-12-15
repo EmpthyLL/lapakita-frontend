@@ -200,7 +200,7 @@ export function BusinessFrontForm({
         <DialogFooter className="flex gap-2 border-t border-border pt-4">
           <Button
             type="button"
-            variant="default" mode="outline"
+            variant="outline"
             onClick={close}
             className="rounded-xl"
           >

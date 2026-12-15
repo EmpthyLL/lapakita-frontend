@@ -32,7 +32,7 @@ export function PaymentMethodPrimaryAction({
 
   return (
     <Button
-      variant="default" mode="ghost"
+      variant="ghost"
       size="icon-sm"
       onClick={() => primaryMutation.mutate()}
       isLoading={primaryMutation.isPending}

@@ -85,8 +85,7 @@ export function PhoneRowActions({ row, action }: PhoneRowActionsProps) {
       <MenubarMenu>
         <MenubarTrigger asChild>
           <Button
-            variant="default"
-            mode="ghost"
+            variant="outline"
             size="icon"
             className="h-8 w-8 text-muted-foreground hover:text-foreground cursor-pointer p-0"
           >

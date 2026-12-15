@@ -43,7 +43,7 @@ export function ContactHero() {
                 Chat on WhatsApp
               </a>
             </Button>
-            <Button asChild size="lg" variant="default" mode="outline">
+            <Button asChild size="lg" variant="outline">
               <a href="#contact-form">Send a message instead</a>
             </Button>
           </div>

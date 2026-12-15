@@ -213,8 +213,7 @@ export default function RoleNotificationsPage() {
 
           {unreadCount > 0 && (
             <Button
-              variant="default"
-              mode="outline"
+              variant="outline"
               size="sm"
               onClick={handleMarkAllAsRead}
               className="gap-2 rounded-xl text-xs font-semibold self-start sm:self-auto"

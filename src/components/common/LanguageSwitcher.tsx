@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, type ButtonProps } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import {
   Popover,
   PopoverContent,
@@ -46,13 +46,11 @@ const ROLE_ACTIVE_STYLES: Record<
 };
 
 interface LanguageSwitcherProps {
-  mode?: Extract<ButtonProps["mode"], "solid" | "outline" | "ghost">;
   className?: string;
   showLabel?: boolean;
 }
 
 export function LanguageSwitcher({
-  mode = "outline",
   className,
   showLabel = true,
 }: LanguageSwitcherProps) {
@@ -92,8 +90,7 @@ export function LanguageSwitcher({
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <Button
-          variant="default"
-          mode={mode}
+          variant="outline"
           size="sm"
           className={cn(
             "flex h-8 cursor-pointer items-center justify-between gap-1 rounded-md border px-2 text-xs font-semibold outline-none transition-all duration-150 shadow-none",

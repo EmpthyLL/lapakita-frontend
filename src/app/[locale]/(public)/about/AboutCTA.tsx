@@ -38,7 +38,7 @@ export function AboutCta() {
             <Button
               asChild
               size="lg"
-              variant="default" mode="outline"
+              variant="outline"
               className="border-white/40 bg-transparent text-white hover:bg-white/10"
             >
               <Link href="/register">Create Free Account</Link>

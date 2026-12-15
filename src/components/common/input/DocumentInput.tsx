@@ -471,8 +471,7 @@ export function DocumentInput({
             </div>
 
             <Button
-              variant="destructive"
-              mode="outline"
+              variant="outline-destructive"
               size="icon-xs"
               onClick={(e) => removeFile(0, e)}
               className="absolute top-3 right-3 z-10 rounded-full shadow-sm"
@@ -497,8 +496,7 @@ export function DocumentInput({
                   {items.length} file{items.length === 1 ? "" : "s"}
                 </span>
                 <Button
-                  variant="destructive"
-                  mode="ghost"
+                  variant="ghost-destructive"
                   size="sm"
                   onClick={clearAllFiles}
                 >
@@ -518,8 +516,7 @@ export function DocumentInput({
                     className="group relative flex min-w-0 items-center overflow-hidden rounded-xl border border-border bg-card shadow-xs transition-all hover:border-primary/40 hover:shadow-md sm:flex-col sm:rounded-2xl"
                   >
                     <Button
-                      variant="default"
-                      mode="ghost"
+                      variant="ghost"
                       onClick={() => openEditPicker(idx)}
                       className="h-auto min-w-0 flex-1 justify-start rounded-none p-0 text-left font-normal whitespace-normal sm:w-full sm:flex-col sm:items-stretch"
                       aria-label={`Ganti ${item.name}`}
@@ -558,8 +555,7 @@ export function DocumentInput({
                     </Button>
 
                     <Button
-                      variant="destructive"
-                      mode="outline"
+                      variant="ghost-destructive"
                       size="icon-sm"
                       onClick={(e) => removeFile(idx, e)}
                       className="mr-2 rounded-full sm:absolute sm:top-2 sm:right-2 sm:mr-0"
@@ -573,8 +569,7 @@ export function DocumentInput({
               })}
 
               <Button
-                variant="default"
-                mode="outline"
+                variant="outline"
                 onClick={(e) => {
                   e.stopPropagation();
                   openAddPicker();
