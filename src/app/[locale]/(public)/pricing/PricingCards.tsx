@@ -3,7 +3,7 @@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { Check, Sparkles } from "lucide-react";
+import { ArrowRight, Check, Crown } from "lucide-react";
 import Link from "next/link";
 import { BillingCycle } from "./BillingToggle";
 
@@ -116,7 +116,7 @@ export function PricingCards({ billingCycle }: { billingCycle: BillingCycle }) {
                 variant={"glass"}
                 className="relative mb-4 h-auto w-fit gap-1 px-3 py-1 text-xs font-bold uppercase tracking-wide"
               >
-                <Sparkles className="h-3 w-3" />
+                <Crown className="h-3 w-3" />
                 {card.badge}
               </Badge>
             )}
@@ -202,7 +202,7 @@ export function PricingCards({ billingCycle }: { billingCycle: BillingCycle }) {
               }
             >
               <Link href={card.href}>
-                {isFeatured && <Sparkles className="mr-1.5 h-4 w-4" />}
+                {isFeatured && <ArrowRight className="mr-1.5 h-4 w-4" />}
                 {card.cta}
               </Link>
             </Button>

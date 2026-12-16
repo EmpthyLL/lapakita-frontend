@@ -27,7 +27,7 @@ import {
   LogOut,
   Mail,
   Settings,
-  Sparkles,
+  Star,
   Wallet,
 } from "lucide-react";
 import { signOut, useSession } from "next-auth/react";
@@ -89,7 +89,7 @@ export function SiteHeader() {
   const navLinks = [
     { label: t("home"), href: "/", icon: Home },
     { label: t("stalls"), href: "/stalls", icon: Building2 },
-    { label: t("features"), href: "/features", icon: Sparkles },
+    { label: t("features"), href: "/features", icon: Star },
     { label: t("about"), href: "/about", icon: Info },
     { label: t("pricing"), href: "/pricing", icon: CircleDollarSign },
     { label: t("contact"), href: "/contact", icon: Mail },
@@ -323,7 +323,10 @@ export function SiteHeader() {
       </header>
 
       {/* Bottom Nav 6 Menu Utama di Mobile */}
-      <MobileBottomNav items={mobileBottomNavItems} />
+      <MobileBottomNav
+        items={mobileBottomNavItems}
+        activeClassName="font-semibold text-gradient-brand"
+      />
     </>
   );
 }

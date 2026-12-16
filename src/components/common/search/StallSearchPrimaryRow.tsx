@@ -7,7 +7,7 @@ import {
   GetBusinessTypesQuery,
 } from "@/lib/data/schema/master/business_type";
 import { cn } from "@/lib/utils";
-import { Search, Sparkles } from "lucide-react";
+import { Search, SlidersHorizontal } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Autocomplete } from "../long/autocomplete";
 import { LocationAutocomplete } from "../long/location-autocomplete";
@@ -81,7 +81,7 @@ export function StallSearchPrimaryRow({
           onClick={onApplyBusinessPreset}
           className="flex w-fit items-center gap-1.5 text-xs font-semibold text-primary hover:underline"
         >
-          <Sparkles className="h-3.5 w-3.5" />
+          <SlidersHorizontal className="h-3.5 w-3.5" />
           {t("apply_business_preset")}
         </button>
       )}

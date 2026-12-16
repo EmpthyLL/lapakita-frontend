@@ -8,6 +8,7 @@ import {
   FileSpreadsheet,
   FileText,
   ImageIcon,
+  Pencil,
   Plus,
   Trash2,
   UploadCloud,
@@ -379,7 +380,7 @@ export function DocumentInput({
   };
 
   return (
-    <div className="space-y-2">
+    <div className="min-w-0 space-y-2">
       {title && (
         <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
           {title}
@@ -394,12 +395,12 @@ export function DocumentInput({
           if (!hasFiles) openAddPicker();
         }}
         className={cn(
-          "relative w-full overflow-hidden rounded-3xl border-2 border-dashed transition-all duration-300",
+          "relative w-full min-w-0 overflow-hidden rounded-3xl border-2 border-dashed transition-all duration-300",
           isDragActive
-            ? "border-primary bg-primary/10 scale-[1.01]"
+            ? "scale-[1.01] border-primary bg-primary/10"
             : hasFiles && multiple
-              ? "border-border bg-secondary/20 cursor-default"
-              : "border-border/80 hover:border-primary/50 hover:bg-muted/50 cursor-pointer shadow-xs",
+              ? "cursor-default border-border bg-secondary/20"
+              : "cursor-pointer border-border/80 shadow-xs hover:border-primary/50 hover:bg-muted/50",
           "group-data-[invalid=true]/field:border-destructive group-data-[invalid=true]/field:bg-destructive/5 group-data-[invalid=true]/field:hover:border-destructive",
           "aria-invalid:border-destructive aria-invalid:bg-destructive/5 aria-invalid:hover:border-destructive",
           hasError &&
@@ -423,10 +424,10 @@ export function DocumentInput({
         />
 
         {!hasFiles && (
-          <div className="flex flex-col items-center justify-center text-center p-6 sm:p-8">
+          <div className="flex flex-col items-center justify-center p-6 text-center sm:p-8">
             <div
               className={cn(
-                "flex size-14 items-center justify-center rounded-2xl bg-primary/10 text-primary mb-3 shadow-inner transition-transform hover:scale-105",
+                "mb-3 flex size-14 items-center justify-center rounded-2xl bg-primary/10 text-primary shadow-inner transition-transform hover:scale-105",
                 "group-data-[invalid=true]/field:bg-destructive/10 group-data-[invalid=true]/field:text-destructive",
                 hasError && "bg-destructive/10 text-destructive",
               )}
@@ -435,22 +436,22 @@ export function DocumentInput({
             </div>
             <p className="text-sm font-semibold text-foreground">
               {isDragActive
-                ? "Lepas dokumen di sini..."
-                : "Seret & letakkan file atau klik"}
+                ? "Drop document here..."
+                : "Drag & drop file or click"}
             </p>
-            <p className="text-muted-foreground mt-1 text-xs">
+            <p className="mt-1 text-xs text-muted-foreground">
               Supports {labelText} (Max {maxSizeMB}MB)
             </p>
           </div>
         )}
 
         {!multiple && singleItem && (
-          <div className="relative flex items-center gap-4 p-4 bg-card rounded-3xl border border-border shadow-xs">
-            <div className="relative size-16 shrink-0 overflow-hidden rounded-2xl bg-muted border border-border flex items-center justify-center">
+          <div className="relative flex w-full min-w-0 max-w-full items-center gap-3 overflow-hidden rounded-3xl border border-border bg-card p-4 shadow-xs">
+            <div className="relative flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-border bg-muted">
               {isImageItem(singleItem) ? (
                 <img
                   src={singleItem.value}
-                  alt="preview"
+                  alt="Preview"
                   className="size-full object-cover"
                 />
               ) : (
@@ -458,25 +459,28 @@ export function DocumentInput({
               )}
             </div>
 
-            <div className="flex flex-col flex-1 min-w-0 pr-8">
-              <span className="truncate text-sm font-semibold text-foreground">
+            <div className="min-w-0 flex-1 overflow-hidden pr-8">
+              <p
+                className="w-0 min-w-full truncate text-sm font-semibold text-foreground"
+                title={singleItem.name}
+              >
                 {singleItem.name}
-              </span>
-              <span className="text-xs text-muted-foreground mt-0.5 font-mono">
+              </p>
+              <p className="mt-0.5 w-0 min-w-full truncate font-mono text-xs text-muted-foreground">
                 {typeof singleItem.size === "number"
                   ? `${(singleItem.size / 1024).toFixed(1)} KB — `
                   : ""}
                 Click to change file
-              </span>
+              </p>
             </div>
 
             <Button
               variant="outline-destructive"
               size="icon-xs"
               onClick={(e) => removeFile(0, e)}
-              className="absolute top-3 right-3 z-10 rounded-full shadow-sm"
-              title="Hapus Dokumen"
-              aria-label="Hapus Dokumen"
+              className="absolute top-3 right-3 z-10 shrink-0 rounded-full shadow-sm"
+              title="Delete Document"
+              aria-label="Delete Document"
             >
               <Trash2 />
             </Button>
@@ -489,7 +493,7 @@ export function DocumentInput({
         )}
 
         {multiple && (
-          <div className="p-2.5 sm:p-5">
+          <div className="min-w-0 p-2.5 sm:p-5">
             {hasFiles && (
               <div className="mb-2.5 flex items-center justify-between gap-2 px-1 sm:mb-4 sm:px-0">
                 <span className="text-xs font-medium text-muted-foreground">
@@ -506,7 +510,7 @@ export function DocumentInput({
               </div>
             )}
 
-            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3 lg:grid-cols-4">
+            <div className="grid min-w-0 grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3 lg:grid-cols-4">
               {items.map((item, idx) => {
                 const isImage = isImageItem(item);
 
@@ -518,11 +522,11 @@ export function DocumentInput({
                     <Button
                       variant="ghost"
                       onClick={() => openEditPicker(idx)}
-                      className="h-auto min-w-0 flex-1 justify-start rounded-none p-0 text-left font-normal whitespace-normal sm:w-full sm:flex-col sm:items-stretch"
-                      aria-label={`Ganti ${item.name}`}
-                      title="Klik untuk mengganti file"
+                      className="group/item relative h-auto w-full min-w-0 flex-1 justify-start overflow-hidden rounded-none p-0 text-left font-normal whitespace-normal sm:flex-col sm:items-stretch"
+                      aria-label={`Change ${item.name}`}
+                      title="Click to change file"
                     >
-                      <div className="m-2 flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-muted/40 sm:m-0 sm:aspect-video sm:size-auto sm:w-full sm:rounded-none">
+                      <div className="group/preview relative m-2 flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-muted/40 sm:m-0 sm:aspect-video sm:size-auto sm:w-full sm:rounded-none">
                         {isImage ? (
                           <img
                             src={item.value}
@@ -532,35 +536,47 @@ export function DocumentInput({
                         ) : (
                           <div className="flex flex-col items-center">
                             {renderFileIcon(item.type, item.name)}
-                            <span className="mt-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                            <span className="mt-1 text-[10px] font-bold tracking-wider text-muted-foreground uppercase">
                               {item.name.split(".").pop() || "FILE"}
                             </span>
                           </div>
                         )}
+                        <div
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-0 z-10 hidden items-center justify-center bg-black/50 opacity-0 transition-opacity duration-200 sm:flex sm:group-hover/preview:opacity-100 sm:group-focus-visible/item:opacity-100"
+                        >
+                          <span className="inline-flex flex-col items-center gap-1 text-[11px] leading-tight font-medium text-white drop-shadow-sm">
+                            <Pencil className="size-4" />
+                            Click to change file
+                          </span>
+                        </div>
                       </div>
 
-                      <div className="flex min-w-0 flex-1 flex-col p-2.5 text-xs sm:w-full sm:border-t sm:border-border">
-                        <p className="truncate font-medium text-foreground">
+                      <div className="flex min-w-0 flex-1 flex-col overflow-hidden p-2.5 text-xs sm:w-full sm:border-t sm:border-border">
+                        <p
+                          className="block w-full truncate font-medium text-foreground"
+                          title={item.name}
+                        >
                           {item.name}
                         </p>
                         {typeof item.size === "number" && (
-                          <p className="mt-0.5 text-[10px] font-mono text-muted-foreground">
+                          <p className="mt-0.5 truncate font-mono text-[10px] text-muted-foreground">
                             {(item.size / 1024).toFixed(1)} KB
                           </p>
                         )}
                         <span className="mt-0.5 text-[10px] text-muted-foreground sm:hidden">
-                          Ketuk untuk mengganti
+                          Click to change
                         </span>
                       </div>
                     </Button>
 
                     <Button
-                      variant="ghost-destructive"
+                      variant="outline-destructive"
                       size="icon-sm"
                       onClick={(e) => removeFile(idx, e)}
-                      className="mr-2 rounded-full sm:absolute sm:top-2 sm:right-2 sm:mr-0"
-                      title="Hapus file"
-                      aria-label={`Hapus ${item.name}`}
+                      className="mr-2 shrink-0 rounded-full sm:absolute sm:top-2 sm:right-2 sm:z-20 sm:mr-0"
+                      title="Delete File"
+                      aria-label={`Delete ${item.name}`}
                     >
                       <Trash2 />
                     </Button>
@@ -569,7 +585,7 @@ export function DocumentInput({
               })}
 
               <Button
-                variant="outline"
+                variant="primary-secondary"
                 onClick={(e) => {
                   e.stopPropagation();
                   openAddPicker();
@@ -585,23 +601,26 @@ export function DocumentInput({
       </div>
 
       {showInfo && (
-        <p className="text-xs text-muted-foreground">
+        <div className="flex min-w-0 items-center gap-1 text-xs text-muted-foreground">
           {multiple ? (
-            <>
-              Total file terpilih:{" "}
+            <span className="truncate">
+              Total files selected:{" "}
               <span className="font-medium text-foreground">
-                {items.length} file
+                {items.length} file{items.length === 1 ? "" : "s"}
               </span>
-            </>
+            </span>
           ) : (
             <>
-              File terpilih:{" "}
-              <span className="font-medium text-foreground">
-                {singleItem ? singleItem.name : "Belum ada file"}
+              <span className="shrink-0">File selected:</span>
+              <span
+                className="min-w-0 flex-1 truncate font-medium text-foreground"
+                title={singleItem ? singleItem.name : "No file selected"}
+              >
+                {singleItem ? singleItem.name : "No file selected"}
               </span>
             </>
           )}
-        </p>
+        </div>
       )}
     </div>
   );

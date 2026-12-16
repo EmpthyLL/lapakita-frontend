@@ -1,6 +1,6 @@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Check, Sparkles } from "lucide-react";
+import { ArrowRight, Check, Crown } from "lucide-react";
 import Link from "next/link";
 
 export interface PricingTeaserTier {
@@ -100,7 +100,7 @@ export function PricingTeaser() {
                     variant="glass"
                     className="mb-4 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wide"
                   >
-                    <Sparkles className="h-3.5 w-3.5" />
+                    <Crown className="h-3.5 w-3.5" />
                     Most Popular & Best Value
                   </Badge>
                 )}
@@ -196,7 +196,7 @@ export function PricingTeaser() {
         </div>
 
         <div className="mt-12 text-center">
-          <Button asChild variant="outline" size="lg">
+          <Button asChild variant="link-primary" size="lg">
             <Link href="/pricing" className="gap-2">
               Compare Full Feature Matrix & FAQs
               <ArrowRight className="h-4 w-4" />

@@ -14,7 +14,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Plus, Sparkles } from "lucide-react";
+import { Check, Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { FILTER_TYPE_ICON, FilterOption } from "./constant";
@@ -58,7 +58,7 @@ export function FilterOptions<TData>({
           />
           {unselected.length < 1 ? (
             <div className="flex flex-col items-center gap-1.5 py-6 text-center text-xs text-muted-foreground">
-              <Sparkles className="size-3.5 text-primary/50" />
+              <Check className="size-3.5 text-primary/50" />
               {t("all_filters_added")}
             </div>
           ) : (

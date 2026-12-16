@@ -6,7 +6,7 @@ import {
   CarouselItem,
 } from "@/components/ui/carousel";
 import Autoplay from "embla-carousel-autoplay";
-import { ArrowRight, Sparkles } from "lucide-react";
+import { ArrowRight, Search } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { SEARCH_CAPABILITIES } from "./constants/types";
@@ -22,7 +22,7 @@ export function StallSearchFooter() {
         className="group relative inline-flex items-center gap-2.5 rounded-full border border-primary/20 bg-linear-to-r from-primary/5 via-primary/10 to-primary/5 px-5 py-2.5 text-sm font-semibold text-primary transition-all duration-200 hover:border-primary/40 hover:bg-primary/15 hover:shadow-md hover:shadow-primary/5 active:scale-98"
       >
         <div className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/10 text-primary">
-          <Sparkles className="h-3.5 w-3.5 animate-pulse text-primary" />
+          <Search className="h-3.5 w-3.5 text-primary" />
         </div>
         <span>
           {t("cta_text")}{" "}

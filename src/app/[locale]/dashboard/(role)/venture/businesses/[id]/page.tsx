@@ -124,6 +124,7 @@ export default function BusinessDetailOverviewPage() {
     name: profile.name,
     logo_url: profile.logo_url,
     business_type_name: profile.business_type_name,
+    business_type_id: profile.business_type_id,
     fronts: [],
     total_fronts: profile.total_fronts,
     created_at: profile.created_at,
@@ -199,7 +200,7 @@ export default function BusinessDetailOverviewPage() {
           }
         }}
         title="Edit Business"
-        desc="Perbarui informasi profil bisnis."
+        desc="Update your business information."
         size="md"
       >
         <BusinessForm
@@ -411,7 +412,8 @@ export default function BusinessDetailOverviewPage() {
             Business Fronts
           </h2>
           <p className="text-xs text-muted-foreground">
-            Kelola channel penjualan offline maupun online untuk bisnis ini.
+            Manage your business fronts (stores, outlets, or channels) and their
+            details.
           </p>
         </div>
 

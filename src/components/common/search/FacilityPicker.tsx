@@ -1,7 +1,7 @@
 "use client";
 
 import { cn } from "@/lib/utils";
-import { Check, Sparkles } from "lucide-react";
+import { Building2, Check } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { getContextualFacilities } from "./constants/permanance";
 import { StallPermanenceType, StallPropertyTypeValue } from "./constants/types";
@@ -71,7 +71,7 @@ export function FacilityPicker({
     <div className="space-y-3 p-2">
       {selectedPropertyTypes.length > 0 && (
         <p className="flex items-start gap-1.5 rounded-lg bg-primary/5 px-2.5 py-2 text-[11px] text-primary">
-          <Sparkles className="mt-0.5 h-3 w-3 shrink-0" />
+          <Building2 className="mt-0.5 h-3 w-3 shrink-0" />
           {t("filtered_by_property")}
         </p>
       )}

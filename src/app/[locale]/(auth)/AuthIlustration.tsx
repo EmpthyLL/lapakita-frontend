@@ -2,7 +2,7 @@
 
 import { Logo } from "@/components/layout/Logo";
 import type { LucideIcon } from "lucide-react";
-import { Sparkles } from "lucide-react";
+import { Rocket } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 interface IllustrationContent {
@@ -50,7 +50,7 @@ export function AuthIllustrationPanel({
 
       {/* Startup Perspective Footer (No Overclaim) */}
       <div className="relative flex items-center gap-2 text-sm text-white/80">
-        <Sparkles className="h-4 w-4 shrink-0" />
+        <Rocket className="h-4 w-4 shrink-0" />
         <span>{t("tagline")}</span>
       </div>
     </div>

@@ -15,6 +15,7 @@ import { Role } from "@/types";
 import { useQuery } from "@tanstack/react-query";
 import {
   BadgePercent,
+  BadgeCheck,
   Bell,
   BellRing,
   CheckCheck,
@@ -24,7 +25,6 @@ import {
   KeyRound,
   Lock,
   Package,
-  Sparkles,
   Truck,
   UserCheck,
 } from "lucide-react";
@@ -48,7 +48,7 @@ const getNotificationIcon = (typeCode: string) => {
     return <CreditCard className="size-4" />;
   if (typeCode.includes("deposit") || typeCode.includes("claim"))
     return <BadgePercent className="size-4" />;
-  if (typeCode.includes("subscription")) return <Sparkles className="size-4" />;
+  if (typeCode.includes("subscription")) return <BadgeCheck className="size-4" />;
   if (typeCode.includes("security") || typeCode.includes("password"))
     return <Lock className="size-4" />;
   if (typeCode.includes("profile")) return <UserCheck className="size-4" />;

@@ -289,7 +289,7 @@ export function getBusinessWorkspaceNav(businessId: string): NavItem[] {
     {
       label: "Staff & Permissions",
       mobileLabel: "Staff",
-      href: `${base}/Staff`,
+      href: `${base}/staff`,
       icon: Users,
     },
     {

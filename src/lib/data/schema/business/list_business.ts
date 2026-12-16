@@ -22,6 +22,7 @@ export interface Business {
   name: string;
   logo_url?: string | null;
   business_type_name: string;
+  business_type_id: string;
   fronts: BusinessFrontItem[];
   total_fronts: number;
   created_at: string;

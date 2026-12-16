@@ -1,6 +1,7 @@
 import {
   AirVent,
   Armchair,
+  Brush,
   Cctv,
   ConciergeBell,
   Cylinder,
@@ -8,7 +9,6 @@ import {
   Flame,
   Plug,
   ShieldCheck,
-  Sparkles,
   Store,
   ToiletIcon,
   Trash2,
@@ -84,7 +84,7 @@ export const MASTER_FACILITIES: Record<FacilityValue, Facility> = {
   "cleaning-service": {
     value: "cleaning-service",
     label: "Shared Area Cleaning Service",
-    icon: Sparkles,
+    icon: Brush,
   },
   security: {
     value: "security",

@@ -27,8 +27,6 @@ import {
   ShieldCheck,
   ShoppingCart,
   SlidersHorizontal,
-  Sparkle,
-  Sparkles,
   Store,
   Target,
   Tent,
@@ -140,7 +138,7 @@ export const ROLE_CONTENT: Record<Role, RoleContent> = {
               "Order raw materials without leaving your business dashboard — no separate app to juggle.",
           },
           {
-            icon: Sparkles,
+            icon: Handshake,
             title: "Matched to Your Business",
             description:
               "See a curated supplier catalog based on what you sell — a coffee shop sees bean and milk suppliers first, automatically.",
@@ -378,7 +376,7 @@ export const ROLE_CONTENT: Record<Role, RoleContent> = {
             tier: "premium",
           },
           {
-            icon: Sparkle,
+            icon: ScanSearch,
             title: "Market Opportunity Gap Analysis",
             description:
               "Spot raw material categories in high local venture demand that are under-supplied in your catalog.",

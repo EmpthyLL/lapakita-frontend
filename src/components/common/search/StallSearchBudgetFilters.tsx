@@ -4,7 +4,7 @@
 import { useDebounce } from "@/hooks/use-debounce";
 import { BusinessType } from "@/lib/data/schema/master/business_type";
 import { formatCurrency } from "@/lib/utils";
-import { CalendarDays, Sparkles, Target } from "lucide-react";
+import { CalendarDays, Info, Target } from "lucide-react";
 import { useTranslations } from "next-intl";
 import * as React from "react";
 import { NumberInput } from "../input/NumberInput";
@@ -125,7 +125,7 @@ export function StallSearchBudgetFilters({
             : "flex items-start gap-2 rounded-lg bg-secondary/50 px-3 py-2 text-[11px] text-muted-foreground"
         }
       >
-        <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+        <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
         {isTemporary ? (
           <span>{t("temporary_notice")}</span>
         ) : businessTypeLabel ? (

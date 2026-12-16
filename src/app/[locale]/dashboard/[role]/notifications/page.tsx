@@ -25,7 +25,6 @@ import {
   Lock,
   Package,
   ShieldAlert,
-  Sparkles,
 } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useRef, useState } from "react";
@@ -260,7 +259,7 @@ export default function RoleNotificationsPage() {
       <div className="rounded-3xl border border-border bg-card shadow-sm overflow-hidden">
         {notifications.length === 0 ? (
           <div className="py-16 text-center flex flex-col items-center justify-center gap-2 text-muted-foreground">
-            <Sparkles className="size-8 opacity-40" />
+            <Bell className="size-8 opacity-40" />
             <p className="text-sm font-medium">No notifications available.</p>
           </div>
         ) : (

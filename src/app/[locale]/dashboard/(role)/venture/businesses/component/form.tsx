@@ -42,7 +42,7 @@ export function BusinessForm({
   const form = useForm<CreateBusinessValues>({
     resolver: zodResolver(createBusinessSchema),
     defaultValues: {
-      business_type_id: "",
+      business_type_id: row?.business_type_id ?? "",
       name: row?.name ?? "",
       logo_url: row?.logo_url ?? "",
     },

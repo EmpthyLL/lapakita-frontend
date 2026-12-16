@@ -1,4 +1,4 @@
-import { Check, Sparkles, X } from "lucide-react";
+import { Building2, Check, X } from "lucide-react";
 
 interface ComparisonRow {
   criteria: string;
@@ -87,7 +87,7 @@ export function ComparisonSection() {
                   <th className="w-3/8 bg-linear-to-r from-primary-secondary/60 to-primary-secondary/20 p-4.5 text-left font-bold text-primary">
                     <div className="flex items-center gap-2">
                       <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-xs">
-                        <Sparkles className="h-3.5 w-3.5" />
+                        <Building2 className="h-3.5 w-3.5" />
                       </span>
                       <span>Lapakita Ecosystem</span>
                     </div>

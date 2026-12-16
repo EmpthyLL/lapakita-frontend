@@ -15,7 +15,6 @@ import {
   GetBusinessListResponse,
   ListBusinessQueryParams,
 } from "../schema/business/list_business";
-import { UpdateBusinessValues } from "../schema/business/update_business";
 
 // --- Business ---
 
@@ -44,7 +43,7 @@ export async function createBusiness(payload: CreateBusinessValues) {
 
 export async function updateBusiness(
   id: string,
-  payload: UpdateBusinessValues,
+  payload: CreateBusinessValues,
 ) {
   const response = await api.put(`/businesses/${id}`, payload);
   return response.data;

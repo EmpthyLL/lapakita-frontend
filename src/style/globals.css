@@ -224,15 +224,52 @@
 
 @layer utilities {
   .text-gradient-brand {
-    background-image: linear-gradient(
+    --text-gradient-brand-image: linear-gradient(
       100deg,
       var(--venture) 0%,
       var(--supplier) 55%,
       var(--owner) 100%
     );
+    background-image: var(--text-gradient-brand-image);
     background-clip: text;
     -webkit-background-clip: text;
     color: transparent;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .text-gradient-brand
+    :is(
+      h1,
+      h2,
+      h3,
+      h4,
+      h5,
+      h6,
+      p,
+      span,
+      a,
+      strong,
+      em,
+      b,
+      i,
+      small,
+      label,
+      li,
+      dt,
+      dd,
+      blockquote,
+      code
+    ):not([class*="bg-gradient"]) {
+    background-image: var(--text-gradient-brand-image);
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .text-gradient-brand svg.lucide,
+  .text-gradient-brand svg.lucide * {
+    stroke: url(#text-gradient-brand-stroke);
   }
 
   .bg-gradient-brand {
@@ -241,15 +278,6 @@
       var(--venture) 0%,
       var(--supplier) 55%,
       var(--owner) 100%
-    );
-  }
-
-  .bg-gradient-brand-light {
-    background-image: linear-gradient(
-      100deg,
-      color-mix(in oklch, var(--venture), white 85%) 0%,
-      color-mix(in oklch, var(--supplier), white 85%) 55%,
-      color-mix(in oklch, var(--owner), white 85%) 100%
     );
   }
 

@@ -30,6 +30,19 @@ export default async function LocaleLayout({
   return (
     <html lang={locale} suppressHydrationWarning>
       <body>
+        <svg
+          aria-hidden="true"
+          className="pointer-events-none fixed h-0 w-0 overflow-hidden"
+          focusable="false"
+        >
+          <defs>
+            <linearGradient id="text-gradient-brand-stroke">
+              <stop offset="0%" stopColor="var(--venture)" />
+              <stop offset="55%" stopColor="var(--supplier)" />
+              <stop offset="100%" stopColor="var(--owner)" />
+            </linearGradient>
+          </defs>
+        </svg>
         <Providers locale={locale} messages={messages}>
           {children}
         </Providers>
