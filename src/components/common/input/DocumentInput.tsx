@@ -585,7 +585,7 @@ export function DocumentInput({
               })}
 
               <Button
-                variant="primary-secondary"
+                variant="outline-primary"
                 onClick={(e) => {
                   e.stopPropagation();
                   openAddPicker();
