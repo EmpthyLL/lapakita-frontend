@@ -22,10 +22,10 @@ const TIERS: PricingTeaserTier[] = [
     description:
       "Core operations & basic management tools with zero monthly cost.",
     features: [
-      "Built-in POS Cashier & Digital Receipts",
+      "Unlimited POS, fronts & staff accounts",
       "Landmark, Radius & Target ROI Search",
       "Price-Locked Digital Lease Contracts",
-      "Basic Diagnostic Health Overview",
+      "Basic Health & Shelf-Life Expiry Alerts",
       "Direct B2B Supplier Marketplace Access",
     ],
     featured: false,
@@ -34,23 +34,23 @@ const TIERS: PricingTeaserTier[] = [
   },
   {
     name: "Single Role",
-    price: "Rp 55K",
+    price: "Rp 19K",
     period: "/ month",
-    description: "Full premium analytics pass for one role of your choice.",
+    description: "Smart alerts & analysis pass for one role of your choice.",
     features: [
       "Everything in Free Forever tier",
-      "Venture: Multi-Timeline Business Forecast (3 Scenarios)",
-      "Venture: Prescriptive Operational Co-Pilot",
-      "Owner: Daily Vacancy Loss Tracker & Pricing Strategy",
-      "Supplier: Subscriber Demand Signals & Opportunity Gaps",
+      "Venture: Stock/shelf-life tips & Business Summarizer",
+      "Venture: Profit Range Guardrail Alerts",
+      "Owner: Tenant Approval Analysis & Smart Rent Alerts",
+      "Supplier: Buyer Breakdown & Missing Stock Gaps",
     ],
     featured: false,
     ctaText: "Choose Single Role",
-    buttonVariant: "default", // Default Button (Primary Solid)
+    buttonVariant: "default",
   },
   {
     name: "All-Access Bundle",
-    price: "Rp 125K",
+    price: "Rp 45K",
     period: "/ month",
     description:
       "Unlocks every premium feature across all 3 roles simultaneously.",
@@ -63,7 +63,7 @@ const TIERS: PricingTeaserTier[] = [
     ],
     featured: true,
     ctaText: "Get All-Access Pass",
-    buttonVariant: "custom-featured", // Custom Outline di atas Gradient Card
+    buttonVariant: "custom-featured",
   },
 ];
 

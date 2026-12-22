@@ -147,7 +147,7 @@ export const DASHBOARD_NAV: Record<Role, NavItem[]> = {
       icon: Truck,
     },
     {
-      label: "Regular Buyers",
+      label: "Regulars & Buyers",
       mobileLabel: "Buyers",
       href: "/dashboard/supplier/subscribers",
       icon: Handshake,

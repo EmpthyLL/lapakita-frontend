@@ -71,9 +71,9 @@ const RENTAL_STEPS: LifecycleStep[] = [
 
 const SUPPLIER_STEPS: LifecycleStep[] = [
   {
-    label: "Catalog & MOQ Setup",
+    label: "Catalog, MOQ & Shelf-Life Setup",
     description:
-      "Supplier uploads wholesale catalog with minimum order quantities (MOQ) and volume-based tiered pricing rules.",
+      "Supplier uploads wholesale catalog with MOQ, tiered pricing, and batch shelf-life dates so expired stock is automatically kept off the marketplace.",
   },
   {
     label: "Automatic Matchmaking",
@@ -83,7 +83,7 @@ const SUPPLIER_STEPS: LifecycleStep[] = [
   {
     label: "1-Click Reorder",
     description:
-      "Ventures designate primary suppliers to trigger instant 1-click inventory restocks directly from POS low-stock alerts.",
+      "Regular buyers trigger instant 1-click inventory restocks directly from POS low-stock alerts, with custom loyalty or volume discounts applied automatically.",
   },
   {
     label: "Digital Fulfillment",
@@ -145,7 +145,7 @@ const FLOWS: Record<"owner" | "supplier", LifecycleFlow> = {
     badge: "3 · Supply Chain & Fulfillment",
     title: "Direct B2B Matchmaking & Fulfillment Engine",
     description:
-      "Connecting suppliers directly with matched SME ventures — from catalog setup to escrow-protected payout, with zero advertising spend.",
+      "Connecting suppliers directly with matched SME ventures — from catalog and shelf-life setup to escrow-protected payout, with zero advertising spend.",
     steps: SUPPLIER_STEPS,
     featureCards: [
       {
@@ -157,23 +157,23 @@ const FLOWS: Record<"owner" | "supplier", LifecycleFlow> = {
       },
       {
         icon: Repeat,
-        title: "Primary Supplier Designation",
+        title: "Regular Buyer & Loyalty Rules",
         description:
-          "Ventures tag your catalog for automated 1-click reordering whenever POS stock runs low.",
+          "Regular buyers reorder in 1 click, while custom flat or percentage discounts trigger based on your own order, spend, or profit thresholds.",
         roles: "supplier",
       },
       {
         icon: Truck,
         title: "Digital Delivery Notes",
         description:
-          "Streamlined order fulfillment with paperless digital delivery receipts and batch tracking.",
+          "Streamlined order fulfillment with paperless digital delivery receipts and batch shelf-life tracking.",
         roles: "supplier",
       },
       {
         icon: Radar,
-        title: "Subscriber Demand Signals",
+        title: "Buyer & Restock Breakdown",
         description:
-          "Aggregated, privacy-safe consumption forecasts across your venture buyer network.",
+          "See which business types buy from you, average restock cycles of your regular buyers, and the top missing stock items from your target categories.",
         roles: "supplier",
       },
     ],

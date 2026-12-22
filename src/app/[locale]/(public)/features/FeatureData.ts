@@ -5,15 +5,14 @@ import {
   BadgeAlert,
   Building,
   Building2,
-  Calculator,
   CalendarClock,
   ClipboardCheck,
   ClipboardList,
   Compass,
   EyeOff,
+  FileSpreadsheet,
   Gauge,
   Handshake,
-  History,
   Key,
   LayoutDashboard,
   Lock,
@@ -28,12 +27,14 @@ import {
   ShoppingCart,
   SlidersHorizontal,
   Store,
+  Tag,
   Target,
   Tent,
   Truck,
   UserCheck,
   Users,
   Vault,
+  Wallet,
   Zap,
 } from "lucide-react";
 
@@ -66,30 +67,36 @@ export const ROLE_CONTENT: Record<Role, RoleContent> = {
     headline: "From Business Idea to Daily Retail Operations",
     color: "venture",
     description:
-      "Ventures are business ventures first, stall renters second. Whether you're running a physical stall, market booth, pop-up event, or home-based business, you get the same powerful tools.",
+      "Ventures are business owners first, stall renters second. Whether you run a physical stall, market booth, pop-up event, or online storefront, you get the same toolkit — with zero artificial limits on staff or businesses.",
     groups: [
       {
-        title: "Multi-Business & POS Hub",
+        title: "Multi-Business, Fronts & POS Hub",
         description:
-          "Works the same whether you rent a physical stall or run entirely online — no stall required to use any of this.",
+          "Works the same whether you rent a physical stall or sell entirely online — no stall required to use any of this.",
         items: [
           {
             icon: Building2,
-            title: "Multiple Business Profiles",
+            title: "Multiple Business Profiles & Fronts",
             description:
-              'Run more than one business from a single account — say "Kedai Kopi 90" and "Ayam Geprek Express" — each kept completely separate.',
+              "Run multiple businesses from one account and separate each sales channel — offline stalls, Shopee, GoFood, or GrabFood — with its own stock allocation and item pricing.",
           },
           {
             icon: ShoppingCart,
-            title: "Built-in POS & Digital Receipts",
+            title: "Built-in POS & Spreadsheet Import",
             description:
-              "Ring up sales, send or print digital receipts, and accept cash or QRIS — all from one cashier screen.",
+              "Ring up sales directly on the cashier screen with digital receipts, or import your existing spreadsheet transaction logs to keep everything tracked in one place.",
           },
           {
             icon: Users,
-            title: "Restricted Cashier Accounts",
+            title: "Unlimited Staff Accounts & Permissions",
             description:
-              "Give staff their own login to process transactions, without letting them see your profit and loss.",
+              "Create as many staff accounts as you need with PIN-protected logins and granular permissions — control who can view stock history, place supplier order requests, or see sales summaries.",
+          },
+          {
+            icon: Wallet,
+            title: "Spend-Only Fund Allocations",
+            description:
+              "Set aside budget pockets per business and allocate funds down to specific fronts strictly for platform spending — keeping your main wallet separate from daily sales cash.",
           },
         ],
       },
@@ -135,7 +142,7 @@ export const ROLE_CONTENT: Record<Role, RoleContent> = {
             icon: Store,
             title: "Shop Suppliers In-Dashboard",
             description:
-              "Order raw materials without leaving your business dashboard — no separate app to juggle.",
+              "Order raw materials without leaving your business dashboard — no separate app to juggle. Expired supplier batches are automatically blocked from purchase.",
           },
           {
             icon: Handshake,
@@ -146,34 +153,36 @@ export const ROLE_CONTENT: Record<Role, RoleContent> = {
         ],
       },
       {
-        title: "Business Intelligence & Forecast Analytics",
+        title: "Operations Intelligence & Summarizer",
+        description:
+          "All insights run strictly on your own sales, stock, and profit-range data — useful from day one without relying on outside market data.",
         items: [
           {
             icon: Activity,
-            title: "Diagnostic Health Overview",
+            title: "Basic Health & Expiry Alerts",
             description:
-              "A daily and weekly snapshot of your revenue trend, transaction volume, and slow-moving items.",
-            tier: "free",
-          },
-          {
-            icon: Calculator,
-            title: "Multi-Timeline Business Forecast",
-            description:
-              "Project revenue, margins, and cash flow across 1-week, 1-month, 6-month, and 1-year horizons using historical POS data or custom financial presets under Conservative, Balanced, and Optimistic scenarios.",
-            tier: "premium",
-          },
-          {
-            icon: History,
-            title: "Persistent Report Archive",
-            description:
-              "All generated forecast reports are automatically stored as structured history. Access and re-download your past analysis anytime, even if your account reverts to the Free tier.",
+              "Daily snapshots of gross revenue, transaction counts, low-stock warnings, and alerts for batches nearing or past their shelf life.",
             tier: "free",
           },
           {
             icon: Compass,
-            title: "Prescriptive Operational Co-Pilot",
+            title: "Stock & Shelf-Life Recommendations",
             description:
-              "Contextual recommendations built from your live POS data — when to adjust operating hours, which products to bundle, and optimal restock timing.",
+              "Calculate average usage from your own stock history to flag when to increase restock quantities (frequent stockouts) or reduce orders (items left near expiry).",
+            tier: "premium",
+          },
+          {
+            icon: Tag,
+            title: "Profit Range Guardrail Alerts",
+            description:
+              "Set your own min–max profit range per item and per front. Get timely alerts when fast-moving items have room to move up or slow items can be discounted or lowered — never crossing your floor.",
+            tier: "premium",
+          },
+          {
+            icon: FileSpreadsheet,
+            title: "Business Analysis Summarizer",
+            description:
+              "Generate a downloadable analysis summary for any selected business — combining front rankings, side-by-side front comparisons, sales trends, stock health, and spoilage in one report.",
             tier: "premium",
           },
         ],
@@ -187,7 +196,7 @@ export const ROLE_CONTENT: Record<Role, RoleContent> = {
     headline: "Transparent Portfolio Management & Dispute-Free Leasing",
     color: "owner",
     description:
-      "Owners manage a portfolio, not just a lease. Focus on occupancy, payment certainty, and keeping the process dispute-free across permanent, market, and event spaces.",
+      "Owners manage a portfolio, not just a lease. Focus on occupancy, payment certainty, and keeping the process dispute-free across permanent, market, and event spaces — with no limits on how many stalls you list.",
     groups: [
       {
         title: "Portfolio Dashboard",
@@ -219,7 +228,7 @@ export const ROLE_CONTENT: Record<Role, RoleContent> = {
             icon: UserCheck,
             title: "Venture Profile & Rating Review",
             description:
-              "Check a prospective venture's rental history, business type, and rating before approving their application.",
+              "Check a prospective tenant's multi-category ratings and past lease track record before approving their application — without exposing their private business data.",
           },
           {
             icon: ClipboardCheck,
@@ -265,27 +274,36 @@ export const ROLE_CONTENT: Record<Role, RoleContent> = {
         ],
       },
       {
-        title: "Stall Strategy Analytics (BI)",
+        title: "Stall Strategy & Tenant Intelligence",
+        description:
+          "Built from your own stall history, tenant lease ratings, and specification presets — works immediately without exposing private venture records.",
         items: [
           {
-            icon: Building,
-            title: "Daily Vacancy Loss Calculation",
+            icon: Percent,
+            title: "Preset Rent Price Range",
             description:
-              "Track exactly how much a vacant stall is costing you day by day in real numbers.",
-            tier: "premium",
-          },
-          {
-            icon: History,
-            title: "Vacancy & Yield History Archive",
-            description:
-              "Generated vacancy loss and rental yield reports remain accessible in your historical report archive permanently.",
+              "Get a structured Min–Mid–Max rent reference calculated from your stall's property type, size, facilities, and nearby landmarks.",
             tier: "free",
           },
           {
-            icon: Percent,
-            title: "Contextual Pricing & Lease Recommendations",
+            icon: UserCheck,
+            title: "Tenant Application Approval Analysis",
             description:
-              "Live co-pilot recommendations suggesting rent adjustments, optimal lease durations, and deposit terms to minimize vacancy.",
+              "Evaluate incoming applicants using their multi-category ratings and past lease history — receiving an Approve vs. Decline percentage score with clear reasons behind each factor.",
+            tier: "premium",
+          },
+          {
+            icon: Tag,
+            title: "Smart Rent Pricing Alerts",
+            description:
+              "Get actionable alerts comparing your set price against the preset range and stall demand — flagging when to lower toward Min for long vacancies or raise when inquiries run high.",
+            tier: "premium",
+          },
+          {
+            icon: Building,
+            title: "Vacancy & Lease History Report",
+            description:
+              "Track estimated vacancy losses since each stall was last opened, longest lease duration, and average stay lengths across your portfolio.",
             tier: "premium",
           },
         ],
@@ -299,7 +317,7 @@ export const ROLE_CONTENT: Record<Role, RoleContent> = {
     headline: "Direct SME Matchmaking & Predictable Recurring Orders",
     color: "supplier",
     description:
-      "Suppliers are positioned as supply chain partners, matched directly with UMKM ventures ready to become loyal, recurring buyers.",
+      "Suppliers are positioned as B2B marketplace partners — matched directly with UMKM ventures, equipped with shelf-life protection and flexible loyalty discount rules.",
     groups: [
       {
         title: "Direct SME Matchmaking",
@@ -319,19 +337,26 @@ export const ROLE_CONTENT: Record<Role, RoleContent> = {
         ],
       },
       {
-        title: "Subscriber & Recurring Orders",
+        title: "Regular Buyers & Loyalty Rules",
         items: [
           {
             icon: Repeat,
-            title: "Primary Supplier Designation",
+            title: "Regular Buyer Designation",
             description:
-              'Ventures can set you as their "Primary Supplier" for specific ingredients or inventory items.',
+              "Ventures can save you as a regular supplier for specific ingredients or inventory items.",
           },
           {
             icon: Zap,
             title: "1-Click Inventory Reorder",
             description:
-              "When a venture's stock runs low, restocking from your catalog takes a single click from their cashier dashboard.",
+              "When a venture's stock runs low, restocking from your catalog takes a single click from their dashboard.",
+          },
+          {
+            icon: Tag,
+            title: "Custom Loyalty & Volume Discount Rules",
+            description:
+              "Set your own active/inactive discount rules (flat or %) per product or catalog-wide based on order count, total quantity, total spend, or profit contribution.",
+            tier: "free",
           },
         ],
       },
@@ -352,42 +377,42 @@ export const ROLE_CONTENT: Record<Role, RoleContent> = {
           },
           {
             icon: Package,
-            title: "Catalog & MOQ Rules",
+            title: "Catalog, MOQ & Shelf-Life Tracking",
             description:
-              "Configure tiered wholesale pricing and minimum order quantities per product.",
+              "Configure tiered wholesale pricing, minimum order quantities, and batch shelf-life dates so expired stock is automatically kept off the marketplace.",
           },
         ],
       },
       {
-        title: "Supply Chain Analytics",
+        title: "B2B Marketplace Analytics",
         items: [
           {
             icon: Gauge,
-            title: "Order Velocity Analytics",
+            title: "Order Velocity & Expiry Alerts",
             description:
-              "Track overall sales volume and identify fast-moving products across your customer base.",
+              "Track overall sales volume, fast-moving products, and warehouse batches nearing their shelf life.",
             tier: "free",
           },
           {
             icon: Radar,
-            title: "Subscriber Demand Signals",
+            title: "Buyer & Regular Restock Breakdown",
             description:
-              "Read aggregated demand across your subscriber network — predicting weekly ingredient consumption across all active buyers.",
+              "Downloadable breakdown of which business types buy from you (including buyers outside your target categories) and average restock cycles of your regular buyers.",
             tier: "premium",
           },
           {
             icon: ScanSearch,
-            title: "Market Opportunity Gap Analysis",
+            title: "Top Missing Stock Opportunities",
             description:
-              "Spot raw material categories in high local venture demand that are under-supplied in your catalog.",
+              "See the top 5–10 stock items commonly held by businesses in your target categories that aren't in your catalog yet.",
             tier: "premium",
           },
           {
-            icon: History,
-            title: "Market Opportunity Report Archive",
+            icon: Percent,
+            title: "Smart Pricing & Discount Suggestions",
             description:
-              "Generated opportunity gap and market demand reports are archived permanently for future reference.",
-            tier: "free",
+              "Get pricing alerts within your own profit range and data-backed suggestions for loyalty discounts once regular buyers pass your profit thresholds.",
+            tier: "premium",
           },
         ],
       },
