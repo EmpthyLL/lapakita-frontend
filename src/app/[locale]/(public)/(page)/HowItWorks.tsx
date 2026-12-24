@@ -39,7 +39,7 @@ const WORKFLOWS: Record<Role, RoleWorkflow> = {
         icon: Search,
         title: "Discover & Filter",
         description:
-          "Search stalls by landmark, radius, format (Ruko, Mall Island, Market), and match your available capital with target break-even timelines.",
+          "Search stalls by landmark, radius, and format (Ruko, Mall Island, Market). Choose your business type to compare preset Min–Max rent and deposit ranges.",
       },
       {
         number: "02",

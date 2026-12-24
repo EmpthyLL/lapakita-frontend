@@ -25,7 +25,7 @@ export const PRICING_FEATURE_TABLES: Record<Role, PricingFeatureRow[]> = {
     },
     { feature: "Spend-Only Fund Allocations", free: true, premium: true },
     {
-      feature: "Landmark, Radius & Budget/ROI Search",
+      feature: "Landmark, Radius & Preset Rent/Deposit Search",
       free: true,
       premium: true,
     },
@@ -49,7 +49,7 @@ export const PRICING_FEATURE_TABLES: Record<Role, PricingFeatureRow[]> = {
       free: true,
       premium: true,
     },
-    { feature: "Venture Vetting & Approval Queue", free: true, premium: true },
+    { feature: "Tenant Vetting & Approval Queue", free: true, premium: true },
     {
       feature: "Price-Locked Digital Lease Contracts",
       free: true,

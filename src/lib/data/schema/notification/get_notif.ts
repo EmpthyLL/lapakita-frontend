@@ -487,7 +487,7 @@ export const DUMMY_NOTIFICATIONS: NotificationItem[] = [
     typeCode: "finance_anti_spam_warning",
     title: "Commitment Deposit Flag Active (35%)",
     description:
-      "You have 2 cancelled unpaid applications. Future applications require a 35% refundable commitment deposit.",
+      "You had 2 failed payments within 30 days. Your tenant account is flagged for 30 days, your rating is reduced by 1 star per failure, and future applications require a 35% refundable commitment deposit.",
     read: false,
     category: "finance",
     targetRole: "venture",

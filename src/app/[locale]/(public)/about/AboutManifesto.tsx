@@ -5,7 +5,7 @@ const ISSUES = [
     icon: MapPin,
     title: "Data-Backed Physical Location",
     description:
-      "Removing the guesswork from renting a space with landmark-based search, radius filtering, and a capital-to-break-even ratio filter.",
+      "Make space search more transparent with landmark-based discovery, radius filtering, and business-type preset rent and deposit ranges.",
   },
   {
     icon: ShieldCheck,

@@ -10,7 +10,7 @@ const ROWS: ComparisonRow[] = [
   {
     criteria: "Location Discovery",
     traditional: "Pure speculation, street hunting & informal advice",
-    lapakita: "Landmark, radius & budget/target ROI matching",
+    lapakita: "Landmark, radius & business-type preset rent/deposit ranges",
   },
   {
     criteria: "Lease Contract Terms",

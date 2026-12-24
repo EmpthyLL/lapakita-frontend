@@ -21,7 +21,7 @@ const PILLARS: Pillar[] = [
       "Manage POS, stock, and staff for every business you run — whether you rent a stall through Lapakita or sell from home.",
     points: [
       "Multi-business POS with isolated staff & records",
-      "Budget & ROI match — filter stalls by your break-even target",
+      "Preset rent & deposit ranges matched to your business type",
       "3-scenario financial forecast for existing or new businesses",
     ],
     icon: Store,
@@ -32,9 +32,9 @@ const PILLARS: Pillar[] = [
     role: "For Owners",
     title: "Manage a Portfolio, Not Just Rent",
     description:
-      "Review venture reputation before approving, lock in contract terms, and know exactly what a vacant day costs you.",
+      "Review tenant reputation before approving, lock in contract terms, and know exactly what a vacant day costs you.",
     points: [
-      "Venture vetting with price-locked digital contracts",
+      "Tenant vetting with price-locked digital contracts",
       "Escrow-held deposits with photo-verified damage claims",
       "Daily vacancy loss calculation & pricing recommendations",
     ],

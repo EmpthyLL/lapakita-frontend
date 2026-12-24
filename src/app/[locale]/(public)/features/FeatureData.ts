@@ -123,9 +123,9 @@ export const ROLE_CONTENT: Record<Role, RoleContent> = {
           },
           {
             icon: Target,
-            title: "Budget & Target ROI Match",
+            title: "Preset Rent & Deposit Range",
             description:
-              "Input your business type, capital, and target break-even period — or target daily revenue for bazaars — to surface stalls whose rent math fits your goals.",
+              "Select your business type and permanence level to see realistic Min–Max rent and security deposit ranges based on our valuation presets — no manual capital or break-even math required.",
           },
           {
             icon: Tent,
@@ -211,7 +211,7 @@ export const ROLE_CONTENT: Record<Role, RoleContent> = {
             icon: CalendarClock,
             title: "Lease Expiry Tracking",
             description:
-              "Get a heads-up as a venture's lease approaches its end date, so nothing lapses unnoticed.",
+              "Get a heads-up as a tenant's lease approaches its end date, so nothing lapses unnoticed.",
           },
           {
             icon: EyeOff,
@@ -222,11 +222,11 @@ export const ROLE_CONTENT: Record<Role, RoleContent> = {
         ],
       },
       {
-        title: "Venture Vetting & Flexible Leasing",
+        title: "Tenant Vetting & Flexible Leasing",
         items: [
           {
             icon: UserCheck,
-            title: "Venture Profile & Rating Review",
+            title: "Tenant Profile & Rating Review",
             description:
               "Check a prospective tenant's multi-category ratings and past lease track record before approving their application — without exposing their private business data.",
           },
@@ -246,7 +246,7 @@ export const ROLE_CONTENT: Record<Role, RoleContent> = {
             icon: ShieldCheck,
             title: "Custom Rules & Anti-Spam Commitment",
             description:
-              "Configure flexible start dates, minimum lease terms, operating days, and payment cycles. Serial ghosters must place a 35% refundable deposit commitment when applying.",
+              "Configure flexible start dates, minimum lease terms, operating days, and payment cycles. Two failed payments within 30 days flag a tenant for 30 days, deduct one star from their rating per failure, and require a 35% refundable commitment deposit on future applications.",
           },
         ],
       },

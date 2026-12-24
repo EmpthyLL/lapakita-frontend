@@ -12,9 +12,9 @@ const FAQS: FaqItem[] = [
       "Lapakita is an all-in-one digital operating platform for SMEs. It unifies physical stall rentals (permanent, semi-permanent, and temporary bazaar spots), built-in POS with multi-front management, smart operational alerts, and a B2B supplier marketplace into a single ecosystem.",
   },
   {
-    question: "How do I search and rent a stall or event spot as a venture?",
+    question: "How do I search and rent a stall or event spot as a tenant?",
     answer:
-      "Filter by operational permanence level (Permanent, Semi-Permanent, or Temporary Bazaar), city, landmark radius, and facilities. You can also use our Target ROI filter: input your capital or daily revenue target to find spaces with mathematically matching rent economics.",
+      "Filter by operational permanence level (Permanent, Semi-Permanent, or Temporary Bazaar), city, landmark radius, and facilities. Choose your business type to see realistic Min–Max rent and security deposit ranges based on our valuation presets.",
     roleType: "venture",
   },
   {

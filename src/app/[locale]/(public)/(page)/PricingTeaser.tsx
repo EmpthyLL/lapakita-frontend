@@ -23,7 +23,7 @@ const TIERS: PricingTeaserTier[] = [
       "Core operations & basic management tools with zero monthly cost.",
     features: [
       "Unlimited POS, fronts & staff accounts",
-      "Landmark, Radius & Target ROI Search",
+      "Landmark, Radius & Preset Rent/Deposit Search",
       "Price-Locked Digital Lease Contracts",
       "Basic Health & Shelf-Life Expiry Alerts",
       "Direct B2B Supplier Marketplace Access",
