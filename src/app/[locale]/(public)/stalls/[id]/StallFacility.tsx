@@ -1,13 +1,17 @@
 "use client";
 
-import { MASTER_FACILITIES } from "@/components/common/search/constants/facilities";
-import { getStallConstantLabel } from "@/components/common/search/constants/labels";
-import { FacilityValue } from "@/components/common/search/constants/types";
+import { getStallConstantLabel } from "@/components/common/search/util/labels";
+import { MASTER_FACILITIES } from "@/lib/data/schema/stall/constants/facilities";
+import { FacilityValue } from "@/lib/data/schema/stall/constants/types";
+
+function isFacilityValue(value: string): value is FacilityValue {
+  return Object.prototype.hasOwnProperty.call(MASTER_FACILITIES, value);
+}
 
 export function StallFacilities({
   facilityValues,
 }: {
-  facilityValues: FacilityValue[];
+  facilityValues: (FacilityValue | string)[];
 }) {
   if (facilityValues.length === 0) return null;
 
@@ -18,7 +22,9 @@ export function StallFacilities({
       </h2>
       <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
         {facilityValues.map((value) => {
-          const facility = MASTER_FACILITIES[value];
+          const facility = isFacilityValue(value)
+            ? MASTER_FACILITIES[value]
+            : undefined;
           const Icon = facility?.icon;
           const label = getStallConstantLabel("facility", value);
 

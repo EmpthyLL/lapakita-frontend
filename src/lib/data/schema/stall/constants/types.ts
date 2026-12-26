@@ -1,28 +1,23 @@
 import {
+  Banknote,
   Key,
   LucideIcon,
   MapPin,
   SlidersHorizontal,
-  Target,
 } from "lucide-react";
 
-export type BEPMonths = 3 | 6 | 12 | 18 | 24;
 export type RadiusPreset = "1 km" | "3 km" | "5 km" | "10 km";
 
 export type StartDateValue = 1 | 15 | "eom";
 export type TempStartDateValue =
   | "event_day_1"
   | "event_day_2"
-  | "event_week_1"
-  | "event_week_2";
-export type EventStartDayValue = string;
-
+  | "event_week_1";
 export type LeasePeriodValue = "1m" | "3m" | "6m" | "12m" | "custom";
 export type PaymentCycle = "day" | "month" | "quarter" | "semester" | "year";
 
 export type DayOfMonthValue = number;
 export type LeaseMonthsValue = number;
-export type LeaseDaysValue = number;
 
 export type LandmarkCategoryValue =
   | "campus"
@@ -153,7 +148,7 @@ export interface RentRangeConfig {
 }
 
 export interface SearchCapabilityItem {
-  id: "permanence" | "landmark" | "specs" | "roi";
+  id: "permanence" | "landmark" | "specs" | "pricing";
   icon: LucideIcon;
 }
 
@@ -161,5 +156,5 @@ export const SEARCH_CAPABILITIES: SearchCapabilityItem[] = [
   { id: "permanence", icon: Key },
   { id: "landmark", icon: MapPin },
   { id: "specs", icon: SlidersHorizontal },
-  { id: "roi", icon: Target },
+  { id: "pricing", icon: Banknote },
 ];

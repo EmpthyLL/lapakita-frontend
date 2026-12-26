@@ -1,22 +1,16 @@
 import {
   AttendanceRequirementValue,
-  BEPMonths,
   CancellationPolicyValue,
   DayOfMonthValue,
   EventOperatingDaysValue,
-  EventStartDayValue,
-  LeaseDaysValue,
   LeaseMonthsValue,
   LeasePeriodOption,
   PaymentCycle,
   PaymentCycleOption,
   RadiusPreset,
   RentRangeConfig,
-  StallPermanenceType,
   StartDateOption,
 } from "./types";
-
-export const BEP_PRESETS_MONTHS: readonly BEPMonths[] = [3, 6, 12, 18, 24];
 
 export const GENERAL_RENT_RANGE: RentRangeConfig = {
   min: 300_000,
@@ -56,18 +50,6 @@ export const DEPOSIT_RANGE = {
   step: 50_000,
 } as const;
 
-export const DEFAULT_CAPITAL_BY_PERMANENCE: Record<
-  StallPermanenceType,
-  number
-> = {
-  permanent: 35_000_000,
-  "semi-permanent": 15_000_000,
-  temporary: 3_000_000,
-};
-
-export const DEFAULT_ASSUMED_CAPITAL = DEFAULT_CAPITAL_BY_PERMANENCE.permanent;
-export const DEFAULT_BEP_MONTHS: BEPMonths = 6;
-
 export const RADIUS_PRESETS: readonly RadiusPreset[] = [
   "1 km",
   "3 km",
@@ -106,13 +88,6 @@ export const DAY_OF_MONTH_OPTIONS: { value: DayOfMonthValue; label: string }[] =
     label: `Day ${i + 1}`,
   }));
 
-// Opsi Pilihan Hari Event (Day 1 s/d Day 30) untuk Custom Temporary Event
-export const EVENT_DAY_OPTIONS: { value: EventStartDayValue; label: string }[] =
-  Array.from({ length: 30 }, (_, i) => ({
-    value: `day_${i + 1}`,
-    label: `Event Day ${i + 1}`,
-  }));
-
 export const LEASE_MONTHS_OPTIONS: {
   value: LeaseMonthsValue;
   label: string;
@@ -121,18 +96,6 @@ export const LEASE_MONTHS_OPTIONS: {
   return {
     value: month,
     label: `${month} month${month > 1 ? "s" : ""}`,
-  };
-});
-
-// Minimum Durasi Sewa Harian (1 - 30 Hari) untuk Temporary Event Custom Input
-export const LEASE_DAYS_OPTIONS: {
-  value: LeaseDaysValue;
-  label: string;
-}[] = Array.from({ length: 30 }, (_, i) => {
-  const day = i + 1;
-  return {
-    value: day,
-    label: `${day} day${day > 1 ? "s" : ""}`,
   };
 });
 
@@ -145,8 +108,25 @@ export const OPERATING_HOURS_PRESETS = [
   { openingTime: "09:00", closingTime: "21:00", label: "09:00 – 21:00" },
 ] as const;
 
-export const REGISTRATION_DEADLINE_PRESETS = [1, 2, 3, 5, 7, 14] as const;
 export const EVENT_DURATION_PRESETS = [1, 2, 3, 5, 7, 14, 30] as const;
+
+export const OPERATING_DAYS_PRESETS = [
+  {
+    value: "everyday",
+    label: "Every day",
+    days: ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"],
+  },
+  {
+    value: "weekdays",
+    label: "Weekdays",
+    days: ["monday", "tuesday", "wednesday", "thursday", "friday"],
+  },
+  {
+    value: "weekends",
+    label: "Weekends",
+    days: ["saturday", "sunday"],
+  },
+] as const;
 
 export interface FilterOption<T = string> {
   value: T;
@@ -154,16 +134,15 @@ export interface FilterOption<T = string> {
   description?: string;
 }
 
-// 1. Pola Hari Operasional Event
 export const EVENT_OPERATING_DAYS_OPTIONS: FilterOption<EventOperatingDaysValue>[] =
   [
     { value: "everyday", label: "Everyday (Full Week)" },
-    { value: "weekends", label: "Weekends Only (Fri–Sun)" },
-    { value: "weekdays", label: "Weekdays Only (Mon–Thu)" },
+    { value: "weekends", label: "Weekends Only (Sat–Sun)" },
+    { value: "weekdays", label: "Weekdays Only (Mon–Fri)" },
     { value: "flexible", label: "Custom / Intermittent Days" },
   ];
 
-// 2. Ketentuan Kehadiran Stall
+// Stall detail still uses these policies; they are not search filters.
 export const ATTENDANCE_REQUIREMENT_OPTIONS: FilterOption<AttendanceRequirementValue>[] =
   [
     {
@@ -178,7 +157,6 @@ export const ATTENDANCE_REQUIREMENT_OPTIONS: FilterOption<AttendanceRequirementV
     },
   ];
 
-// 3. Kebijakan Batal / Early Exit
 export const CANCELLATION_POLICY_OPTIONS: FilterOption<CancellationPolicyValue>[] =
   [
     {

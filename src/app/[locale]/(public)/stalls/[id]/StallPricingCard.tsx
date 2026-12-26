@@ -1,7 +1,7 @@
 "use client";
 
-import type { PaymentCycle } from "@/components/common/search/constants/types";
 import { Button } from "@/components/ui/button";
+import type { PaymentCycle } from "@/lib/data/schema/stall/constants/types";
 import type { MultiPeriodPricing } from "@/lib/data/schema/stall/get_stall_detail";
 import { cn, formatCurrency } from "@/lib/utils";
 import { CalendarDays, ShieldCheck } from "lucide-react";
@@ -16,7 +16,7 @@ const CYCLE_LABEL: Record<PaymentCycle, string> = {
 };
 
 const CYCLE_RATE_KEY: Record<PaymentCycle, keyof MultiPeriodPricing> = {
-  day: "dailyRate",
+  day: "eventRate",
   month: "monthlyRate",
   quarter: "quarterlyRate",
   semester: "semesterlyRate",
@@ -24,8 +24,12 @@ const CYCLE_RATE_KEY: Record<PaymentCycle, keyof MultiPeriodPricing> = {
 };
 
 export function StallPricingCard({ pricing }: { pricing: MultiPeriodPricing }) {
+  const availableCycles = pricing.allowedPaymentCycles.filter(
+    (value): value is PaymentCycle =>
+      Object.prototype.hasOwnProperty.call(CYCLE_LABEL, value),
+  );
   const [cycle, setCycle] = useState<PaymentCycle>(
-    pricing.allowedPaymentCycles[0],
+    availableCycles[0] ?? "month",
   );
   const rate = pricing[CYCLE_RATE_KEY[cycle]] as number | undefined;
 
@@ -39,7 +43,7 @@ export function StallPricingCard({ pricing }: { pricing: MultiPeriodPricing }) {
       </div>
 
       <div className="mt-4 flex flex-wrap gap-1.5">
-        {pricing.allowedPaymentCycles.map((c) => (
+        {availableCycles.map((c) => (
           <button
             key={c}
             type="button"

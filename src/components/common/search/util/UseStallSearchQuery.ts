@@ -5,41 +5,69 @@ import { StallSearchSchemaType } from "@/lib/data/schema/stall/get_stall";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  DEFAULT_BEP_MONTHS,
-  DEFAULT_CAPITAL_BY_PERMANENCE,
   DEPOSIT_RANGE,
   FLOOR_COUNT_RANGE,
   GENERAL_RENT_RANGE,
   STALL_SIZE_RANGE,
-} from "../constants/range";
+} from "../../../../lib/data/schema/stall/constants/range";
 import {
   PaymentCycle,
   StallPermanenceType,
   StallPlacement,
   StallPropertyTypeValue,
-} from "../constants/types";
+} from "../../../../lib/data/schema/stall/constants/types";
 
 const PERMANENCE_QUERY_KEYS = {
   permanent: ["sizeRange", "floorCountRange"],
-  "semi-permanent": ["openingTime", "closingTime", "is24Hours"],
+  "semi-permanent": [
+    "sizeRange",
+    "operatingDays",
+    "operatingDaysCount",
+    "operatingHoursCount",
+    "openingTime",
+    "closingTime",
+    "is24Hours",
+  ],
   temporary: [
-    "eventOperatingDays",
-    "attendanceRequirement",
-    "cancellationPolicy",
-    "registrationDeadline",
+    "operatingDays",
+    "operatingDaysCount",
+    "operatingHoursCount",
+    "openingTime",
+    "closingTime",
+    "is24Hours",
     "eventDurationDays",
   ],
 } as const;
 
 const LEASE_QUERY_KEYS = {
-  permanent: ["paymentCycle", "startDate", "minLeasePeriod"],
-  "semi-permanent": ["paymentCycle", "startDate", "minLeasePeriod"],
-  temporary: [
-    "eventOperatingDays",
-    "attendanceRequirement",
-    "cancellationPolicy",
-  ],
+  permanent: ["startDate", "minLeasePeriod"],
+  "semi-permanent": ["startDate", "minLeasePeriod"],
+  temporary: [],
 } as const;
+
+const LEGACY_SEARCH_KEYS = [
+  "bepMonths",
+  "capital",
+  "minDaysBeforeEvent",
+  "eventOperatingDays",
+  "attendanceRequirement",
+  "cancellationPolicy",
+  "registrationDeadline",
+  "customLeaseMonths",
+  "customStartDay",
+  "customBepMonths",
+];
+
+type SearchParams = Required<
+  Omit<
+    StallSearchSchemaType,
+    | "page"
+    | "limit"
+    | "selected_id"
+    | "minDaysBeforeEvent"
+    | "registrationDeadline"
+  >
+>;
 
 function removeIrrelevantPermanenceQuery(
   query: URLSearchParams,
@@ -61,6 +89,106 @@ function removeIrrelevantPermanenceQuery(
     .forEach((key) => {
       if (!relevantKeys.has(key)) query.delete(key);
     });
+
+  LEGACY_SEARCH_KEYS.forEach((key) => query.delete(key));
+}
+
+function syncSpaceParams(
+  query: URLSearchParams,
+  params: SearchParams,
+) {
+  [
+    "placement",
+    "sizeRange",
+    "floorCountRange",
+    "operatingDays",
+    "operatingDaysCount",
+    "operatingHoursCount",
+    "openingTime",
+    "closingTime",
+    "is24Hours",
+    "eventDurationDays",
+  ].forEach((key) => query.delete(key));
+
+  if (params.placement) query.set("placement", params.placement);
+
+  if (
+    params.permanenceType === "permanent" ||
+    params.permanenceType === "semi-permanent"
+  ) {
+    if (
+      params.sizeRange[0] > STALL_SIZE_RANGE.min ||
+      params.sizeRange[1] < STALL_SIZE_RANGE.max
+    ) {
+      query.set("sizeRange", JSON.stringify(params.sizeRange));
+    }
+  }
+
+  if (params.permanenceType === "permanent") {
+    if (
+      params.floorCountRange[0] > FLOOR_COUNT_RANGE.min ||
+      params.floorCountRange[1] < FLOOR_COUNT_RANGE.max
+    ) {
+      query.set("floorCountRange", JSON.stringify(params.floorCountRange));
+    }
+    return;
+  }
+
+  if (params.operatingDays.length) {
+    query.set("operatingDays", params.operatingDays.join(","));
+  }
+  if (params.operatingDaysCount !== null) {
+    query.set("operatingDaysCount", String(params.operatingDaysCount));
+  }
+  if (params.operatingHoursCount !== null) {
+    query.set("operatingHoursCount", String(params.operatingHoursCount));
+  }
+  if (params.is24Hours) {
+    query.set("is24Hours", "true");
+  } else {
+    if (params.openingTime) query.set("openingTime", params.openingTime);
+    if (params.closingTime) query.set("closingTime", params.closingTime);
+  }
+  if (
+    params.permanenceType === "temporary" &&
+    params.eventDurationDays !== null
+  ) {
+    query.set("eventDurationDays", String(params.eventDurationDays));
+  }
+}
+
+function syncLeaseParams(query: URLSearchParams, params: SearchParams) {
+  query.delete("startDate");
+  query.delete("minLeasePeriod");
+
+  if (params.permanenceType === "temporary") return;
+  if (params.startDate) query.set("startDate", params.startDate);
+  if (params.minLeasePeriod) {
+    query.set("minLeasePeriod", params.minLeasePeriod);
+  }
+}
+
+function syncPriceParams(query: URLSearchParams, params: SearchParams) {
+  if (params.paymentCycle) query.set("paymentCycle", params.paymentCycle);
+  else query.delete("paymentCycle");
+
+  if (
+    params.rentRange[0] > GENERAL_RENT_RANGE.min ||
+    params.rentRange[1] < GENERAL_RENT_RANGE.max
+  ) {
+    query.set("rentRange", JSON.stringify(params.rentRange));
+  } else {
+    query.delete("rentRange");
+  }
+
+  if (
+    params.depositRange[0] > DEPOSIT_RANGE.min ||
+    params.depositRange[1] < DEPOSIT_RANGE.max
+  ) {
+    query.set("depositRange", JSON.stringify(params.depositRange));
+  } else {
+    query.delete("depositRange");
+  }
 }
 
 export function getCleanBackendQuery(
@@ -69,13 +197,21 @@ export function getCleanBackendQuery(
   const queryObj: Record<string, any> = {};
 
   searchParams.forEach((val, key) => {
+    if (LEGACY_SEARCH_KEYS.includes(key)) {
+      return;
+    }
+
     if (key === "landmarkEntries") {
       try {
         queryObj[key] = JSON.parse(val);
       } catch {
         queryObj[key] = [];
       }
-    } else if (key === "propertyType" || key === "facilities") {
+    } else if (
+      key === "propertyType" ||
+      key === "facilities" ||
+      key === "operatingDays"
+    ) {
       queryObj[key] = val ? val.split(",") : [];
     } else if (key === "is24Hours") {
       queryObj[key] = val === "true";
@@ -86,11 +222,16 @@ export function getCleanBackendQuery(
       key === "floorCountRange"
     ) {
       if (!queryObj[key]) queryObj[key] = [0, 0];
-      // Jika dikirim sebagai string array/range terpisah
-      const parts = val.split(",");
+      const parts = val.replace(/^\[|\]$/g, "").split(",");
       if (parts.length === 2) {
         queryObj[key] = [Number(parts[0]), Number(parts[1])];
       }
+    } else if (
+      key === "operatingDaysCount" ||
+      key === "operatingHoursCount" ||
+      key === "eventDurationDays"
+    ) {
+      queryObj[key] = Number(val);
     } else {
       queryObj[key] = val;
     }
@@ -101,8 +242,6 @@ export function getCleanBackendQuery(
 
 function getBudgetApplied(searchParams: Pick<URLSearchParams, "get">) {
   return Boolean(
-    searchParams.get("bepMonths") ||
-    searchParams.get("capital") ||
     searchParams.get("paymentCycle") ||
     searchParams.get("rentRange") ||
     searchParams.get("depositRange"),
@@ -111,7 +250,7 @@ function getBudgetApplied(searchParams: Pick<URLSearchParams, "get">) {
 
 function parseStallSearchParams(
   searchParams: Pick<URLSearchParams, "get">,
-): Omit<StallSearchSchemaType, "page" | "limit"> {
+): SearchParams {
   const permanenceType =
     (searchParams.get("permanenceType") as StallPermanenceType) || "permanent";
 
@@ -132,9 +271,15 @@ function parseStallSearchParams(
   return {
     location: searchParams.get("location") || "",
     permanenceType,
-    landmarkEntries: searchParams.get("landmarkEntries")
-      ? JSON.parse(searchParams.get("landmarkEntries")!)
-      : [],
+    landmarkEntries: (() => {
+      try {
+        return searchParams.get("landmarkEntries")
+          ? JSON.parse(searchParams.get("landmarkEntries")!)
+          : [];
+      } catch {
+        return [];
+      }
+    })(),
     propertyType: searchParams.get("propertyType")
       ? (searchParams
           .get("propertyType")!
@@ -145,10 +290,6 @@ function parseStallSearchParams(
     facilities: searchParams.get("facilities")
       ? searchParams.get("facilities")!.split(",")
       : [],
-    bepMonths: searchParams.get("bepMonths") || String(DEFAULT_BEP_MONTHS),
-    capital: searchParams.get("capital")
-      ? Number(searchParams.get("capital"))
-      : DEFAULT_CAPITAL_BY_PERMANENCE[permanenceType],
     rentRange: parseRange(searchParams.get("rentRange"), [
       GENERAL_RENT_RANGE.min,
       GENERAL_RENT_RANGE.max,
@@ -163,49 +304,27 @@ function parseStallSearchParams(
       permanenceType !== "temporary"
         ? searchParams.get("minLeasePeriod") || ""
         : "",
-    customLeaseMonths: searchParams.get("customLeaseMonths") || "",
-    customStartDay: searchParams.get("customStartDay") || "",
-    customBepMonths: searchParams.get("customBepMonths")
-      ? Number(searchParams.get("customBepMonths"))
-      : null,
-    paymentCycle:
-      permanenceType !== "temporary"
-        ? (searchParams.get("paymentCycle") as PaymentCycle) || ""
-        : "",
-    eventOperatingDays:
-      permanenceType === "temporary"
-        ? searchParams.get("eventOperatingDays") || ""
-        : "",
-    attendanceRequirement:
-      permanenceType === "temporary"
-        ? searchParams.get("attendanceRequirement") || ""
-        : "",
-    cancellationPolicy:
-      permanenceType === "temporary"
-        ? searchParams.get("cancellationPolicy") || ""
-        : "",
+    paymentCycle: (searchParams.get("paymentCycle") as PaymentCycle) || "",
     sizeRange: parseRange(searchParams.get("sizeRange"), [
       STALL_SIZE_RANGE.min,
       STALL_SIZE_RANGE.max,
     ]),
     floorCountRange: parseRange(searchParams.get("floorCountRange"), [
       FLOOR_COUNT_RANGE.min,
-      FLOOR_COUNT_RANGE.min,
+      FLOOR_COUNT_RANGE.max,
     ]),
-    openingTime:
-      permanenceType === "semi-permanent"
-        ? searchParams.get("openingTime") || "10:00"
-        : "10:00",
-    closingTime:
-      permanenceType === "semi-permanent"
-        ? searchParams.get("closingTime") || "22:00"
-        : "22:00",
-    is24Hours:
-      permanenceType === "semi-permanent" &&
-      searchParams.get("is24Hours") === "true",
-    registrationDeadline: searchParams.get("registrationDeadline")
-      ? Number(searchParams.get("registrationDeadline"))
+    operatingDays: searchParams.get("operatingDays")
+      ? searchParams.get("operatingDays")!.split(",")
+      : [],
+    operatingDaysCount: searchParams.get("operatingDaysCount")
+      ? Number(searchParams.get("operatingDaysCount"))
       : null,
+    operatingHoursCount: searchParams.get("operatingHoursCount")
+      ? Number(searchParams.get("operatingHoursCount"))
+      : null,
+    openingTime: searchParams.get("openingTime") || "",
+    closingTime: searchParams.get("closingTime") || "",
+    is24Hours: searchParams.get("is24Hours") === "true",
     eventDurationDays: searchParams.get("eventDurationDays")
       ? Number(searchParams.get("eventDurationDays"))
       : null,
@@ -222,7 +341,7 @@ export function useStallSearchQuery() {
   const [budgetApplied, setBudgetApplied] = useState(() =>
     getBudgetApplied(searchParams),
   );
-  const [params, setParams] = useState(() =>
+  const [params, setParams] = useState<SearchParams>(() =>
     parseStallSearchParams(searchParams),
   );
 
@@ -238,7 +357,7 @@ export function useStallSearchQuery() {
   }, [searchString]);
 
   const setParamValues = useCallback(
-    (newValues: Partial<Omit<StallSearchSchemaType, "page" | "limit">>) => {
+    (newValues: Partial<SearchParams>) => {
       setParams((prev) => ({ ...prev, ...newValues }));
     },
     [],
@@ -281,18 +400,26 @@ export function useStallSearchQuery() {
   );
 
   const commitPermanenceChange = useCallback(
-    (mode: "hero" | "full", permanenceType: StallPermanenceType) => {
+    (
+      mode: "hero" | "full",
+      permanenceType: StallPermanenceType,
+      businessType: string,
+    ) => {
       const query = getExistingParams();
       query.set("permanenceType", permanenceType);
       [
-        "bepMonths",
-        "capital",
         "paymentCycle",
         "rentRange",
         "depositRange",
         "propertyType",
         "placement",
+        "facilities",
+        "startDate",
+        "minLeasePeriod",
+        ...Object.values(PERMANENCE_QUERY_KEYS).flat(),
       ].forEach((key) => query.delete(key));
+      if (businessType) query.set("businessType", businessType);
+      else query.delete("businessType");
       removeIrrelevantPermanenceQuery(query, permanenceType);
 
       navigateSearch(mode, query);
@@ -303,10 +430,21 @@ export function useStallSearchQuery() {
   const commitPrimarySearch = useCallback(
     (
       mode: "hero" | "full",
-      overrides: Partial<Omit<StallSearchSchemaType, "page" | "limit">> = {},
+      overrides: Partial<
+        Omit<
+          StallSearchSchemaType,
+          | "page"
+          | "limit"
+          | "selected_id"
+          | "minDaysBeforeEvent"
+          | "registrationDeadline"
+        >
+      > = {},
     ) => {
       const query = getExistingParams();
       const next = { ...params, ...overrides };
+
+      removeIrrelevantPermanenceQuery(query, next.permanenceType);
 
       if (next.location) query.set("location", next.location);
       else query.delete("location");
@@ -323,6 +461,21 @@ export function useStallSearchQuery() {
         query.delete("sortBy");
       }
 
+      if (next.propertyType.length) {
+        query.set("propertyType", next.propertyType.join(","));
+      } else {
+        query.delete("propertyType");
+      }
+      if (next.facilities.length) {
+        query.set("facilities", next.facilities.join(","));
+      } else {
+        query.delete("facilities");
+      }
+
+      syncSpaceParams(query, next);
+      syncPriceParams(query, next);
+      syncLeaseParams(query, next);
+
       navigateSearch(mode, query);
     },
     [params, getExistingParams, navigateSearch],
@@ -331,85 +484,38 @@ export function useStallSearchQuery() {
   const commitPresetSearch = useCallback(
     (
       mode: "hero" | "full",
-      overrides: Partial<Omit<StallSearchSchemaType, "page" | "limit">>,
+      overrides: Partial<
+        Omit<
+          StallSearchSchemaType,
+          | "page"
+          | "limit"
+          | "selected_id"
+          | "minDaysBeforeEvent"
+          | "registrationDeadline"
+        >
+      >,
     ) => {
-      setBudgetApplied(true);
       const next = { ...params, ...overrides };
       const query = getExistingParams();
+      removeIrrelevantPermanenceQuery(query, next.permanenceType);
 
       if (next.businessType) query.set("businessType", next.businessType);
       else query.delete("businessType");
-      if (next.propertyType.length)
+      if (next.propertyType?.length)
         query.set("propertyType", next.propertyType.join(","));
       else query.delete("propertyType");
-      if (next.placement) query.set("placement", next.placement);
-      else query.delete("placement");
-      if (next.facilities.length)
+      if (next.facilities?.length)
         query.set("facilities", next.facilities.join(","));
       else query.delete("facilities");
 
-      const validLandmarks = next.landmarkEntries.filter(
+      const validLandmarks = next.landmarkEntries?.filter(
         (entry) => entry.landmark,
-      );
-      if (validLandmarks.length)
+      ) ?? [];
+      if (validLandmarks.length > 0)
         query.set("landmarkEntries", JSON.stringify(validLandmarks));
       else query.delete("landmarkEntries");
 
-      if (next.permanenceType === "permanent") {
-        if (
-          next.sizeRange[0] > STALL_SIZE_RANGE.min ||
-          next.sizeRange[1] < STALL_SIZE_RANGE.max
-        ) {
-          query.set("sizeRange", JSON.stringify(next.sizeRange));
-        } else {
-          query.delete("sizeRange");
-        }
-        if (
-          next.floorCountRange[0] > FLOOR_COUNT_RANGE.min ||
-          next.floorCountRange[1] < FLOOR_COUNT_RANGE.max
-        ) {
-          query.set("floorCountRange", JSON.stringify(next.floorCountRange));
-        } else {
-          query.delete("floorCountRange");
-        }
-      }
-      if (next.permanenceType === "semi-permanent") {
-        if (next.is24Hours) query.set("is24Hours", "true");
-        else query.delete("is24Hours");
-        query.set("openingTime", next.openingTime);
-        query.set("closingTime", next.closingTime);
-      }
-      if (next.permanenceType === "temporary") {
-        if (next.registrationDeadline !== null)
-          query.set("registrationDeadline", String(next.registrationDeadline));
-        else query.delete("registrationDeadline");
-        if (next.eventDurationDays !== null)
-          query.set("eventDurationDays", String(next.eventDurationDays));
-        else query.delete("eventDurationDays");
-      }
-
-      if (next.bepMonths && next.bepMonths !== String(DEFAULT_BEP_MONTHS)) {
-        query.set("bepMonths", next.bepMonths);
-      } else query.delete("bepMonths");
-      if (next.capital > 0) query.set("capital", String(next.capital));
-      else query.delete("capital");
-
-      if (
-        next.rentRange[0] > GENERAL_RENT_RANGE.min ||
-        next.rentRange[1] < GENERAL_RENT_RANGE.max
-      ) {
-        query.set("rentRange", JSON.stringify(next.rentRange));
-      } else {
-        query.delete("rentRange");
-      }
-      if (
-        next.depositRange[0] > DEPOSIT_RANGE.min ||
-        next.depositRange[1] < DEPOSIT_RANGE.max
-      ) {
-        query.set("depositRange", JSON.stringify(next.depositRange));
-      } else {
-        query.delete("depositRange");
-      }
+      syncSpaceParams(query, { ...params, ...next } as SearchParams);
 
       navigateSearch(mode, query);
     },
@@ -442,55 +548,8 @@ export function useStallSearchQuery() {
   const commitSpaceDetailsSearch = useCallback(
     (mode: "hero" | "full") => {
       const query = getExistingParams();
-
-      if (params.placement) query.set("placement", params.placement);
-      else query.delete("placement");
-
-      if (params.permanenceType === "permanent") {
-        if (
-          params.sizeRange &&
-          (params.sizeRange[0] > STALL_SIZE_RANGE.min ||
-            params.sizeRange[1] < STALL_SIZE_RANGE.max)
-        ) {
-          query.set("sizeRange", JSON.stringify(params.sizeRange));
-        } else {
-          query.delete("sizeRange");
-        }
-
-        if (
-          params.floorCountRange &&
-          (params.floorCountRange[0] > FLOOR_COUNT_RANGE.min ||
-            params.floorCountRange[1] < FLOOR_COUNT_RANGE.max)
-        ) {
-          query.set("floorCountRange", JSON.stringify(params.floorCountRange));
-        } else {
-          query.delete("floorCountRange");
-        }
-      }
-
-      if (params.permanenceType === "semi-permanent") {
-        if (params.is24Hours) query.set("is24Hours", "true");
-        else query.delete("is24Hours");
-        query.set("openingTime", params.openingTime);
-        query.set("closingTime", params.closingTime);
-      }
-
-      if (params.permanenceType === "temporary") {
-        if (params.registrationDeadline !== null) {
-          query.set(
-            "registrationDeadline",
-            String(params.registrationDeadline),
-          );
-        } else {
-          query.delete("registrationDeadline");
-        }
-        if (params.eventDurationDays !== null) {
-          query.set("eventDurationDays", String(params.eventDurationDays));
-        } else {
-          query.delete("eventDurationDays");
-        }
-      }
-
+      removeIrrelevantPermanenceQuery(query, params.permanenceType);
+      syncSpaceParams(query, params);
       navigateSearch(mode, query);
     },
     [params, getExistingParams, navigateSearch],
@@ -515,49 +574,10 @@ export function useStallSearchQuery() {
     (mode: "hero" | "full") => {
       setBudgetApplied(true);
       const query = getExistingParams();
-
-      if (params.bepMonths && params.bepMonths !== String(DEFAULT_BEP_MONTHS)) {
-        query.set("bepMonths", params.bepMonths);
-      } else {
-        query.delete("bepMonths");
-      }
-
-      if (params.capital && params.capital > 0) {
-        query.set("capital", String(params.capital));
-      } else {
-        query.delete("capital");
-      }
-
-      if (
-        params.rentRange &&
-        (params.rentRange[0] > GENERAL_RENT_RANGE.min ||
-          params.rentRange[1] < GENERAL_RENT_RANGE.max)
-      ) {
-        query.set("rentRange", JSON.stringify(params.rentRange));
-      } else {
-        query.delete("rentRange");
-      }
-
-      if (
-        params.depositRange &&
-        (params.depositRange[0] > DEPOSIT_RANGE.min ||
-          params.depositRange[1] < DEPOSIT_RANGE.max)
-      ) {
-        query.set("depositRange", JSON.stringify(params.depositRange));
-      } else {
-        query.delete("depositRange");
-      }
-
+      syncPriceParams(query, params);
       navigateSearch(mode, query);
     },
-    [
-      params.bepMonths,
-      params.capital,
-      params.rentRange,
-      params.depositRange,
-      navigateSearch,
-      getExistingParams,
-    ],
+    [params, navigateSearch, getExistingParams],
   );
 
   const clearBudgetApplied = useCallback(() => {
@@ -569,8 +589,6 @@ export function useStallSearchQuery() {
       setBudgetApplied(false);
       const query = getExistingParams();
       [
-        "bepMonths",
-        "capital",
         "paymentCycle",
         "rentRange",
         "depositRange",
@@ -585,33 +603,7 @@ export function useStallSearchQuery() {
     (mode: "hero" | "full") => {
       const query = getExistingParams();
       removeIrrelevantPermanenceQuery(query, params.permanenceType);
-
-      if (params.permanenceType !== "temporary") {
-        if (params.paymentCycle) query.set("paymentCycle", params.paymentCycle);
-        else query.delete("paymentCycle");
-
-        if (params.startDate) query.set("startDate", params.startDate);
-        else query.delete("startDate");
-
-        if (params.minLeasePeriod && params.minLeasePeriod !== "custom")
-          query.set("minLeasePeriod", params.minLeasePeriod);
-        else query.delete("minLeasePeriod");
-      }
-
-      if (params.permanenceType === "temporary") {
-        if (params.eventOperatingDays)
-          query.set("eventOperatingDays", params.eventOperatingDays);
-        else query.delete("eventOperatingDays");
-
-        if (params.attendanceRequirement)
-          query.set("attendanceRequirement", params.attendanceRequirement);
-        else query.delete("attendanceRequirement");
-
-        if (params.cancellationPolicy)
-          query.set("cancellationPolicy", params.cancellationPolicy);
-        else query.delete("cancellationPolicy");
-      }
-
+      syncLeaseParams(query, params);
       navigateSearch(mode, query);
     },
     [params, getExistingParams, navigateSearch],

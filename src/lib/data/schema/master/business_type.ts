@@ -1,10 +1,4 @@
 import {
-  FacilityValue,
-  LandmarkCategoryValue,
-  StallPlacement,
-  StallPropertyTypeValue,
-} from "@/components/common/search/constants/types";
-import {
   basePaginationQuerySchema,
   PaginatedResponse,
 } from "@/lib/data/schema/base";
@@ -13,48 +7,65 @@ import { z } from "zod";
 export const getBusinessTypesQuerySchema = basePaginationQuerySchema.extend({
   search: z.string().optional(),
   group: z.string().optional(),
+  lang: z.string().optional(),
 });
 
 export type GetBusinessTypesQuery = z.infer<typeof getBusinessTypesQuerySchema>;
 
-export interface BasePresetConfig {
-  allowedPropertyTypes: StallPropertyTypeValue[];
-  allowedPlacements: StallPlacement[];
-  defaultPlacement: StallPlacement;
-  facilities: FacilityValue[];
-}
+export const getBusinessTypePresetsQuerySchema = getBusinessTypesQuerySchema;
 
-export interface PermanentPresetConfig extends BasePresetConfig {
-  recommendedSizeSqm: { min: number; max: number };
-  recommendedFloors: { min: number; max: number };
-}
+export type GetBusinessTypePresetsQuery = z.infer<
+  typeof getBusinessTypePresetsQuerySchema
+>;
 
-export interface SemiPermanentPresetConfig extends BasePresetConfig {
-  defaultOpeningTime: string;
-  defaultClosingTime: string;
-}
-
-export interface TemporaryPresetConfig extends BasePresetConfig {
-  registrationWindowDaysBefore: number;
-  typicalDurationDays: number;
-}
-
-export interface PermanencePresetsMap {
-  permanent?: PermanentPresetConfig;
-  "semi-permanent"?: SemiPermanentPresetConfig;
-  temporary?: TemporaryPresetConfig;
-}
-
-export interface BusinessType {
+export interface BusinessTypeResponse {
   id: string;
   label: string;
   group_name: string;
-  default_bep_months: number;
-  default_capital: number;
-  avg_gross_margin_ratio: number;
-  industry_rent_to_revenue_ratio: number;
-  permanence_presets: PermanencePresetsMap;
-  recommended_landmarks: LandmarkCategoryValue[];
 }
 
-export type BusinessTypeResponce = PaginatedResponse<BusinessType>;
+export type BusinessType = BusinessTypeResponse;
+
+export type BusinessTypeListResponse = PaginatedResponse<BusinessTypeResponse>;
+
+export interface ValuationRange {
+  min: number;
+  mid: number;
+  max: number;
+}
+
+export interface PresetItem {
+  key: string;
+  label: string;
+  calculation_mode: string;
+  min_distance_km?: number;
+  max_distance_km?: number;
+  range: ValuationRange;
+}
+
+export interface PermanencePresetGroup {
+  permanence: string;
+  multiplier: ValuationRange;
+  deposit_rate: ValuationRange;
+  estimated_range: ValuationRange;
+  property_types: PresetItem[];
+  placements: PresetItem[];
+  floor_rate?: PresetItem;
+  size_rate?: PresetItem;
+  operating_hours?: PresetItem[];
+  operating_days?: PresetItem;
+  event_durations?: PresetItem[];
+  cycle_multipliers: PresetItem[];
+  facilities: PresetItem[];
+  landmarks: PresetItem[];
+}
+
+export interface BusinessTypeWithPresetsResponse {
+  id: string;
+  label: string;
+  group_name: string;
+  permanence_presets: PermanencePresetGroup[];
+}
+
+export type BusinessTypePresetsResponse =
+  PaginatedResponse<BusinessTypeWithPresetsResponse>;

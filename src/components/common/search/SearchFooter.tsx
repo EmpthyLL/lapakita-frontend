@@ -9,7 +9,7 @@ import Autoplay from "embla-carousel-autoplay";
 import { ArrowRight, Search } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
-import { SEARCH_CAPABILITIES } from "./constants/types";
+import { SEARCH_CAPABILITIES } from "../../../lib/data/schema/stall/constants/types";
 
 export function StallSearchFooter() {
   const t = useTranslations("common.search.footer");

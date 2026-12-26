@@ -1,25 +1,28 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { getBusinessTypes } from "@/lib/data/api/business_type";
+import { getBusinessTypePresets } from "@/lib/data/api/business_type";
 import {
-  BusinessType,
-  GetBusinessTypesQuery,
+  BusinessTypeWithPresetsResponse,
+  GetBusinessTypePresetsQuery,
 } from "@/lib/data/schema/master/business_type";
 import { cn } from "@/lib/utils";
 import { Search, SlidersHorizontal } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { StallPermanenceType } from "../../../lib/data/schema/stall/constants/types";
 import { Autocomplete } from "../long/autocomplete";
 import { LocationAutocomplete } from "../long/location-autocomplete";
 import { StallPermanenceTabs } from "./StallPermanenceTabs";
-import { StallPermanenceType } from "./constants/types";
 
 interface StallSearchPrimaryRowProps {
   isFull: boolean;
   location: string;
   onLocationChange: (value: string) => void;
   businessType: string;
-  onBusinessTypeChange: (value: string, selectedType?: BusinessType) => void;
+  onBusinessTypeChange: (
+    value: string,
+    selectedType?: BusinessTypeWithPresetsResponse,
+  ) => void;
   hasBusinessTypePreset: boolean;
   onApplyBusinessPreset: () => void;
   permanenceType: StallPermanenceType;
@@ -50,12 +53,15 @@ export function StallSearchPrimaryRow({
           className="min-w-0 flex-1"
         />
 
-        <Autocomplete<BusinessType, GetBusinessTypesQuery>
+        <Autocomplete<
+          BusinessTypeWithPresetsResponse,
+          GetBusinessTypePresetsQuery
+        >
           value={businessType}
           onSelect={(v, option) => onBusinessTypeChange(String(v), option)}
           asyncConfig={{
-            queryFn: getBusinessTypes,
-            queryKey: ["business-types", permanenceType],
+            queryFn: getBusinessTypePresets,
+            queryKey: ["business-type-presets", permanenceType],
             searchKey: "search",
           }}
           valueKey="id"

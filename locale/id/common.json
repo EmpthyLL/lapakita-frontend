@@ -10,7 +10,22 @@
   "stall_card": {
     "floors": "{count} lantai",
     "days_event": "Acara {count} hari",
+    "minimum_lease": "Minimal {count} bulan",
+    "days_per_week": "{count} hari/minggu",
+    "available_slots": "{available} dari {total} tempat tersedia",
     "open_24_hours": "Buka 24 jam",
+    "days": {
+      "monday": "Senin",
+      "tuesday": "Selasa",
+      "wednesday": "Rabu",
+      "thursday": "Kamis",
+      "friday": "Jumat",
+      "saturday": "Sabtu",
+      "sunday": "Minggu",
+      "everyday": "Setiap hari",
+      "weekdays": "Hari kerja",
+      "weekends": "Akhir pekan"
+    },
     "registration_closed": "Pendaftaran ditutup",
     "one_day_left": "Sisa 1 hari",
     "days_left": "Sisa {days} hari",
@@ -95,16 +110,66 @@
       "reset_all": "Atur Ulang Semua",
       "all_search_filters": "Semua Filter Pencarian",
       "space_filters": "Filter Ruang",
-      "budget_terms": "Anggaran & Ketentuan",
+      "budget_terms": "Harga & Ketentuan",
       "listing_placeholder": "Daftar lapak akan muncul di sini",
       "sections": {
         "landmarks_radius": "Landmark & Radius",
         "space_details": "Detail Ruang",
         "property_type": "Tipe Properti",
-        "budget_roi": "Anggaran & ROI",
-        "budget_facilities": "Anggaran & Fasilitas",
-        "lease_event_terms": "Ketentuan Sewa & Acara",
+        "pricing": "Harga",
+        "pricing_facilities": "Harga & Fasilitas",
+        "lease_terms": "Ketentuan Sewa",
         "facilities": "Fasilitas"
+      },
+      "space_fields": {
+        "permanent_note": "Lapak mandiri tersedia 24/7 tanpa batasan jam operasional bersama.",
+        "floor_count": "Jumlah lantai",
+        "floors": "{count} lantai",
+        "floor_suffix": "lantai",
+        "stall_size": "Ukuran lapak",
+        "stall_placement": "Posisi lapak",
+        "semi_permanent_note": "Kompleks terkelola mengikuti jadwal operasional gedung utama.",
+        "temporary_note": "Atur jadwal operasional dan durasi acara yang dibutuhkan."
+      },
+      "lease_terms_picker": {
+        "desired_start_date": "Tanggal mulai yang diinginkan",
+        "custom_day": "Tanggal khusus",
+        "any_start_date": "Tanggal mulai apa saja",
+        "pick_day": "Pilih tanggal (1–28)",
+        "minimum_lease_period": "Masa sewa minimum",
+        "custom": "Kustom",
+        "any_lease_period": "Masa sewa apa saja",
+        "pick_months": "Pilih bulan (1–12)"
+      },
+      "operating_schedule": {
+        "operating_days": "Hari operasional",
+        "days_per_week": "Hari per minggu",
+        "hours_per_day": "Jam per hari",
+        "opening_time": "Jam buka",
+        "closing_time": "Jam tutup",
+        "open_24_hours": "Buka 24 jam",
+        "common_hours": "Jam umum",
+        "event_duration": "Durasi acara",
+        "custom_duration": "Durasi khusus",
+        "any": "Bebas",
+        "custom": "Kustom",
+        "days_suffix": "hari",
+        "hours_suffix": "jam",
+        "days_count": "{count} hari",
+        "presets": {
+          "everyday": "Setiap hari",
+          "weekdays": "Hari kerja",
+          "weekends": "Akhir pekan"
+        },
+        "days": {
+          "monday": "Sen",
+          "tuesday": "Sel",
+          "wednesday": "Rab",
+          "thursday": "Kam",
+          "friday": "Jum",
+          "saturday": "Sab",
+          "sunday": "Min"
+        }
       },
       "facility_panel": {
         "title": "Fasilitas Lapak",
@@ -145,25 +210,9 @@
         }
       }
     },
-    "budget_filters": {
-      "temporary_notice": "Lapak pop-up dihitung per acara — tentukan target omset harian di bawah dan kami akan mengestimasi kisaran sewa yang wajar.",
-      "tailored_notice": "Rekomendasi disesuaikan untuk {businessType} — Anda dapat mengubah nilai apa pun di bawah.",
-      "general_notice": "Menampilkan asumsi umum. Pilih jenis usaha di atas untuk angka yang disesuaikan.",
-      "daily_revenue_target": "Target Omset Harian",
-      "daily_revenue_desc": "Digunakan untuk mengestimasi harga sewa per hari atau per acara",
-      "target_bep_period": "Target Periode Impas (BEP)",
-      "quick_filter": "Filter cepat",
-      "pick_bep_placeholder": "Pilih target BEP",
-      "available_capital": "Modal Tersedia",
-      "payment_cycle": "Siklus Pembayaran",
-      "rent": "Sewa",
-      "deposit": "Deposit",
-      "custom": "Kustom",
-      "months_suffix": " bulan"
-    },
     "footer": {
-      "cta_text": "Punya target modal & garis waktu ROI?",
-      "cta_highlight": "Coba Fitur Budget & ROI Match",
+      "cta_text": "Sedang mencari tempat untuk usaha?",
+      "cta_highlight": "Lihat lapak yang tersedia",
       "capabilities": {
         "permanence": {
           "title": "Permanensi Operasional",
@@ -177,9 +226,9 @@
           "title": "Spesifikasi Detail",
           "desc": "Filter berdasarkan penempatan, kVA listrik, air, & fasilitas"
         },
-        "roi": {
-          "title": "Kesesuaian Budget & ROI",
-          "desc": "Hitung sewa ideal berdasarkan modal, target BEP, atau omset"
+        "pricing": {
+          "title": "Filter harga yang sederhana",
+          "desc": "Filter lapak berdasarkan harga sewa, deposit, dan siklus pembayaran"
         }
       }
     }

@@ -1,21 +1,16 @@
-import { getStallConstantLabel } from "@/components/common/search/constants/labels";
-import {
-  ATTENDANCE_REQUIREMENT_OPTIONS,
-  CANCELLATION_POLICY_OPTIONS,
-} from "@/components/common/search/constants/range";
+import { getStallConstantLabel } from "@/components/common/search/util/labels";
+import { Badge } from "@/components/ui/badge";
 import type {
   StartDateValue,
   TempStartDateValue,
-} from "@/components/common/search/constants/types";
-import { Badge } from "@/components/ui/badge";
+} from "@/lib/data/schema/stall/constants/types";
 import type { StallDetail } from "@/lib/data/schema/stall/get_stall_detail";
 import {
   CalendarClock,
   CalendarDays,
+  Clock,
   FileText,
   Repeat,
-  ShieldAlert,
-  UserCheck,
 } from "lucide-react";
 
 function ordinal(n: number) {
@@ -50,79 +45,36 @@ function formatTempStartDate(opt: TempStartDateValue | string) {
 
 export function StallLeaseRules({ stall }: { stall: StallDetail }) {
   if (stall.permanenceType === "temporary") {
-    const operatingDaysLabel = getStallConstantLabel(
-      "eventOperatingDays",
-      stall.leaseRules.operatingDays,
-    );
-    const attendanceLabel = getStallConstantLabel(
-      "attendanceRequirement",
-      stall.leaseRules.attendanceRequirement,
-    );
-    const attendanceDescription = ATTENDANCE_REQUIREMENT_OPTIONS.find(
-      (option) => option.value === stall.leaseRules.attendanceRequirement,
-    )?.description;
-    const cancellationLabel = getStallConstantLabel(
-      "cancellationPolicy",
-      stall.leaseRules.cancellationPolicy,
-    );
-    const cancellationDescription = CANCELLATION_POLICY_OPTIONS.find(
-      (option) => option.value === stall.leaseRules.cancellationPolicy,
-    )?.description;
+    const operatingDaysLabel = stall.operatingHours.operatingDays
+      .map((day) => getStallConstantLabel("eventOperatingDays", day))
+      .join(", ");
+    const operatingHoursLabel = stall.operatingHours.is24Hours
+      ? "Open 24 hours"
+      : `${stall.operatingHours.openingTime}–${stall.operatingHours.closingTime}`;
 
     return (
       <div>
-        <h2 className="text-lg font-semibold text-foreground">Booking Terms</h2>
+        <h2 className="text-lg font-semibold text-foreground">Event Terms</h2>
 
         <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div className="rounded-xl border border-border bg-card p-4">
-            <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
-              <Repeat className="h-4 w-4 text-primary" />
-              Minimum Booking Length
-            </div>
-            <p className="mt-1.5 text-sm text-muted-foreground">
-              {stall.leaseRules.minimumLeaseDays} day
-              {stall.leaseRules.minimumLeaseDays > 1 ? "s" : ""}
-            </p>
-          </div>
-
           <div className="rounded-xl border border-border bg-card p-4">
             <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
               <CalendarDays className="h-4 w-4 text-primary" />
               Event Days Schedule
             </div>
             <p className="mt-1.5 text-sm text-muted-foreground">
-              {operatingDaysLabel ?? "—"}
+              {operatingDaysLabel || "—"}
             </p>
           </div>
 
           <div className="rounded-xl border border-border bg-card p-4">
             <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
-              <UserCheck className="h-4 w-4 text-primary" />
-              Attendance Requirement
+              <Clock className="h-4 w-4 text-primary" />
+              Operating Hours
             </div>
             <p className="mt-1.5 text-sm text-muted-foreground">
-              {attendanceLabel}
+              {operatingHoursLabel}
             </p>
-            {attendanceDescription && (
-              <p className="mt-1 text-xs text-muted-foreground">
-                {attendanceDescription}
-              </p>
-            )}
-          </div>
-
-          <div className="rounded-xl border border-border bg-card p-4">
-            <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
-              <ShieldAlert className="h-4 w-4 text-primary" />
-              Cancellation & Early Exit
-            </div>
-            <p className="mt-1.5 text-sm text-muted-foreground">
-              {cancellationLabel}
-            </p>
-            {cancellationDescription && (
-              <p className="mt-1 text-xs text-muted-foreground">
-                {cancellationDescription}
-              </p>
-            )}
           </div>
         </div>
 

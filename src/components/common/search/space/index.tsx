@@ -1,18 +1,19 @@
 "use client";
 
-import { SegmentedToggle } from "../../input/SegmentedToggle";
 import {
   getAllowedPlacements,
   STALL_PLACEMENT_OPTIONS,
-} from "../constants/permanance";
+} from "../../../../lib/data/schema/stall/constants/permanance";
 import {
   StallPermanenceType,
   StallPlacement,
   StallPropertyTypeValue,
-} from "../constants/types";
+} from "../../../../lib/data/schema/stall/constants/types";
+import { SegmentedToggle } from "../../input/SegmentedToggle";
 import { PermanentSpaceFields } from "./PermanentSpaceFields";
 import { SemiPermanentSpaceFields } from "./SemiPermanentSpaceFields";
 import { TemporarySpaceFields } from "./TemporarySpaceFields";
+import { useTranslations } from "next-intl";
 
 const SHORT_LABEL: Record<StallPlacement, string> = {
   indoor: "Indoor",
@@ -34,7 +35,13 @@ interface StallSpaceFilterProps {
   stallSize: [number, number];
   onStallSizeChange: (value: [number, number]) => void;
 
-  // Semi-permanent-only
+  // Semi-permanent and temporary schedules
+  operatingDays: string[];
+  onOperatingDaysChange: (value: string[]) => void;
+  operatingDaysCount: number | null;
+  onOperatingDaysCountChange: (value: number | null) => void;
+  operatingHoursCount: number | null;
+  onOperatingHoursCountChange: (value: number | null) => void;
   openingTime: string;
   onOpeningTimeChange: (value: string) => void;
   closingTime: string;
@@ -42,14 +49,12 @@ interface StallSpaceFilterProps {
   is24Hours: boolean;
   onIs24HoursChange: (value: boolean) => void;
 
-  // Temporary-only
-  registrationDeadline: number | null;
-  onRegistrationDeadlineChange: (value: number) => void;
   eventDurationDays: number | null;
-  onEventDurationDaysChange: (value: number) => void;
+  onEventDurationDaysChange: (value: number | null) => void;
 }
 
 export function StallSpaceFilter(props: StallSpaceFilterProps) {
+  const t = useTranslations("common.search.stall_search.space_fields");
   const allowedPlacements = getAllowedPlacements(
     props.selectedPropertyTypes,
     props.permanenceType,
@@ -69,7 +74,7 @@ export function StallSpaceFilter(props: StallSpaceFilterProps) {
       {placementOptions.length > 0 && (
         <div>
           <p className="mb-2 text-xs font-semibold text-muted-foreground">
-            Stall Placement
+            {t("stall_placement")}
           </p>
           <SegmentedToggle
             value={props.placement}
@@ -82,6 +87,14 @@ export function StallSpaceFilter(props: StallSpaceFilterProps) {
       {/* Render komponen spesifik permanence di bawahnya */}
       {props.permanenceType === "semi-permanent" ? (
         <SemiPermanentSpaceFields
+          stallSize={props.stallSize}
+          onStallSizeChange={props.onStallSizeChange}
+          operatingDays={props.operatingDays}
+          onOperatingDaysChange={props.onOperatingDaysChange}
+          operatingDaysCount={props.operatingDaysCount}
+          onOperatingDaysCountChange={props.onOperatingDaysCountChange}
+          operatingHoursCount={props.operatingHoursCount}
+          onOperatingHoursCountChange={props.onOperatingHoursCountChange}
           openingTime={props.openingTime}
           onOpeningTimeChange={props.onOpeningTimeChange}
           closingTime={props.closingTime}
@@ -91,8 +104,18 @@ export function StallSpaceFilter(props: StallSpaceFilterProps) {
         />
       ) : props.permanenceType === "temporary" ? (
         <TemporarySpaceFields
-          registrationDeadline={props.registrationDeadline}
-          onRegistrationDeadlineChange={props.onRegistrationDeadlineChange}
+          operatingDays={props.operatingDays}
+          onOperatingDaysChange={props.onOperatingDaysChange}
+          operatingDaysCount={props.operatingDaysCount}
+          onOperatingDaysCountChange={props.onOperatingDaysCountChange}
+          operatingHoursCount={props.operatingHoursCount}
+          onOperatingHoursCountChange={props.onOperatingHoursCountChange}
+          openingTime={props.openingTime}
+          onOpeningTimeChange={props.onOpeningTimeChange}
+          closingTime={props.closingTime}
+          onClosingTimeChange={props.onClosingTimeChange}
+          is24Hours={props.is24Hours}
+          onIs24HoursChange={props.onIs24HoursChange}
           eventDurationDays={props.eventDurationDays}
           onEventDurationDaysChange={props.onEventDurationDaysChange}
         />

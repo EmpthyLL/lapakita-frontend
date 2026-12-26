@@ -5,10 +5,10 @@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useInfiniteSearch } from "@/hooks/use-infinite-search";
-import { getBusinessTypes } from "@/lib/data/api/business_type";
+import { getBusinessTypePresets } from "@/lib/data/api/business_type";
 import {
-  BusinessType,
-  GetBusinessTypesQuery,
+  BusinessTypeWithPresetsResponse,
+  GetBusinessTypePresetsQuery,
 } from "@/lib/data/schema/master/business_type";
 import type { StallSearchSchemaType } from "@/lib/data/schema/stall/get_stall";
 import { cn } from "@/lib/utils";
@@ -18,22 +18,16 @@ import { ReactNode, useEffect, useState } from "react";
 import {
   getAllowedPlacements,
   STALL_PERMANENCE_TABS,
-} from "./constants/permanance";
+} from "../../../lib/data/schema/stall/constants/permanance";
 import {
-  DEFAULT_ASSUMED_CAPITAL,
-  DEFAULT_BEP_MONTHS,
-  DEFAULT_CAPITAL_BY_PERMANENCE,
   DEPOSIT_RANGE,
   FLOOR_COUNT_RANGE,
   GENERAL_RENT_RANGE,
   STALL_SIZE_RANGE,
-} from "./constants/range";
-import { StallPermanenceType } from "./constants/types";
+} from "../../../lib/data/schema/stall/constants/range";
+import { StallPermanenceType } from "../../../lib/data/schema/stall/constants/types";
 import { FacilityPicker } from "./FacilityPicker";
-import {
-  LandmarkRadiusEntry,
-  LandmarkRadiusPicker,
-} from "./LandmarkRadiusPicker";
+import { LandmarkRadiusPicker } from "./LandmarkRadiusPicker";
 import { LeaseTermsPicker } from "./LeaseTermsPicker";
 import { PropertyTypePicker } from "./PropertyTypePicker";
 import { StallSearchFooter } from "./SearchFooter";
@@ -125,10 +119,6 @@ function FilterAccordionSection({
   );
 }
 
-function isUntouchedLandmarkEntries(entries: LandmarkRadiusEntry[]) {
-  return entries.length === 1 && !entries[0].landmark;
-}
-
 export default function StallSearch({
   mode = "full",
   children,
@@ -153,19 +143,19 @@ export default function StallSearch({
     commitFacilitiesSearch,
   } = useStallSearchQuery();
 
-  const [selectedTypeObj, setSelectedTypeObj] = useState<BusinessType | null>(
-    null,
-  );
+  const [selectedTypeObj, setSelectedTypeObj] =
+    useState<BusinessTypeWithPresetsResponse | null>(null);
   const [showMobileFilters, setShowMobileFilters] = useState(false);
 
   const { data: businessTypes } = useInfiniteSearch<
-    BusinessType,
-    GetBusinessTypesQuery
+    BusinessTypeWithPresetsResponse,
+    GetBusinessTypePresetsQuery
   >({
-    queryKey: ["business-types", params.permanenceType],
-    queryFn: getBusinessTypes,
+    queryKey: ["business-type-presets", params.permanenceType],
+    queryFn: getBusinessTypePresets,
     search: "",
     searchKey: "search",
+    selected_id: params.businessType || undefined,
     enabled: true,
   });
 
@@ -196,169 +186,84 @@ export default function StallSearch({
   }
 
   function applyPresetFor(
-    typeDef: BusinessType | null,
+    typeDef: BusinessTypeWithPresetsResponse | null,
     forPermanence: StallPermanenceType,
-  ) {
-    if (!typeDef) return false;
+  ): Partial<Omit<StallSearchSchemaType, "page" | "limit">> | null {
+    if (!typeDef) return null;
 
-    const preset = typeDef.permanence_presets?.[forPermanence];
+    const preset = typeDef.permanence_presets.find(
+      (item) => item.permanence === forPermanence,
+    );
+
+    if (!preset) return null;
 
     const presetValues: Partial<Omit<StallSearchSchemaType, "page" | "limit">> =
-      preset
-        ? {
-            propertyType: preset.allowedPropertyTypes?.length
-              ? preset.allowedPropertyTypes
-              : [],
-            placement: preset.defaultPlacement,
-            facilities: preset.facilities || [],
-            sizeRange:
-              forPermanence === "permanent" && "recommendedSizeSqm" in preset
-                ? [preset.recommendedSizeSqm.min, preset.recommendedSizeSqm.max]
-                : params.sizeRange,
-            floorCountRange:
-              forPermanence === "permanent" && "recommendedFloors" in preset
-                ? [preset.recommendedFloors.min, preset.recommendedFloors.max]
-                : params.floorCountRange,
-            openingTime:
-              forPermanence === "semi-permanent" &&
-              "defaultOpeningTime" in preset
-                ? preset.defaultOpeningTime
-                : params.openingTime,
-            closingTime:
-              forPermanence === "semi-permanent" &&
-              "defaultOpeningTime" in preset
-                ? preset.defaultClosingTime
-                : params.closingTime,
-            is24Hours: params.is24Hours,
-            registrationDeadline:
-              forPermanence === "temporary" &&
-              "registrationWindowDaysBefore" in preset
-                ? preset.registrationWindowDaysBefore
-                : params.registrationDeadline,
-            eventDurationDays:
-              forPermanence === "temporary" &&
-              "registrationWindowDaysBefore" in preset
-                ? preset.typicalDurationDays
-                : params.eventDurationDays,
-          }
-        : {
-            propertyType: [],
-            placement: "",
-            sizeRange: [STALL_SIZE_RANGE.min, STALL_SIZE_RANGE.max],
-            floorCountRange: [FLOOR_COUNT_RANGE.min, FLOOR_COUNT_RANGE.min],
-            facilities: [],
-            openingTime: "10:00",
-            closingTime: "22:00",
-            is24Hours: false,
-            registrationDeadline: null,
-            eventDurationDays: null,
-          };
+      {
+        propertyType: preset.property_types.map(
+          (item) => item.key,
+        ) as StallSearchSchemaType["propertyType"],
+        placement:
+          preset.placements.length === 1
+            ? (preset.placements[0].key as StallSearchSchemaType["placement"])
+            : "",
+        facilities: preset.facilities.map((item) => item.key),
+      };
     setParamValues(presetValues);
-
-    if (typeDef.recommended_landmarks?.length) {
-      if (isUntouchedLandmarkEntries(params.landmarkEntries)) {
-        const landmarkEntries = typeDef.recommended_landmarks.map(
-          (landmark) => ({
-            landmark,
-            radius: "3 km",
-          }),
-        );
-        setParamValues({ landmarkEntries });
-        return { ...presetValues, landmarkEntries };
-      }
-    }
     return presetValues;
   }
 
   function handlePermanenceChange(next: StallPermanenceType) {
     clearBudgetApplied();
+    const nextPreset = selectedTypeObj?.permanence_presets.find(
+      (item) => item.permanence === next,
+    );
     if (mode === "full") {
-      commitPermanenceChange(mode, next);
+      commitPermanenceChange(
+        mode,
+        next,
+        nextPreset ? params.businessType : "",
+      );
     }
 
-    if (selectedTypeObj) {
-      const nextPreset = selectedTypeObj.permanence_presets?.[next];
+    const presetValues = nextPreset
+      ? applyPresetFor(selectedTypeObj, next)
+      : null;
 
-      if (nextPreset) {
-        applyPresetFor(selectedTypeObj, next);
-        setParamValues({
-          permanenceType: next,
-          bepMonths: String(DEFAULT_BEP_MONTHS),
-          capital: DEFAULT_CAPITAL_BY_PERMANENCE[next],
-          paymentCycle: "",
-          rentRange: [GENERAL_RENT_RANGE.min, GENERAL_RENT_RANGE.max],
-          depositRange: [DEPOSIT_RANGE.min, DEPOSIT_RANGE.max],
-        });
-      } else {
-        setParamValues({
-          permanenceType: next,
-          businessType: "",
-          propertyType: [],
-          placement: "",
-          sizeRange: [STALL_SIZE_RANGE.min, STALL_SIZE_RANGE.max],
-          floorCountRange: [FLOOR_COUNT_RANGE.min, FLOOR_COUNT_RANGE.min],
-          facilities: [],
-          paymentCycle: "",
-          rentRange: [GENERAL_RENT_RANGE.min, GENERAL_RENT_RANGE.max],
-          depositRange: [DEPOSIT_RANGE.min, DEPOSIT_RANGE.max],
-          openingTime: "10:00",
-          closingTime: "22:00",
-          is24Hours: false,
-          registrationDeadline: null,
-          eventDurationDays: null,
-          capital: DEFAULT_CAPITAL_BY_PERMANENCE[next],
-          startDate: "",
-          minLeasePeriod: "",
-          eventOperatingDays: "",
-          attendanceRequirement: "",
-          cancellationPolicy: "",
-        });
-        setSelectedTypeObj(null);
-      }
-    } else {
-      setParamValues({
-        permanenceType: next,
-        businessType: "",
-        propertyType: [],
-        placement: "",
-        sizeRange: [STALL_SIZE_RANGE.min, STALL_SIZE_RANGE.max],
-        floorCountRange: [FLOOR_COUNT_RANGE.min, FLOOR_COUNT_RANGE.min],
-        facilities: [],
-        paymentCycle: "",
-        rentRange: [GENERAL_RENT_RANGE.min, GENERAL_RENT_RANGE.max],
-        depositRange: [DEPOSIT_RANGE.min, DEPOSIT_RANGE.max],
-        openingTime: "10:00",
-        closingTime: "22:00",
-        is24Hours: false,
-        registrationDeadline: null,
-        eventDurationDays: null,
-        capital: DEFAULT_CAPITAL_BY_PERMANENCE[next],
-        startDate: "",
-        minLeasePeriod: "",
-        eventOperatingDays: "",
-        attendanceRequirement: "",
-        cancellationPolicy: "",
-      });
-      setSelectedTypeObj(null);
-    }
+    setParamValues({
+      permanenceType: next,
+      businessType: nextPreset ? params.businessType : "",
+      propertyType: [],
+      placement: "",
+      sizeRange: [STALL_SIZE_RANGE.min, STALL_SIZE_RANGE.max],
+      floorCountRange: [FLOOR_COUNT_RANGE.min, FLOOR_COUNT_RANGE.max],
+      facilities: [],
+      paymentCycle: "",
+      rentRange: [GENERAL_RENT_RANGE.min, GENERAL_RENT_RANGE.max],
+      depositRange: [DEPOSIT_RANGE.min, DEPOSIT_RANGE.max],
+      operatingDays: [],
+      operatingDaysCount: null,
+      operatingHoursCount: null,
+      openingTime: "",
+      closingTime: "",
+      is24Hours: false,
+      eventDurationDays: null,
+      startDate: "",
+      minLeasePeriod: "",
+      ...(presetValues ?? {}),
+    });
+
+    if (!nextPreset) setSelectedTypeObj(null);
   }
 
-  function handleBusinessTypeChange(value: string, selectedObj?: BusinessType) {
+  function handleBusinessTypeChange(
+    value: string,
+    selectedObj?: BusinessTypeWithPresetsResponse,
+  ) {
     const typeDef = selectedObj ?? null;
     setSelectedTypeObj(typeDef);
 
-    if (!typeDef) {
-      setParamValues({ businessType: value });
-      return;
-    }
-
     const presetValues = applyPresetFor(typeDef, params.permanenceType);
-    setParamValues({
-      businessType: value,
-      bepMonths: String(typeDef.default_bep_months),
-      capital: typeDef.default_capital,
-      ...presetValues,
-    });
+    setParamValues({ businessType: value, ...(presetValues ?? {}) });
   }
 
   function handleApplyBusinessPreset() {
@@ -367,9 +272,7 @@ export default function StallSearch({
     const presetValues = applyPresetFor(selectedTypeObj, params.permanenceType);
     const nextValues = {
       businessType: params.businessType,
-      bepMonths: String(selectedTypeObj.default_bep_months),
-      capital: selectedTypeObj.default_capital,
-      ...presetValues,
+      ...(presetValues ?? {}),
     };
     setParamValues(nextValues);
     commitPresetSearch(mode, nextValues);
@@ -400,22 +303,19 @@ export default function StallSearch({
       businessType: "",
       facilities: [],
       landmarkEntries: [],
-      bepMonths: String(DEFAULT_BEP_MONTHS),
-      capital: DEFAULT_ASSUMED_CAPITAL,
       rentRange: [GENERAL_RENT_RANGE.min, GENERAL_RENT_RANGE.max],
       depositRange: [DEPOSIT_RANGE.min, DEPOSIT_RANGE.max],
       sizeRange: [STALL_SIZE_RANGE.min, STALL_SIZE_RANGE.max],
-      floorCountRange: [FLOOR_COUNT_RANGE.min, FLOOR_COUNT_RANGE.min],
+      floorCountRange: [FLOOR_COUNT_RANGE.min, FLOOR_COUNT_RANGE.max],
       startDate: "",
       minLeasePeriod: "",
       paymentCycle: "",
-      eventOperatingDays: "",
-      attendanceRequirement: "",
-      cancellationPolicy: "",
-      openingTime: "10:00",
-      closingTime: "22:00",
+      operatingDays: [],
+      operatingDaysCount: null,
+      operatingHoursCount: null,
+      openingTime: "",
+      closingTime: "",
       is24Hours: false,
-      registrationDeadline: null,
       eventDurationDays: null,
     });
 
@@ -432,33 +332,38 @@ export default function StallSearch({
     (params.businessType ? 1 : 0) +
     (params.permanenceType !== "permanent" ? 1 : 0);
 
+  const isPermanent = params.permanenceType === "permanent";
+  const hasSpaceSize =
+    params.permanenceType === "permanent" ||
+    params.permanenceType === "semi-permanent";
+  const hasOperatingSchedule = params.permanenceType !== "permanent";
   const spaceDetailsActiveCount =
     (params.placement ? 1 : 0) +
+    (isPermanent &&
     (params.floorCountRange[0] !== FLOOR_COUNT_RANGE.min ||
-    params.floorCountRange[1] !== FLOOR_COUNT_RANGE.min
+      params.floorCountRange[1] !== FLOOR_COUNT_RANGE.max)
       ? 1
       : 0) +
+    (hasSpaceSize &&
     (params.sizeRange[0] !== STALL_SIZE_RANGE.min ||
-    params.sizeRange[1] !== STALL_SIZE_RANGE.max
+      params.sizeRange[1] !== STALL_SIZE_RANGE.max)
       ? 1
       : 0) +
-    (params.openingTime !== "10:00" ? 1 : 0) +
-    (params.closingTime !== "22:00" ? 1 : 0) +
-    (params.is24Hours ? 1 : 0) +
-    (params.registrationDeadline !== null ? 1 : 0) +
-    (params.eventDurationDays !== null ? 1 : 0);
+    (hasOperatingSchedule && params.operatingDays.length ? 1 : 0) +
+    (hasOperatingSchedule && params.operatingDaysCount !== null ? 1 : 0) +
+    (hasOperatingSchedule && params.operatingHoursCount !== null ? 1 : 0) +
+    (hasOperatingSchedule && params.openingTime ? 1 : 0) +
+    (hasOperatingSchedule && params.closingTime ? 1 : 0) +
+    (hasOperatingSchedule && params.is24Hours ? 1 : 0) +
+    (params.permanenceType === "temporary" &&
+    params.eventDurationDays !== null
+      ? 1
+      : 0);
   const propertyTypeActiveCount = params.propertyType.length;
   const spaceActiveCount = spaceDetailsActiveCount + propertyTypeActiveCount;
 
   const budgetActiveCount = budgetApplied
-    ? (params.bepMonths && params.bepMonths !== String(DEFAULT_BEP_MONTHS)
-        ? 1
-        : 0) +
-      (params.capital > 0 &&
-      params.capital !== DEFAULT_CAPITAL_BY_PERMANENCE[params.permanenceType]
-        ? 1
-        : 0) +
-      (params.paymentCycle ? 1 : 0) +
+    ? (params.paymentCycle ? 1 : 0) +
       (params.rentRange[0] > GENERAL_RENT_RANGE.min ||
       params.rentRange[1] < GENERAL_RENT_RANGE.max
         ? 1
@@ -471,13 +376,7 @@ export default function StallSearch({
 
   const leaseTermsActiveCount =
     (params.startDate ? 1 : 0) +
-    (params.minLeasePeriod ? 1 : 0) +
-    (params.customLeaseMonths ? 1 : 0) +
-    (params.customStartDay ? 1 : 0) +
-    (params.customBepMonths !== null ? 1 : 0) +
-    (params.eventOperatingDays ? 1 : 0) +
-    (params.attendanceRequirement ? 1 : 0) +
-    (params.cancellationPolicy ? 1 : 0);
+    (params.minLeasePeriod ? 1 : 0);
 
   const facilitiesActiveCount = params.facilities.length;
   const budgetFacilitiesActiveCount = budgetActiveCount + facilitiesActiveCount;
@@ -541,11 +440,13 @@ export default function StallSearch({
                 placement: "",
                 propertyType: [],
                 sizeRange: [STALL_SIZE_RANGE.min, STALL_SIZE_RANGE.max],
-                floorCountRange: [FLOOR_COUNT_RANGE.min, FLOOR_COUNT_RANGE.min],
-                openingTime: "10:00",
-                closingTime: "22:00",
+                floorCountRange: [FLOOR_COUNT_RANGE.min, FLOOR_COUNT_RANGE.max],
+                operatingDays: [],
+                operatingDaysCount: null,
+                operatingHoursCount: null,
+                openingTime: "",
+                closingTime: "",
                 is24Hours: false,
-                registrationDeadline: null,
                 eventDurationDays: null,
               });
               clearSearchParams(mode, [
@@ -553,10 +454,12 @@ export default function StallSearch({
                 "propertyType",
                 "sizeRange",
                 "floorCountRange",
+                "operatingDays",
+                "operatingDaysCount",
+                "operatingHoursCount",
                 "openingTime",
                 "closingTime",
                 "is24Hours",
-                "registrationDeadline",
                 "eventDurationDays",
               ]);
             }}
@@ -589,6 +492,18 @@ export default function StallSearch({
             onStallSizeChange={(sizeRange) => {
               setParamValues({ sizeRange });
             }}
+            operatingDays={params.operatingDays}
+            onOperatingDaysChange={(operatingDays) => {
+              setParamValues({ operatingDays });
+            }}
+            operatingDaysCount={params.operatingDaysCount}
+            onOperatingDaysCountChange={(operatingDaysCount) => {
+              setParamValues({ operatingDaysCount });
+            }}
+            operatingHoursCount={params.operatingHoursCount}
+            onOperatingHoursCountChange={(operatingHoursCount) => {
+              setParamValues({ operatingHoursCount });
+            }}
             openingTime={params.openingTime}
             onOpeningTimeChange={(openingTime) => {
               setParamValues({ openingTime });
@@ -600,10 +515,6 @@ export default function StallSearch({
             is24Hours={params.is24Hours}
             onIs24HoursChange={(is24Hours) => {
               setParamValues({ is24Hours });
-            }}
-            registrationDeadline={params.registrationDeadline}
-            onRegistrationDeadlineChange={(registrationDeadline) => {
-              setParamValues({ registrationDeadline });
             }}
             eventDurationDays={params.eventDurationDays}
             onEventDurationDaysChange={(eventDurationDays) => {
@@ -629,20 +540,18 @@ export default function StallSearch({
     </div>
   );
 
-  // Bagian 3: Budget
+  // Bagian 3: Pricing
   const renderBudgetCard = () => (
     <div className="space-y-1 rounded-2xl border border-border bg-card p-4 shadow-xs">
       <div className="mb-2 flex items-center justify-between border-b border-border pb-2">
         <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-          {t("sections.budget_facilities")}
+          {t("sections.pricing_facilities")}
         </span>
         {budgetFacilitiesActiveCount > 0 && (
           <button
             type="button"
             onClick={() => {
               setParamValues({
-                bepMonths: String(DEFAULT_BEP_MONTHS),
-                capital: DEFAULT_ASSUMED_CAPITAL,
                 paymentCycle: "",
                 rentRange: [GENERAL_RENT_RANGE.min, GENERAL_RENT_RANGE.max],
                 depositRange: [DEPOSIT_RANGE.min, DEPOSIT_RANGE.max],
@@ -650,8 +559,6 @@ export default function StallSearch({
               });
               clearBudgetApplied();
               clearSearchParams(mode, [
-                "bepMonths",
-                "capital",
                 "paymentCycle",
                 "rentRange",
                 "depositRange",
@@ -666,22 +573,11 @@ export default function StallSearch({
         )}
       </div>
       <FilterAccordionSection
-        title={t("sections.budget_roi")}
+        title={t("sections.pricing")}
         activeCount={budgetActiveCount}
         onApply={() => commitBudgetSearch(mode)}
       >
         <StallSearchBudgetFilters
-          permanenceType={params.permanenceType}
-          businessTypeObj={selectedTypeObj}
-          businessTypeLabel={selectedTypeObj?.label ?? null}
-          bepMonths={params.bepMonths}
-          onBepMonthsChange={(bepMonths) => {
-            setParamValues({ bepMonths });
-          }}
-          capital={params.capital}
-          onCapitalChange={(capital) => {
-            setParamValues({ capital });
-          }}
           paymentCycle={params.paymentCycle}
           onPaymentCycleChange={(paymentCycle) => {
             setParamValues({ paymentCycle });
@@ -728,24 +624,10 @@ export default function StallSearch({
               setParamValues({
                 startDate: "",
                 minLeasePeriod: "",
-                customLeaseMonths: "",
-                customStartDay: "",
-                customBepMonths: null,
-                paymentCycle: "",
-                eventOperatingDays: "",
-                attendanceRequirement: "",
-                cancellationPolicy: "",
               });
               clearSearchParams(mode, [
                 "startDate",
                 "minLeasePeriod",
-                "paymentCycle",
-                "eventOperatingDays",
-                "attendanceRequirement",
-                "cancellationPolicy",
-                "customLeaseMonths",
-                "customStartDay",
-                "customBepMonths",
               ]);
             }}
             className="flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
@@ -758,7 +640,7 @@ export default function StallSearch({
 
       <div className="space-y-1">
         <FilterAccordionSection
-          title={t("sections.lease_event_terms")}
+          title={t("sections.lease_terms")}
           activeCount={leaseTermsActiveCount}
           onApply={() => commitLeaseTermsSearch(mode)}
         >
@@ -771,18 +653,6 @@ export default function StallSearch({
             minLeasePeriod={params.minLeasePeriod}
             onMinLeasePeriodChange={(minLeasePeriod) => {
               setParamValues({ minLeasePeriod });
-            }}
-            eventOperatingDays={params.eventOperatingDays}
-            onEventOperatingDaysChange={(eventOperatingDays) => {
-              setParamValues({ eventOperatingDays });
-            }}
-            attendanceRequirement={params.attendanceRequirement}
-            onAttendanceRequirementChange={(attendanceRequirement) => {
-              setParamValues({ attendanceRequirement });
-            }}
-            cancellationPolicy={params.cancellationPolicy}
-            onCancellationPolicyChange={(cancellationPolicy) => {
-              setParamValues({ cancellationPolicy });
             }}
           />
         </FilterAccordionSection>
@@ -806,7 +676,11 @@ export default function StallSearch({
           }}
           businessType={params.businessType}
           onBusinessTypeChange={handleBusinessTypeChange}
-          hasBusinessTypePreset={Boolean(selectedTypeObj)}
+          hasBusinessTypePreset={Boolean(
+            selectedTypeObj?.permanence_presets.some(
+              (preset) => preset.permanence === params.permanenceType,
+            ),
+          )}
           onApplyBusinessPreset={handleApplyBusinessPreset}
           permanenceType={params.permanenceType}
           onPermanenceChange={handlePermanenceChange}
@@ -881,7 +755,7 @@ export default function StallSearch({
             {renderSpaceCard()}
             {renderLandmarkCard()}
             {renderBudgetCard()}
-            {renderLeaseTermCard()}
+            {params.permanenceType !== "temporary" && renderLeaseTermCard()}
           </div>
         </div>
       )}
@@ -920,7 +794,7 @@ export default function StallSearch({
 
           <aside className="hidden lg:block space-y-6 sticky top-4">
             {renderBudgetCard()}
-            {renderLeaseTermCard()}
+            {params.permanenceType !== "temporary" && renderLeaseTermCard()}
           </aside>
         </div>
       )}

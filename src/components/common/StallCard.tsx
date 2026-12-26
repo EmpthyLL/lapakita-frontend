@@ -1,11 +1,15 @@
 "use client";
 
 import { Badge } from "@/components/ui/badge";
-import { Stall } from "@/lib/data/schema/stall/get_stall";
+import {
+  Stall,
+  StallOperatingHours,
+} from "@/lib/data/schema/stall/get_stall";
 import { cn } from "@/lib/utils";
 import {
   AlertTriangle,
   ArrowUpRight,
+  CalendarDays,
   Clock,
   Heart,
   Layers,
@@ -20,8 +24,8 @@ import { ReactNode, useState } from "react";
 import {
   STALL_PERMANENCE_TABS,
   STALL_PROPERTY_TYPES,
-} from "./search/constants/permanance";
-import { PAYMENT_CYCLE_OPTIONS } from "./search/constants/range";
+} from "../../lib/data/schema/stall/constants/permanance";
+import { PAYMENT_CYCLE_OPTIONS } from "../../lib/data/schema/stall/constants/range";
 
 interface StallCardProps {
   stall: Stall;
@@ -35,6 +39,7 @@ const PERMANENCE_BADGE_STYLE: Record<string, string> = {
 };
 
 interface MetaChip {
+  key: string;
   icon: typeof Maximize2;
   label: string;
 }
@@ -43,32 +48,122 @@ export function StallCard({ stall, variant = "row" }: StallCardProps) {
   const [saved, setSaved] = useState(false);
   const t = useTranslations("common.stall_card");
 
+  function getOperatingDaysLabel(days: string[], count: number) {
+    const translatedDays: Record<string, string> = {
+      monday: t("days.monday"),
+      tuesday: t("days.tuesday"),
+      wednesday: t("days.wednesday"),
+      thursday: t("days.thursday"),
+      friday: t("days.friday"),
+      saturday: t("days.saturday"),
+      sunday: t("days.sunday"),
+      everyday: t("days.everyday"),
+      weekdays: t("days.weekdays"),
+      weekends: t("days.weekends"),
+    };
+
+    return days.length
+      ? days.map((day) => translatedDays[day] ?? day).join(", ")
+      : t("days_per_week", { count });
+  }
+
+  function getOperatingHoursLabel(hours: StallOperatingHours) {
+    if (hours.is24Hours) return t("open_24_hours");
+    if (!hours.open || !hours.close) return "—";
+    return `${hours.open}–${hours.close}`;
+  }
+
   function getContextualMeta(s: Stall): MetaChip[] {
     switch (s.permanenceType) {
       case "permanent":
         return [
-          { icon: Maximize2, label: `${s.space.sizeSqm} m²` },
           {
+            key: "size",
+            icon: Maximize2,
+            label: `${s.space.sizeSqm} m²`,
+          },
+          {
+            key: "floors",
             icon: Layers,
             label: t("floors", { count: s.space.floorCount }),
           },
+          ...(s.lease.minimumLeaseMonths > 0
+            ? [
+                {
+                  key: "minimum-lease",
+                  icon: CalendarDays,
+                  label: t("minimum_lease", {
+                    count: s.lease.minimumLeaseMonths,
+                  }),
+                },
+              ]
+            : []),
         ];
-      case "semi-permanent":
+      case "semi-permanent": {
+        const hours = s.operatingHours;
         return [
           {
-            icon: Clock,
-            label: s.operatingHours.is24Hours
-              ? t("open_24_hours")
-              : `${s.operatingHours.open}–${s.operatingHours.close}`,
+            key: "size",
+            icon: Maximize2,
+            label: `${s.sizeSqm} m²`,
           },
+          {
+            key: "operating-days",
+            icon: CalendarDays,
+            label: getOperatingDaysLabel(
+              hours.operatingDays,
+              hours.operatingDaysCount,
+            ),
+          },
+          {
+            key: "operating-hours",
+            icon: Clock,
+            label: getOperatingHoursLabel(hours),
+          },
+          ...(s.lease.minimumLeaseMonths > 0
+            ? [
+                {
+                  key: "minimum-lease",
+                  icon: CalendarDays,
+                  label: t("minimum_lease", {
+                    count: s.lease.minimumLeaseMonths,
+                  }),
+                },
+              ]
+            : []),
         ];
-      case "temporary":
+      }
+      case "temporary": {
+        const hours = s.operatingHours;
         return [
           {
+            key: "event-duration",
             icon: Timer,
             label: t("days_event", { count: s.event.durationDays }),
           },
+          {
+            key: "operating-days",
+            icon: CalendarDays,
+            label: getOperatingDaysLabel(
+              hours.operatingDays,
+              hours.operatingDaysCount,
+            ),
+          },
+          {
+            key: "operating-hours",
+            icon: Clock,
+            label: getOperatingHoursLabel(hours),
+          },
+          {
+            key: "slots",
+            icon: Layers,
+            label: t("available_slots", {
+              available: s.event.availableSlots,
+              total: s.event.totalSlots,
+            }),
+          },
         ];
+      }
     }
   }
 
@@ -145,7 +240,7 @@ export function StallCard({ stall, variant = "row" }: StallCardProps) {
         const Icon = chip.icon;
         return (
           <Badge
-            key={chip.label}
+            key={chip.key}
             variant="secondary"
             className="h-auto gap-1 rounded-lg px-2 py-1 text-[11px] font-medium"
           >

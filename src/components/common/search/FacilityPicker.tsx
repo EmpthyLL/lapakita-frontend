@@ -3,8 +3,11 @@
 import { cn } from "@/lib/utils";
 import { Building2, Check } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { getContextualFacilities } from "./constants/permanance";
-import { StallPermanenceType, StallPropertyTypeValue } from "./constants/types";
+import { getContextualFacilities } from "../../../lib/data/schema/stall/constants/permanance";
+import {
+  StallPermanenceType,
+  StallPropertyTypeValue,
+} from "../../../lib/data/schema/stall/constants/types";
 
 interface FacilityPickerProps {
   selected: string[];

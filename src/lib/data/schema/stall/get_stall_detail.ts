@@ -1,28 +1,23 @@
 import {
-  AttendanceRequirementValue,
-  CancellationPolicyValue,
-  EventOperatingDaysValue,
   FacilityValue,
   LandmarkCategoryValue,
   PaymentCycle,
   StallPlacement,
   StallPropertyTypeValue,
-  StartDateValue,
-  TempStartDateValue,
-} from "@/components/common/search/constants/types";
+} from "./constants/types";
 
 export interface MultiPeriodPricing {
-  dailyRate?: number;
+  eventRate?: number;
   monthlyRate?: number;
   quarterlyRate?: number;
   semesterlyRate?: number;
   yearlyRate?: number;
   securityDeposit: number;
-  allowedPaymentCycles: PaymentCycle[];
+  allowedPaymentCycles: (PaymentCycle | string)[];
 }
 
 export interface NearbyLandmark {
-  categoryValue: LandmarkCategoryValue;
+  categoryValue: LandmarkCategoryValue | string;
   name: string;
   distanceKm: number;
 }
@@ -30,6 +25,7 @@ export interface NearbyLandmark {
 export interface OwnerProfileSummary {
   id: string;
   name: string;
+  contactDialCode: string;
   contact: string;
   avatarUrl: string;
   rating: number;
@@ -37,10 +33,65 @@ export interface OwnerProfileSummary {
   joinedYear: string;
 }
 
+export interface FacilityImage {
+  id: string;
+  url: string;
+  caption: string;
+}
+
+export interface StallDimensions {
+  lengthMeters: number;
+  widthMeters: number;
+}
+
+export interface StallOperatingHoursDetail {
+  openingTime: string;
+  closingTime: string;
+  is24Hours: boolean;
+  operatingDays: string[];
+  operatingDaysCount: number;
+}
+
+export interface StallEventMeta {
+  eventName: string;
+  eventStartDate: string;
+  eventEndDate: string;
+  durationDays: number;
+  daysUntilEventStart: number;
+  registrationDeadline: string;
+  registrationDeadlineDaysBefore: number;
+  totalSlots: number;
+  availableSlots: number;
+}
+
 export interface StallMedia {
   mainImage: string;
-  facilityImages: { id: string; url: string; caption: string }[];
+  facilityImages: FacilityImage[];
   virtualTour360Url?: string;
+}
+
+export interface StallAddress {
+  street: string;
+  suburb: string;
+  district: string;
+  city: string;
+  country: string;
+  countryCode: string;
+  province: string;
+  postalCode: string;
+  mapUrl: string;
+  embeddedMapUrl: string;
+}
+
+export interface PermanentLeaseRules {
+  minimumLeaseMonths: number;
+  startDateOptions: string[];
+  utilityTerms: string;
+}
+
+export interface TemporaryLeaseRules {
+  startDateOptions: string[];
+  utilityTerms: string;
 }
 
 export interface BaseStallDetail {
@@ -49,24 +100,13 @@ export interface BaseStallDetail {
   description: string;
   media: StallMedia;
   propertyType: string;
-  propertyTypeValue: StallPropertyTypeValue;
-  placement: StallPlacement;
+  propertyTypeValue: StallPropertyTypeValue | string;
+  placement: StallPlacement | string;
   electricityCapacityVA: number;
-  address: {
-    street: string;
-    suburb: string;
-    district: string;
-    city: string;
-    country: string;
-    countryCode: string;
-    province: string;
-    postalCode: string;
-    mapUrl: string;
-    embeddedMapUrl: string;
-  };
+  address: StallAddress;
   nearbyLandmarks: NearbyLandmark[];
   pricing: MultiPeriodPricing;
-  facilityValues: FacilityValue[];
+  facilityValues: (FacilityValue | string)[];
   houseRules: string[];
   rating: number;
   reviewCount: number;
@@ -77,51 +117,25 @@ export interface BaseStallDetail {
 export interface PermanentStallDetail extends BaseStallDetail {
   permanenceType: "permanent";
   sizeSqm: number;
-  dimensions: { lengthMeters: number; widthMeters: number };
+  dimensions: StallDimensions;
   floorLevel: number;
-  leaseRules: {
-    minimumLeaseMonths: number;
-    startDateOptions: (StartDateValue | number)[];
-    utilityTerms: string;
-  };
+  leaseRules: PermanentLeaseRules;
 }
 
 // 2. Semi-Permanent Detail
 export interface SemiPermanentStallDetail extends BaseStallDetail {
   permanenceType: "semi-permanent";
   parentComplexName: string;
-  operatingHours: {
-    openingTime: string;
-    closingTime: string;
-    is24Hours: boolean;
-  };
-  leaseRules: {
-    minimumLeaseMonths: number;
-    startDateOptions: (StartDateValue | number)[];
-    utilityTerms: string;
-  };
+  operatingHours: StallOperatingHoursDetail;
+  leaseRules: PermanentLeaseRules;
 }
 
 // 3. Temporary Event Detail
 export interface TemporaryStallDetail extends BaseStallDetail {
   permanenceType: "temporary";
-  eventMeta: {
-    eventName?: string;
-    eventStartDate: string;
-    eventEndDate: string;
-    registrationDeadlineDaysBefore: number;
-    totalSlots: number;
-    availableSlots: number;
-  };
-  leaseRules: {
-    minimumLeaseDays: number;
-    startDateOptions: (TempStartDateValue | string)[];
-    utilityTerms: string;
-    // Opsi Ketentuan Event Baru
-    operatingDays: EventOperatingDaysValue;
-    attendanceRequirement: AttendanceRequirementValue;
-    cancellationPolicy: CancellationPolicyValue;
-  };
+  operatingHours: StallOperatingHoursDetail;
+  eventMeta: StallEventMeta;
+  leaseRules: TemporaryLeaseRules;
 }
 
 export type StallDetail =

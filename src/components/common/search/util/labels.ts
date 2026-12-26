@@ -1,16 +1,16 @@
-import { MASTER_FACILITIES } from "./facilities";
-import { LANDMARK_CATEGORIES } from "./landmark";
+import { MASTER_FACILITIES } from "../../../../lib/data/schema/stall/constants/facilities";
+import { LANDMARK_CATEGORIES } from "../../../../lib/data/schema/stall/constants/landmark";
 import {
   STALL_PERMANENCE_TABS,
   STALL_PLACEMENT_OPTIONS,
   STALL_PROPERTY_TYPES,
-} from "./permanance";
+} from "../../../../lib/data/schema/stall/constants/permanance";
 import {
   ATTENDANCE_REQUIREMENT_OPTIONS,
   CANCELLATION_POLICY_OPTIONS,
   EVENT_OPERATING_DAYS_OPTIONS,
   PAYMENT_CYCLE_OPTIONS,
-} from "./range";
+} from "../../../../lib/data/schema/stall/constants/range";
 import type {
   AttendanceRequirementValue,
   CancellationPolicyValue,
@@ -21,7 +21,7 @@ import type {
   StallPermanenceType,
   StallPlacement,
   StallPropertyTypeValue,
-} from "./types";
+} from "../../../../lib/data/schema/stall/constants/types";
 
 export type StallConstantMode =
   | "propertyType"

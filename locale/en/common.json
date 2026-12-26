@@ -10,7 +10,22 @@
   "stall_card": {
     "floors": "{count, plural, =1 {1 floor} other {# floors}}",
     "days_event": "{count, plural, =1 {1 day event} other {# days event}}",
+    "minimum_lease": "{count, plural, =1 {1 month minimum} other {# months minimum}}",
+    "days_per_week": "{count, plural, =1 {1 day/week} other {# days/week}}",
+    "available_slots": "{available} of {total} spots available",
     "open_24_hours": "Open 24 hours",
+    "days": {
+      "monday": "Monday",
+      "tuesday": "Tuesday",
+      "wednesday": "Wednesday",
+      "thursday": "Thursday",
+      "friday": "Friday",
+      "saturday": "Saturday",
+      "sunday": "Sunday",
+      "everyday": "Every day",
+      "weekdays": "Weekdays",
+      "weekends": "Weekends"
+    },
     "registration_closed": "Registration closed",
     "one_day_left": "1 day left",
     "days_left": "{days} days left",
@@ -95,16 +110,66 @@
       "reset_all": "Reset All",
       "all_search_filters": "All Search Filters",
       "space_filters": "Space Filters",
-      "budget_terms": "Budget & Terms",
+      "budget_terms": "Pricing & Terms",
       "listing_placeholder": "Stall listing goes here",
       "sections": {
         "landmarks_radius": "Landmarks & Radius",
         "space_details": "Space Details",
         "property_type": "Property Type",
-        "budget_roi": "Budget & ROI",
-        "budget_facilities": "Budget & Facilities",
-        "lease_event_terms": "Lease & Event Terms",
+        "pricing": "Pricing",
+        "pricing_facilities": "Pricing & Facilities",
+        "lease_terms": "Lease Terms",
         "facilities": "Facilities"
+      },
+      "space_fields": {
+        "permanent_note": "Independent stalls are available 24/7 with no shared operating-hour restrictions.",
+        "floor_count": "Number of floors",
+        "floors": "{count, plural, =1 {1 floor} other {# floors}}",
+        "floor_suffix": "floor",
+        "stall_size": "Stall size",
+        "stall_placement": "Stall placement",
+        "semi_permanent_note": "Managed complexes follow the parent building's operating schedule.",
+        "temporary_note": "Set the operating schedule and event duration you need."
+      },
+      "lease_terms_picker": {
+        "desired_start_date": "Desired start date",
+        "custom_day": "Custom day",
+        "any_start_date": "Any start date",
+        "pick_day": "Pick a day (1–28)",
+        "minimum_lease_period": "Minimum lease period",
+        "custom": "Custom",
+        "any_lease_period": "Any lease period",
+        "pick_months": "Pick months (1–12)"
+      },
+      "operating_schedule": {
+        "operating_days": "Operating days",
+        "days_per_week": "Days per week",
+        "hours_per_day": "Hours per day",
+        "opening_time": "Opening time",
+        "closing_time": "Closing time",
+        "open_24_hours": "Open 24 hours",
+        "common_hours": "Common hours",
+        "event_duration": "Event duration",
+        "custom_duration": "Custom duration",
+        "any": "Any",
+        "custom": "Custom",
+        "days_suffix": "days",
+        "hours_suffix": "hours",
+        "days_count": "{count, plural, =1 {1 day} other {# days}}",
+        "presets": {
+          "everyday": "Every day",
+          "weekdays": "Weekdays",
+          "weekends": "Weekends"
+        },
+        "days": {
+          "monday": "Mon",
+          "tuesday": "Tue",
+          "wednesday": "Wed",
+          "thursday": "Thu",
+          "friday": "Fri",
+          "saturday": "Sat",
+          "sunday": "Sun"
+        }
       },
       "facility_panel": {
         "title": "Amenities",
@@ -145,25 +210,9 @@
         }
       }
     },
-    "budget_filters": {
-      "temporary_notice": "Pop-up spots are priced per event — set a daily revenue target below and we'll estimate a fair rent range for this booking.",
-      "tailored_notice": "Recommendations tailored for {businessType} — adjust anything below.",
-      "general_notice": "Showing general assumptions. Pick a business type above for tailored numbers.",
-      "daily_revenue_target": "Daily Revenue Target",
-      "daily_revenue_desc": "Used to estimate a fair per-day or per-event rent",
-      "target_bep_period": "Target Break-Even Period",
-      "quick_filter": "Quick filter",
-      "pick_bep_placeholder": "Pick a target BEP",
-      "available_capital": "Available Capital",
-      "payment_cycle": "Payment Cycle",
-      "rent": "Rent",
-      "deposit": "Deposit",
-      "custom": "Custom",
-      "months_suffix": " months"
-    },
     "footer": {
-      "cta_text": "Have a specific budget & ROI timeline?",
-      "cta_highlight": "Try Budget & ROI Match",
+      "cta_text": "Looking for a space for your business?",
+      "cta_highlight": "Browse available stalls",
       "capabilities": {
         "permanence": {
           "title": "Operational Permanence",
@@ -177,9 +226,9 @@
           "title": "Multi-Filter Specs",
           "desc": "Filter by placement, power kVA, water, grease-trap & facilities"
         },
-        "roi": {
-          "title": "Budget & ROI Match",
-          "desc": "Calculate rent fit by capital, BEP target, or event revenue target"
+        "pricing": {
+          "title": "Straightforward pricing filters",
+          "desc": "Filter stalls by rent, deposit, and payment cycle"
         }
       }
     }

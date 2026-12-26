@@ -2,8 +2,8 @@
 
 import { cn } from "@/lib/utils";
 import { Check, Info } from "lucide-react";
-import { STALL_PERMANENCE_TABS } from "./constants/permanance";
-import { StallPermanenceType } from "./constants/types";
+import { STALL_PERMANENCE_TABS } from "../../../lib/data/schema/stall/constants/permanance";
+import { StallPermanenceType } from "../../../lib/data/schema/stall/constants/types";
 
 interface StallPermanenceTabsProps {
   value: StallPermanenceType;

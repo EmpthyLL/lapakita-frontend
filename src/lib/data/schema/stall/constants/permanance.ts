@@ -25,10 +25,10 @@ import {
 export const STALL_PERMANENCE_TABS: StallPermanenceTabOption[] = [
   {
     value: "permanent",
-    label: "Independent Stalls (24/7 Access)",
-    shortLabel: "Independent",
+    label: "Standalone Stalls (24/7 Access)",
+    shortLabel: "Standalone",
     description:
-      "Fully independent properties. No shared management or opening hour restrictions.",
+      "Fully standalone properties. No shared management or opening hour restrictions.",
     icon: Key,
     allowedPaymentCycles: ["month", "quarter", "semester", "year"],
   },

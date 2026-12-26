@@ -1,6 +1,9 @@
 "use client";
 
-import { useStallSearchQuery } from "@/components/common/search/util/UseStallSearchQuery";
+import {
+  getCleanBackendQuery,
+  useStallSearchQuery,
+} from "@/components/common/search/util/UseStallSearchQuery";
 import { Spinner } from "@/components/common/Spinner";
 import { StallCard } from "@/components/common/StallCard";
 import { Button } from "@/components/ui/button";
@@ -26,7 +29,7 @@ export function StallInfiniteList() {
   const queryFromUrl = Object.fromEntries(searchParams.entries());
   const effectiveQuery = {
     permanenceType: "permanent",
-    ...queryFromUrl,
+    ...getCleanBackendQuery(new URLSearchParams(searchString)),
   };
 
   const {
@@ -39,7 +42,10 @@ export function StallInfiniteList() {
   } = useInfiniteSearch<Stall, StallSearchSchemaType>({
     queryKey: ["stalls", searchString],
     queryFn: (query) =>
-      getStalls({ ...query, ...effectiveQuery } as StallSearchSchemaType),
+      getStalls({
+        ...query,
+        ...effectiveQuery,
+      } as Partial<StallSearchSchemaType>),
   });
 
   const loadMore = useCallback(() => {
@@ -63,7 +69,7 @@ export function StallInfiniteList() {
   if (isLoading) {
     return <Spinner className="py-24" />;
   }
-
+  console.log(stalls);
   const totalCount = meta?.totalItems ?? stalls.length;
 
   if (totalCount === 0 && !isLoading) {

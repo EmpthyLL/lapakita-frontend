@@ -2,8 +2,11 @@
 
 import { cn } from "@/lib/utils";
 import { Check } from "lucide-react";
-import { getPropertyTypesForPermanence } from "./constants/permanance";
-import { StallPermanenceType, StallPropertyTypeValue } from "./constants/types";
+import { getPropertyTypesForPermanence } from "../../../lib/data/schema/stall/constants/permanance";
+import {
+  StallPermanenceType,
+  StallPropertyTypeValue,
+} from "../../../lib/data/schema/stall/constants/types";
 
 interface PropertyTypePickerProps {
   value: StallPropertyTypeValue[];
