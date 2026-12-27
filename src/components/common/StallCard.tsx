@@ -6,8 +6,8 @@ import {
   StallOperatingHours,
 } from "@/lib/data/schema/stall/get_stall";
 import { cn } from "@/lib/utils";
+import { getStallConstantLabel } from "@/components/common/search/util/labels";
 import {
-  AlertTriangle,
   ArrowUpRight,
   CalendarDays,
   Clock,
@@ -49,28 +49,37 @@ export function StallCard({ stall, variant = "row" }: StallCardProps) {
   const t = useTranslations("common.stall_card");
 
   function getOperatingDaysLabel(days: string[], count: number) {
-    const translatedDays: Record<string, string> = {
-      monday: t("days.monday"),
-      tuesday: t("days.tuesday"),
-      wednesday: t("days.wednesday"),
-      thursday: t("days.thursday"),
-      friday: t("days.friday"),
-      saturday: t("days.saturday"),
-      sunday: t("days.sunday"),
-      everyday: t("days.everyday"),
-      weekdays: t("days.weekdays"),
-      weekends: t("days.weekends"),
+    const daysByPreset: Record<string, number> = {
+      everyday: 7,
+      weekdays: 5,
+      weekends: 2,
     };
-
-    return days.length
-      ? days.map((day) => translatedDays[day] ?? day).join(", ")
-      : t("days_per_week", { count });
+    const operatingDayCount =
+      count ||
+      days.reduce((total, day) => total + (daysByPreset[day] ?? 1), 0);
+    return operatingDayCount > 0
+      ? t("days_per_week", { count: operatingDayCount })
+      : t("any_days");
   }
 
   function getOperatingHoursLabel(hours: StallOperatingHours) {
     if (hours.is24Hours) return t("open_24_hours");
     if (!hours.open || !hours.close) return "—";
     return `${hours.open}–${hours.close}`;
+  }
+
+  function getEventTimingLabel(stall: Extract<Stall, { permanenceType: "temporary" }>) {
+    const start =
+      stall.event.daysUntilEventStart <= 0
+        ? t("event_started")
+        : t("starts_in_days", { count: stall.event.daysUntilEventStart });
+    const deadline =
+      stall.event.registrationDeadlineDays <= 0
+        ? t("registration_closed")
+        : t("registration_deadline_in", {
+            count: stall.event.registrationDeadlineDays,
+          });
+    return `${start} · ${deadline}`;
   }
 
   function getContextualMeta(s: Stall): MetaChip[] {
@@ -87,17 +96,19 @@ export function StallCard({ stall, variant = "row" }: StallCardProps) {
             icon: Layers,
             label: t("floors", { count: s.space.floorCount }),
           },
-          ...(s.lease.minimumLeaseMonths > 0
-            ? [
-                {
-                  key: "minimum-lease",
-                  icon: CalendarDays,
-                  label: t("minimum_lease", {
-                    count: s.lease.minimumLeaseMonths,
-                  }),
-                },
-              ]
-            : []),
+          {
+            key: "minimum-lease",
+            icon: CalendarDays,
+            label:
+              s.lease.minimumLeaseMonths > 0
+                ? t("minimum_lease", { count: s.lease.minimumLeaseMonths })
+                : t("any_lease"),
+          },
+          {
+            key: "placement",
+            icon: MapPin,
+            label: getStallConstantLabel("placement", stall.placement),
+          },
         ];
       case "semi-permanent": {
         const hours = s.operatingHours;
@@ -120,17 +131,14 @@ export function StallCard({ stall, variant = "row" }: StallCardProps) {
             icon: Clock,
             label: getOperatingHoursLabel(hours),
           },
-          ...(s.lease.minimumLeaseMonths > 0
-            ? [
-                {
-                  key: "minimum-lease",
-                  icon: CalendarDays,
-                  label: t("minimum_lease", {
-                    count: s.lease.minimumLeaseMonths,
-                  }),
-                },
-              ]
-            : []),
+          {
+            key: "minimum-lease",
+            icon: CalendarDays,
+            label:
+              s.lease.minimumLeaseMonths > 0
+                ? t("minimum_lease", { count: s.lease.minimumLeaseMonths })
+                : t("any_lease"),
+          },
         ];
       }
       case "temporary": {
@@ -150,32 +158,18 @@ export function StallCard({ stall, variant = "row" }: StallCardProps) {
             ),
           },
           {
-            key: "operating-hours",
-            icon: Clock,
-            label: getOperatingHoursLabel(hours),
-          },
-          {
             key: "slots",
             icon: Layers,
-            label: t("available_slots", {
-              available: s.event.availableSlots,
-              total: s.event.totalSlots,
-            }),
+            label: t("slots_left", { count: s.event.availableSlots }),
+          },
+          {
+            key: "event-dates",
+            icon: Clock,
+            label: getEventTimingLabel(s),
           },
         ];
       }
     }
-  }
-
-  function getRegistrationCountdown(
-    s: Stall,
-  ): { label: string; urgent: boolean } | null {
-    if (s.permanenceType !== "temporary") return null;
-    const days = s.event.registrationDeadlineDays;
-
-    if (days <= 0) return { label: t("registration_closed"), urgent: true };
-    if (days === 1) return { label: t("one_day_left"), urgent: true };
-    return { label: t("days_left", { days }), urgent: days <= 7 };
   }
 
   const propertyTypeObj = STALL_PROPERTY_TYPES.find(
@@ -196,7 +190,6 @@ export function StallCard({ stall, variant = "row" }: StallCardProps) {
     paymentPeriodObj?.label.toLowerCase() ?? stall.cheapestPricePeriod;
 
   const metaChips = getContextualMeta(stall);
-  const countdown = getRegistrationCountdown(stall);
 
   function handleToggleSave(e: React.MouseEvent) {
     e.preventDefault();
@@ -235,35 +228,20 @@ export function StallCard({ stall, variant = "row" }: StallCardProps) {
     ) : null;
 
   const metaRow = (
-    <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+    <div className="mt-2.5 grid h-16 grid-cols-2 grid-rows-2 gap-1.5">
       {metaChips.map((chip) => {
         const Icon = chip.icon;
         return (
-          <Badge
+          <div
             key={chip.key}
-            variant="secondary"
-            className="h-auto gap-1 rounded-lg px-2 py-1 text-[11px] font-medium"
+            className="flex min-w-0 items-center gap-1.5 rounded-md bg-secondary/60 px-2 text-[11px] font-medium text-foreground"
+            title={chip.label}
           >
-            <Icon className="h-3 w-3 text-primary" />
-            {chip.label}
-          </Badge>
+            <Icon className="h-3.5 w-3.5 shrink-0 text-primary" />
+            <span className="truncate">{chip.label}</span>
+          </div>
         );
       })}
-      {countdown && (
-        <Badge
-          variant={countdown.urgent ? "warning" : "secondary"}
-          className={cn(
-            "h-auto gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold",
-          )}
-        >
-          {countdown.urgent ? (
-            <AlertTriangle className="h-3 w-3" />
-          ) : (
-            <Timer className="h-3 w-3 text-primary" />
-          )}
-          {countdown.label}
-        </Badge>
-      )}
     </div>
   );
 
@@ -271,7 +249,7 @@ export function StallCard({ stall, variant = "row" }: StallCardProps) {
     return (
       <a
         href={`/stalls/${stall.id}`}
-        className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-xs transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md hover:shadow-primary/5"
+        className="group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-xs transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md hover:shadow-primary/5"
       >
         <div className="relative h-44 w-full shrink-0 overflow-hidden bg-muted">
           <Image
@@ -311,11 +289,11 @@ export function StallCard({ stall, variant = "row" }: StallCardProps) {
         </div>
 
         <div className="flex flex-1 flex-col p-3.5">
-          <h3 className="line-clamp-2 text-sm font-semibold leading-snug text-foreground transition-colors group-hover:text-primary">
+          <h3 className="line-clamp-2 h-10 text-sm font-semibold leading-snug text-foreground transition-colors group-hover:text-primary">
             {stall.title}
           </h3>
 
-          <div className="mt-2 flex min-w-0 items-center gap-1.5 text-xs font-medium text-muted-foreground">
+          <div className="mt-2 flex h-4 min-w-0 items-center gap-1.5 text-xs font-medium text-muted-foreground">
             <MapPin className="h-3.5 w-3.5 shrink-0 text-primary" />
             <span className="truncate">
               {stall.location.area}, {stall.location.city}
@@ -324,7 +302,7 @@ export function StallCard({ stall, variant = "row" }: StallCardProps) {
 
           {metaRow}
 
-          <div className="mt-3 border-t border-border/60 pt-2.5">
+          <div className="mt-auto border-t border-border/60 pt-2.5">
             <span className="block text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
               {t("starts_from")}
             </span>
@@ -393,10 +371,10 @@ export function StallCard({ stall, variant = "row" }: StallCardProps) {
         )}
       </div>
 
-      <div className="flex flex-1 flex-col justify-between p-4">
+      <div className="flex flex-1 flex-col p-4">
         <div>
           <div className="flex items-start justify-between gap-2">
-            <h3 className="line-clamp-2 font-semibold text-foreground transition-colors group-hover:text-primary sm:text-base">
+            <h3 className="line-clamp-2 h-10 font-semibold text-foreground transition-colors group-hover:text-primary sm:text-base">
               {stall.title}
             </h3>
             <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-secondary/80 text-muted-foreground transition-all group-hover:bg-primary group-hover:text-primary-foreground">
@@ -404,7 +382,7 @@ export function StallCard({ stall, variant = "row" }: StallCardProps) {
             </span>
           </div>
 
-          <div className="mt-2 flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+          <div className="mt-2 flex h-4 items-center gap-1.5 text-xs font-medium text-muted-foreground">
             <MapPin className="h-3.5 w-3.5 shrink-0 text-primary" />
             <span className="truncate">
               {stall.location.area}, {stall.location.city}
@@ -414,7 +392,7 @@ export function StallCard({ stall, variant = "row" }: StallCardProps) {
           {metaRow}
         </div>
 
-        <div className="mt-3 border-t border-border/60 pt-2.5">
+        <div className="mt-auto border-t border-border/60 pt-2.5">
           <span className="block text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
             {t("starts_from")}
           </span>

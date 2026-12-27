@@ -247,6 +247,8 @@ export default function StallSearch({
       closingTime: "",
       is24Hours: false,
       eventDurationDays: null,
+      registrationDeadline: "",
+      minDaysBeforeEvent: null,
       startDate: "",
       minLeasePeriod: "",
       ...(presetValues ?? {}),
@@ -317,6 +319,8 @@ export default function StallSearch({
       closingTime: "",
       is24Hours: false,
       eventDurationDays: null,
+      registrationDeadline: "",
+      minDaysBeforeEvent: null,
     });
 
     clearSearchParams(mode);
@@ -349,11 +353,8 @@ export default function StallSearch({
       params.sizeRange[1] !== STALL_SIZE_RANGE.max)
       ? 1
       : 0) +
-    (hasOperatingSchedule && params.operatingDays.length ? 1 : 0) +
     (hasOperatingSchedule && params.operatingDaysCount !== null ? 1 : 0) +
     (hasOperatingSchedule && params.operatingHoursCount !== null ? 1 : 0) +
-    (hasOperatingSchedule && params.openingTime ? 1 : 0) +
-    (hasOperatingSchedule && params.closingTime ? 1 : 0) +
     (hasOperatingSchedule && params.is24Hours ? 1 : 0) +
     (params.permanenceType === "temporary" &&
     params.eventDurationDays !== null
@@ -375,8 +376,20 @@ export default function StallSearch({
     : 0;
 
   const leaseTermsActiveCount =
-    (params.startDate ? 1 : 0) +
-    (params.minLeasePeriod ? 1 : 0);
+    (params.permanenceType !== "temporary" && params.startDate ? 1 : 0) +
+    (params.permanenceType !== "temporary" && params.minLeasePeriod ? 1 : 0) +
+    (params.permanenceType !== "permanent" && params.operatingDays.length
+      ? 1
+      : 0) +
+    (params.permanenceType !== "permanent" && params.openingTime ? 1 : 0) +
+    (params.permanenceType !== "permanent" && params.closingTime ? 1 : 0) +
+    (params.permanenceType === "temporary" && params.registrationDeadline
+      ? 1
+      : 0) +
+    (params.permanenceType === "temporary" &&
+    params.minDaysBeforeEvent !== null
+      ? 1
+      : 0);
 
   const facilitiesActiveCount = params.facilities.length;
   const budgetFacilitiesActiveCount = budgetActiveCount + facilitiesActiveCount;
@@ -441,11 +454,8 @@ export default function StallSearch({
                 propertyType: [],
                 sizeRange: [STALL_SIZE_RANGE.min, STALL_SIZE_RANGE.max],
                 floorCountRange: [FLOOR_COUNT_RANGE.min, FLOOR_COUNT_RANGE.max],
-                operatingDays: [],
                 operatingDaysCount: null,
                 operatingHoursCount: null,
-                openingTime: "",
-                closingTime: "",
                 is24Hours: false,
                 eventDurationDays: null,
               });
@@ -454,11 +464,8 @@ export default function StallSearch({
                 "propertyType",
                 "sizeRange",
                 "floorCountRange",
-                "operatingDays",
                 "operatingDaysCount",
                 "operatingHoursCount",
-                "openingTime",
-                "closingTime",
                 "is24Hours",
                 "eventDurationDays",
               ]);
@@ -492,10 +499,6 @@ export default function StallSearch({
             onStallSizeChange={(sizeRange) => {
               setParamValues({ sizeRange });
             }}
-            operatingDays={params.operatingDays}
-            onOperatingDaysChange={(operatingDays) => {
-              setParamValues({ operatingDays });
-            }}
             operatingDaysCount={params.operatingDaysCount}
             onOperatingDaysCountChange={(operatingDaysCount) => {
               setParamValues({ operatingDaysCount });
@@ -503,14 +506,6 @@ export default function StallSearch({
             operatingHoursCount={params.operatingHoursCount}
             onOperatingHoursCountChange={(operatingHoursCount) => {
               setParamValues({ operatingHoursCount });
-            }}
-            openingTime={params.openingTime}
-            onOpeningTimeChange={(openingTime) => {
-              setParamValues({ openingTime });
-            }}
-            closingTime={params.closingTime}
-            onClosingTimeChange={(closingTime) => {
-              setParamValues({ closingTime });
             }}
             is24Hours={params.is24Hours}
             onIs24HoursChange={(is24Hours) => {
@@ -624,10 +619,20 @@ export default function StallSearch({
               setParamValues({
                 startDate: "",
                 minLeasePeriod: "",
+                operatingDays: [],
+                openingTime: "",
+                closingTime: "",
+                registrationDeadline: "",
+                minDaysBeforeEvent: null,
               });
               clearSearchParams(mode, [
                 "startDate",
                 "minLeasePeriod",
+                "operatingDays",
+                "openingTime",
+                "closingTime",
+                "registrationDeadline",
+                "minDaysBeforeEvent",
               ]);
             }}
             className="flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
@@ -646,6 +651,18 @@ export default function StallSearch({
         >
           <LeaseTermsPicker
             permanenceType={params.permanenceType}
+            operatingDays={params.operatingDays}
+            onOperatingDaysChange={(operatingDays) => {
+              setParamValues({ operatingDays });
+            }}
+            openingTime={params.openingTime}
+            onOpeningTimeChange={(openingTime) => {
+              setParamValues({ openingTime });
+            }}
+            closingTime={params.closingTime}
+            onClosingTimeChange={(closingTime) => {
+              setParamValues({ closingTime });
+            }}
             startDate={params.startDate}
             onStartDateChange={(startDate) => {
               setParamValues({ startDate });
@@ -653,6 +670,14 @@ export default function StallSearch({
             minLeasePeriod={params.minLeasePeriod}
             onMinLeasePeriodChange={(minLeasePeriod) => {
               setParamValues({ minLeasePeriod });
+            }}
+            registrationDeadline={params.registrationDeadline}
+            onRegistrationDeadlineChange={(registrationDeadline) => {
+              setParamValues({ registrationDeadline });
+            }}
+            minDaysBeforeEvent={params.minDaysBeforeEvent}
+            onMinDaysBeforeEventChange={(minDaysBeforeEvent) => {
+              setParamValues({ minDaysBeforeEvent });
             }}
           />
         </FilterAccordionSection>

@@ -7,25 +7,103 @@ import {
   START_DATE_PRESETS,
 } from "../../../lib/data/schema/stall/constants/range";
 import { StallPermanenceType } from "../../../lib/data/schema/stall/constants/types";
+import { NumberInput } from "../input/NumberInput";
 import { Autocomplete } from "../long/autocomplete";
+import { OperatingAvailabilityFields } from "./OperatingAvailabilityFields";
 import { useTranslations } from "next-intl";
 
 interface LeaseTermsPickerProps {
   permanenceType: StallPermanenceType;
+  operatingDays: string[];
+  onOperatingDaysChange: (value: string[]) => void;
+  openingTime: string;
+  onOpeningTimeChange: (value: string) => void;
+  closingTime: string;
+  onClosingTimeChange: (value: string) => void;
   startDate: string;
   onStartDateChange: (value: string) => void;
   minLeasePeriod: string;
   onMinLeasePeriodChange: (value: string) => void;
+  registrationDeadline: string;
+  onRegistrationDeadlineChange: (value: string) => void;
+  minDaysBeforeEvent: number | null;
+  onMinDaysBeforeEventChange: (value: number | null) => void;
 }
 
 export function LeaseTermsPicker({
   permanenceType,
+  operatingDays,
+  onOperatingDaysChange,
+  openingTime,
+  onOpeningTimeChange,
+  closingTime,
+  onClosingTimeChange,
   startDate,
   onStartDateChange,
   minLeasePeriod,
   onMinLeasePeriodChange,
+  registrationDeadline,
+  onRegistrationDeadlineChange,
+  minDaysBeforeEvent,
+  onMinDaysBeforeEventChange,
 }: LeaseTermsPickerProps) {
   const t = useTranslations("common.search.stall_search.lease_terms_picker");
+  const schedule = (
+    <OperatingAvailabilityFields
+      operatingDays={operatingDays}
+      onOperatingDaysChange={onOperatingDaysChange}
+      openingTime={openingTime}
+      onOpeningTimeChange={onOpeningTimeChange}
+      closingTime={closingTime}
+      onClosingTimeChange={onClosingTimeChange}
+    />
+  );
+
+  if (permanenceType === "temporary") {
+    return (
+      <div className="space-y-5">
+        {schedule}
+        <div>
+          <label
+            htmlFor="registration-deadline-filter"
+            className="mb-1.5 block text-xs font-semibold text-muted-foreground"
+          >
+            {t("minimum_registration_deadline")}
+          </label>
+          <input
+            id="registration-deadline-filter"
+            type="date"
+            value={registrationDeadline}
+            onChange={(event) =>
+              onRegistrationDeadlineChange(event.currentTarget.value)
+            }
+            className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm font-medium text-foreground outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20"
+          />
+        </div>
+        <div>
+          <label
+            htmlFor="minimum-days-before-event"
+            className="mb-1.5 block text-xs font-semibold text-muted-foreground"
+          >
+            {t("minimum_preparation_days")}
+          </label>
+          <NumberInput
+            id="minimum-days-before-event"
+            min={0}
+            suffix={` ${t("days_suffix")}`}
+            decimalScale={0}
+            allowNegative={false}
+            placeholder={t("any")}
+            value={minDaysBeforeEvent ?? ""}
+            onValueChange={(value) =>
+              onMinDaysBeforeEventChange(value.floatValue ?? null)
+            }
+          />
+        </div>
+      </div>
+    );
+  }
+
   const isCustomStartMode =
     Boolean(startDate) &&
     !START_DATE_PRESETS.some((p) => String(p.value) === startDate);
@@ -33,10 +111,9 @@ export function LeaseTermsPicker({
     Boolean(minLeasePeriod) &&
     !MIN_LEASE_PERIOD_PRESETS.some((p) => p.value === minLeasePeriod);
 
-  if (permanenceType === "temporary") return null;
-
   return (
     <div className="space-y-5">
+      {permanenceType === "semi-permanent" && schedule}
       <div>
         <p className="mb-2 text-xs font-semibold text-muted-foreground">
           {t("desired_start_date")}

@@ -12,6 +12,12 @@
     "days_event": "Acara {count} hari",
     "minimum_lease": "Minimal {count} bulan",
     "days_per_week": "{count} hari/minggu",
+    "any_days": "Hari apa saja",
+    "any_lease": "Tanpa minimum sewa",
+    "slots_left": "Sisa {count} slot",
+    "event_started": "Acara dimulai",
+    "starts_in_days": "Mulai {count} hari lagi",
+    "registration_deadline_in": "Pendaftaran tutup {count} hari lagi",
     "available_slots": "{available} dari {total} tempat tersedia",
     "open_24_hours": "Buka 24 jam",
     "days": {
@@ -139,10 +145,16 @@
         "minimum_lease_period": "Masa sewa minimum",
         "custom": "Kustom",
         "any_lease_period": "Masa sewa apa saja",
-        "pick_months": "Pilih bulan (1–12)"
+        "pick_months": "Pilih bulan (1–12)",
+        "minimum_registration_deadline": "Batas akhir pendaftaran minimum",
+        "minimum_preparation_days": "Minimal hari sebelum acara",
+        "days_suffix": "hari",
+        "any": "Bebas"
       },
       "operating_schedule": {
         "operating_days": "Hari operasional",
+        "required_days": "Hari lapak harus tersedia",
+        "required_hours": "Jam lapak harus tersedia",
         "days_per_week": "Hari per minggu",
         "hours_per_day": "Jam per hari",
         "opening_time": "Jam buka",

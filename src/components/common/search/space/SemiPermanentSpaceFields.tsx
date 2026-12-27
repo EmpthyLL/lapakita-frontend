@@ -11,16 +11,10 @@ import { useTranslations } from "next-intl";
 interface SemiPermanentSpaceFieldsProps {
   stallSize: [number, number];
   onStallSizeChange: (value: [number, number]) => void;
-  operatingDays: string[];
-  onOperatingDaysChange: (value: string[]) => void;
   operatingDaysCount: number | null;
   onOperatingDaysCountChange: (value: number | null) => void;
   operatingHoursCount: number | null;
   onOperatingHoursCountChange: (value: number | null) => void;
-  openingTime: string;
-  onOpeningTimeChange: (value: string) => void;
-  closingTime: string;
-  onClosingTimeChange: (value: string) => void;
   is24Hours: boolean;
   onIs24HoursChange: (value: boolean) => void;
 }

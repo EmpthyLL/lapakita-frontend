@@ -35,17 +35,11 @@ interface StallSpaceFilterProps {
   stallSize: [number, number];
   onStallSizeChange: (value: [number, number]) => void;
 
-  // Semi-permanent and temporary schedules
-  operatingDays: string[];
-  onOperatingDaysChange: (value: string[]) => void;
+  // Semi-permanent and temporary space requirements
   operatingDaysCount: number | null;
   onOperatingDaysCountChange: (value: number | null) => void;
   operatingHoursCount: number | null;
   onOperatingHoursCountChange: (value: number | null) => void;
-  openingTime: string;
-  onOpeningTimeChange: (value: string) => void;
-  closingTime: string;
-  onClosingTimeChange: (value: string) => void;
   is24Hours: boolean;
   onIs24HoursChange: (value: boolean) => void;
 
@@ -89,31 +83,19 @@ export function StallSpaceFilter(props: StallSpaceFilterProps) {
         <SemiPermanentSpaceFields
           stallSize={props.stallSize}
           onStallSizeChange={props.onStallSizeChange}
-          operatingDays={props.operatingDays}
-          onOperatingDaysChange={props.onOperatingDaysChange}
           operatingDaysCount={props.operatingDaysCount}
           onOperatingDaysCountChange={props.onOperatingDaysCountChange}
           operatingHoursCount={props.operatingHoursCount}
           onOperatingHoursCountChange={props.onOperatingHoursCountChange}
-          openingTime={props.openingTime}
-          onOpeningTimeChange={props.onOpeningTimeChange}
-          closingTime={props.closingTime}
-          onClosingTimeChange={props.onClosingTimeChange}
           is24Hours={props.is24Hours}
           onIs24HoursChange={props.onIs24HoursChange}
         />
       ) : props.permanenceType === "temporary" ? (
         <TemporarySpaceFields
-          operatingDays={props.operatingDays}
-          onOperatingDaysChange={props.onOperatingDaysChange}
           operatingDaysCount={props.operatingDaysCount}
           onOperatingDaysCountChange={props.onOperatingDaysCountChange}
           operatingHoursCount={props.operatingHoursCount}
           onOperatingHoursCountChange={props.onOperatingHoursCountChange}
-          openingTime={props.openingTime}
-          onOpeningTimeChange={props.onOpeningTimeChange}
-          closingTime={props.closingTime}
-          onClosingTimeChange={props.onClosingTimeChange}
           is24Hours={props.is24Hours}
           onIs24HoursChange={props.onIs24HoursChange}
           eventDurationDays={props.eventDurationDays}

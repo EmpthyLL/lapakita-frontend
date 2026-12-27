@@ -12,6 +12,12 @@
     "days_event": "{count, plural, =1 {1 day event} other {# days event}}",
     "minimum_lease": "{count, plural, =1 {1 month minimum} other {# months minimum}}",
     "days_per_week": "{count, plural, =1 {1 day/week} other {# days/week}}",
+    "any_days": "Any days",
+    "any_lease": "No minimum lease",
+    "slots_left": "{count, plural, =1 {1 slot left} other {# slots left}}",
+    "event_started": "Event started",
+    "starts_in_days": "Starts in {count}d",
+    "registration_deadline_in": "Deadline in {count}d",
     "available_slots": "{available} of {total} spots available",
     "open_24_hours": "Open 24 hours",
     "days": {
@@ -139,10 +145,16 @@
         "minimum_lease_period": "Minimum lease period",
         "custom": "Custom",
         "any_lease_period": "Any lease period",
-        "pick_months": "Pick months (1–12)"
+        "pick_months": "Pick months (1–12)",
+        "minimum_registration_deadline": "Registration deadline (minimum)",
+        "minimum_preparation_days": "Minimum days before event",
+        "days_suffix": "days",
+        "any": "Any"
       },
       "operating_schedule": {
         "operating_days": "Operating days",
+        "required_days": "Days the stall must be available",
+        "required_hours": "Hours the stall must be available",
         "days_per_week": "Days per week",
         "hours_per_day": "Hours per day",
         "opening_time": "Opening time",
