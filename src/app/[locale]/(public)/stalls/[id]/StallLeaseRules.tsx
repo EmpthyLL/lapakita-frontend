@@ -1,14 +1,8 @@
 import { Badge } from "@/components/ui/badge";
-import { getStallConstantLabel } from "@/lib/data/schema/stall/constants/labels";
-import type {
-  StartDateValue,
-  TempStartDateValue,
-} from "@/lib/data/schema/stall/constants/types";
+import type { StartDateValue } from "@/lib/data/schema/stall/constants/types";
 import type { StallDetail } from "@/lib/data/schema/stall/get_stall_detail";
 import {
   CalendarClock,
-  CalendarDays,
-  Clock,
   FileText,
   Repeat,
 } from "lucide-react";
@@ -33,68 +27,11 @@ function sortStartDates(options: (StartDateValue | number)[]) {
   });
 }
 
-const TEMP_START_DATE_LABEL: Record<string, string> = {
-  event_day_1: "Event Day 1",
-  event_day_2: "Event Day 2",
-  event_week_1: "First Week of Event",
-};
-
-function formatTempStartDate(opt: TempStartDateValue | string) {
-  return TEMP_START_DATE_LABEL[opt] ?? String(opt);
-}
-
 export function StallLeaseRules({ stall }: { stall: StallDetail }) {
   if (stall.permanenceType === "temporary") {
-    const operatingDaysLabel = stall.operatingHours.operatingDays
-      .map((day) => getStallConstantLabel("eventOperatingDays", day))
-      .join(", ");
-    const operatingHoursLabel = stall.operatingHours.is24Hours
-      ? "Open 24 hours"
-      : `${stall.operatingHours.openingTime}–${stall.operatingHours.closingTime}`;
-
     return (
       <div>
-        <h2 className="text-lg font-semibold text-foreground">Event Terms</h2>
-
-        <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div className="rounded-xl border border-border bg-card p-4">
-            <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
-              <CalendarDays className="h-4 w-4 text-primary" />
-              Event Days Schedule
-            </div>
-            <p className="mt-1.5 text-sm text-muted-foreground">
-              {operatingDaysLabel || "—"}
-            </p>
-          </div>
-
-          <div className="rounded-xl border border-border bg-card p-4">
-            <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
-              <Clock className="h-4 w-4 text-primary" />
-              Operating Hours
-            </div>
-            <p className="mt-1.5 text-sm text-muted-foreground">
-              {operatingHoursLabel}
-            </p>
-          </div>
-        </div>
-
-        <div className="mt-4 rounded-xl border border-border bg-card p-4">
-          <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
-            <CalendarClock className="h-4 w-4 text-primary" />
-            Available Start Days
-          </div>
-          <div className="mt-2 flex flex-wrap gap-1.5">
-            {stall.leaseRules.startDateOptions.map((opt) => (
-              <Badge
-                key={String(opt)}
-                variant="primary"
-                className="h-auto px-2.5 py-1 text-xs font-medium"
-              >
-                {formatTempStartDate(opt)}
-              </Badge>
-            ))}
-          </div>
-        </div>
+        <h2 className="text-lg font-semibold text-foreground">Booking Terms</h2>
 
         <div className="mt-4 rounded-xl border border-border bg-card p-4">
           <div className="flex items-center gap-2 text-sm font-semibold text-foreground">

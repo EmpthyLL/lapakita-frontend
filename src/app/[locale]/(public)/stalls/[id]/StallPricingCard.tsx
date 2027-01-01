@@ -1,5 +1,6 @@
 "use client";
 
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { PaymentCycle } from "@/lib/data/schema/stall/constants/types";
 import type { MultiPeriodPricing } from "@/lib/data/schema/stall/get_stall_detail";
@@ -35,35 +36,42 @@ export function StallPricingCard({ pricing }: { pricing: MultiPeriodPricing }) {
 
   return (
     <div className="rounded-2xl border border-border bg-card p-5 shadow-sm lg:sticky lg:top-24">
-      <div className="flex items-baseline gap-1.5">
-        <span className="text-2xl font-bold text-primary">
-          Rp {rate ? formatCurrency(rate) : "—"}
-        </span>
-        <span className="text-sm text-muted-foreground">/ {cycle}</span>
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-baseline gap-1.5">
+          <span className="text-2xl font-bold text-primary">
+            Rp {rate ? formatCurrency(rate) : "—"}
+          </span>
+          <span className="text-sm text-muted-foreground">/ {cycle}</span>
+        </div>
+        <Badge variant="primary" className="h-auto px-2 py-0.5 text-[11px]">
+          {CYCLE_LABEL[cycle]}
+        </Badge>
       </div>
 
-      <div className="mt-4 flex flex-wrap gap-1.5">
-        {availableCycles.map((c) => (
-          <button
-            key={c}
-            type="button"
-            onClick={() => setCycle(c)}
-            className={cn(
-              "rounded-full px-3 py-1 text-xs font-medium transition-colors",
-              cycle === c
-                ? "bg-primary text-primary-foreground"
-                : "border border-border bg-secondary/50 text-muted-foreground hover:border-primary/40 hover:text-foreground",
-            )}
-          >
-            {CYCLE_LABEL[c]}
-          </button>
-        ))}
-      </div>
+      {availableCycles.length > 0 && (
+        <div className="mt-4 flex flex-wrap gap-1.5">
+          {availableCycles.map((c) => (
+            <button
+              key={c}
+              type="button"
+              onClick={() => setCycle(c)}
+              className={cn(
+                "rounded-full px-3 py-1 text-xs font-medium transition-colors",
+                cycle === c
+                  ? "bg-primary text-primary-foreground"
+                  : "bg-secondary text-secondary-foreground hover:bg-primary/10 hover:text-primary",
+              )}
+            >
+              {CYCLE_LABEL[c]}
+            </button>
+          ))}
+        </div>
+      )}
 
-      <div className="mt-5 space-y-2 border-t border-border pt-4 text-sm">
+      <div className="mt-5 space-y-2.5 border-t border-border pt-4 text-sm">
         <div className="flex items-center justify-between">
           <span className="flex items-center gap-1.5 text-muted-foreground">
-            <ShieldCheck className="h-4 w-4" />
+            <ShieldCheck className="h-4 w-4 text-primary" />
             Security Deposit
           </span>
           <span className="font-medium text-foreground">
@@ -72,7 +80,7 @@ export function StallPricingCard({ pricing }: { pricing: MultiPeriodPricing }) {
         </div>
         <div className="flex items-center justify-between">
           <span className="flex items-center gap-1.5 text-muted-foreground">
-            <CalendarDays className="h-4 w-4" />
+            <CalendarDays className="h-4 w-4 text-primary" />
             Payment Cycle
           </span>
           <span className="font-medium text-foreground">

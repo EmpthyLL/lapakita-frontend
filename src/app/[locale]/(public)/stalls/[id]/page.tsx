@@ -129,7 +129,13 @@ export default function StallDetailPage() {
             <StallHeader stall={stall} />
 
             {stall.permanenceType === "temporary" && (
-              <StallEventMeta eventMeta={stall.eventMeta} />
+              <>
+                <StallEventMeta eventMeta={stall.eventMeta} />
+                <StallOperatingHours
+                  operatingHours={stall.operatingHours}
+                  isTemporary
+                />
+              </>
             )}
 
             {stall.permanenceType === "semi-permanent" && (

@@ -47,7 +47,7 @@ export interface StallDimensions {
 export interface StallOperatingHoursDetail {
   openingTime: string;
   closingTime: string;
-  is24Hours: boolean;
+  is24Hours?: boolean;
   operatingDays: string[];
   operatingDaysCount: number;
 }
@@ -125,6 +125,7 @@ export interface PermanentStallDetail extends BaseStallDetail {
 // 2. Semi-Permanent Detail
 export interface SemiPermanentStallDetail extends BaseStallDetail {
   permanenceType: "semi-permanent";
+  sizeSqm: number;
   parentComplexName: string;
   operatingHours: StallOperatingHoursDetail;
   leaseRules: PermanentLeaseRules;

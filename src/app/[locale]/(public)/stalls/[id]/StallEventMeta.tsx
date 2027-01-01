@@ -1,73 +1,94 @@
+import { Badge } from "@/components/ui/badge";
 import type { TemporaryStallDetail } from "@/lib/data/schema/stall/get_stall_detail";
-import { differenceInCalendarDays, format } from "date-fns";
-import { CalendarDays, Clock3, Users } from "lucide-react";
+import { format, isValid } from "date-fns";
+import { CalendarClock, CalendarDays, Timer, Users } from "lucide-react";
+
+function formatDate(value: string) {
+  const date = new Date(value);
+  return isValid(date) ? format(date, "d MMM yyyy") : "—";
+}
+
+function Detail({
+  icon: Icon,
+  label,
+  value,
+  note,
+}: {
+  icon: typeof CalendarDays;
+  label: string;
+  value: string;
+  note?: string;
+}) {
+  return (
+    <div className="flex min-w-0 items-start gap-2.5 rounded-xl bg-background/70 p-3">
+      <Icon className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+      <div className="min-w-0">
+        <p className="text-xs font-semibold text-foreground">{label}</p>
+        <p className="mt-1 text-sm font-medium text-foreground">{value}</p>
+        {note && (
+          <p className="mt-0.5 text-xs text-muted-foreground">{note}</p>
+        )}
+      </div>
+    </div>
+  );
+}
 
 export function StallEventMeta({
   eventMeta,
 }: {
   eventMeta: TemporaryStallDetail["eventMeta"];
 }) {
-  const start = new Date(eventMeta.eventStartDate);
-  const end = new Date(eventMeta.eventEndDate);
-  const daysUntilDeadline = Math.max(
-    differenceInCalendarDays(start, new Date()) -
-      eventMeta.registrationDeadlineDaysBefore,
-    0,
-  );
+  const start = formatDate(eventMeta.eventStartDate);
+  const end = formatDate(eventMeta.eventEndDate);
+  const deadline = eventMeta.registrationDeadline
+    ? formatDate(eventMeta.registrationDeadline)
+    : `${eventMeta.registrationDeadlineDaysBefore} days before event`;
   const slotsLeft = eventMeta.availableSlots;
-  const isFillingUp = slotsLeft <= eventMeta.totalSlots * 0.3;
+  const isFillingUp =
+    eventMeta.totalSlots > 0 && slotsLeft <= eventMeta.totalSlots * 0.3;
 
   return (
-    <div className="rounded-2xl border-2 border-primary/20 bg-linear-to-br from-primary/5 to-transparent p-4">
-      {eventMeta.eventName && (
-        <p className="text-sm font-bold text-foreground">
-          {eventMeta.eventName}
-        </p>
-      )}
-
-      <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <div className="flex items-start gap-2">
-          <CalendarDays className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-          <div>
-            <p className="text-xs font-semibold text-foreground">
-              Event Window
-            </p>
-            <p className="text-xs text-muted-foreground">
-              {format(start, "d MMM")} – {format(end, "d MMM yyyy")}
-            </p>
-          </div>
+    <section className="rounded-2xl border border-primary/20 bg-primary/5 p-4 sm:p-5">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h2 className="text-base font-bold text-foreground">
+            {eventMeta.eventName || "Event details"}
+          </h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {start} – {end}
+          </p>
         </div>
-
-        <div className="flex items-start gap-2">
-          <Clock3 className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-          <div>
-            <p className="text-xs font-semibold text-foreground">
-              Registration Deadline
-            </p>
-            <p className="text-xs text-muted-foreground">
-              H-{eventMeta.registrationDeadlineDaysBefore} before start
-              {daysUntilDeadline > 0 && ` (${daysUntilDeadline} days left)`}
-            </p>
-          </div>
-        </div>
-
-        <div className="flex items-start gap-2">
-          <Users className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-          <div>
-            <p className="text-xs font-semibold text-foreground">Booth Slots</p>
-            <p
-              className={
-                isFillingUp
-                  ? "text-xs font-semibold text-destructive"
-                  : "text-xs text-muted-foreground"
-              }
-            >
-              {slotsLeft} of {eventMeta.totalSlots} available
-              {isFillingUp && " — filling up"}
-            </p>
-          </div>
-        </div>
+        <Badge
+          variant={isFillingUp ? "destructive" : "success"}
+          className="h-auto shrink-0 gap-1.5 px-2.5 py-1 text-xs"
+        >
+          <Users className="h-3.5 w-3.5" />
+          {slotsLeft} slot{slotsLeft === 1 ? "" : "s"} left
+        </Badge>
       </div>
-    </div>
+
+      <div className="mt-4 grid gap-2 sm:grid-cols-3">
+        <Detail
+          icon={Timer}
+          label="Duration"
+          value={`${eventMeta.durationDays} day${eventMeta.durationDays === 1 ? "" : "s"}`}
+        />
+        <Detail
+          icon={CalendarDays}
+          label="Before event starts"
+          value={
+            eventMeta.daysUntilEventStart > 0
+              ? `${eventMeta.daysUntilEventStart} days`
+              : "Event started"
+          }
+        />
+        <Detail
+          icon={CalendarClock}
+          label="Registration deadline"
+          value={deadline}
+          note={`H-${eventMeta.registrationDeadlineDaysBefore} before event`}
+        />
+      </div>
+    </section>
   );
 }
