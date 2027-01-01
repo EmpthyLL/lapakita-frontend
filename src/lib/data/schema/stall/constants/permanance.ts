@@ -39,7 +39,7 @@ export const STALL_PERMANENCE_TABS: StallPermanenceTabOption[] = [
     description:
       "Located within markets, malls, or food courts. Bound by shared management schedules.",
     icon: Clock,
-    allowedPaymentCycles: ["month", "quarter", "semester"],
+    allowedPaymentCycles: ["month", "quarter", "semester", "year"],
   },
   {
     value: "temporary",
@@ -48,14 +48,26 @@ export const STALL_PERMANENCE_TABS: StallPermanenceTabOption[] = [
     description:
       "Pop-up event booths, street vendor spots, or food truck bays with short-term schedules.",
     icon: CalendarDays,
-    allowedPaymentCycles: ["day", "month"],
+    allowedPaymentCycles: ["event"],
   },
 ];
 
 export const STALL_PLACEMENT_OPTIONS: StallPlacementOption[] = [
-  { value: "indoor", label: "Indoor (Fully Enclosed / Air-Conditioned)" },
-  { value: "semi-outdoor", label: "Semi-Outdoor (Covered / Canopy)" },
-  { value: "outdoor", label: "Outdoor (Open Air / Courtyard)" },
+  {
+    value: "enclosed",
+    label: "Enclosed",
+    description: "Fully Indoor / Walls & Roof",
+  },
+  {
+    value: "mixed",
+    label: "Mixed",
+    description: "Indoor + Covered Outdoor / Canopy",
+  },
+  {
+    value: "exposed",
+    label: "Exposed",
+    description: "Outdoor / No Permanent Roof",
+  },
 ];
 
 export const STALL_PROPERTY_TYPES: StallPropertyType[] = [
@@ -66,7 +78,7 @@ export const STALL_PROPERTY_TYPES: StallPropertyType[] = [
       "Multi-story or ground floor independent commercial shopfront.",
     icon: Building,
     permanenceType: "permanent",
-    allowedPlacements: ["indoor", "semi-outdoor"],
+    allowedPlacements: ["enclosed", "mixed"],
     allowedFacilities: [
       "power",
       "high-power",
@@ -95,7 +107,7 @@ export const STALL_PROPERTY_TYPES: StallPropertyType[] = [
       "Converted residential garage or private driveway for quiet operations.",
     icon: Warehouse,
     permanenceType: "permanent",
-    allowedPlacements: ["indoor", "semi-outdoor", "outdoor"],
+    allowedPlacements: ["enclosed", "mixed", "exposed"],
     allowedFacilities: [
       "power",
       "high-power",
@@ -115,7 +127,7 @@ export const STALL_PROPERTY_TYPES: StallPropertyType[] = [
       "Private standalone container or booth with dedicated street access.",
     icon: Container,
     permanenceType: "permanent",
-    allowedPlacements: ["semi-outdoor", "outdoor"],
+    allowedPlacements: ["mixed", "exposed"],
     allowedFacilities: [
       "power",
       "high-power",
@@ -137,7 +149,7 @@ export const STALL_PROPERTY_TYPES: StallPropertyType[] = [
       "Private shopfront located inside a commercial shopping center.",
     icon: Building2,
     permanenceType: "semi-permanent",
-    allowedPlacements: ["indoor"],
+    allowedPlacements: ["enclosed"],
     allowedFacilities: [
       "power",
       "high-power",
@@ -164,7 +176,7 @@ export const STALL_PROPERTY_TYPES: StallPropertyType[] = [
     description: "Open corridor kiosk or booth in high-footfall mall areas.",
     icon: ShoppingBag,
     permanenceType: "semi-permanent",
-    allowedPlacements: ["indoor"],
+    allowedPlacements: ["enclosed"],
     allowedFacilities: [
       "power",
       "high-power",
@@ -185,7 +197,7 @@ export const STALL_PROPERTY_TYPES: StallPropertyType[] = [
       "Enclosed shopfront inside traditional wet/dry markets with rolling doors.",
     icon: Store,
     permanenceType: "semi-permanent",
-    allowedPlacements: ["indoor", "semi-outdoor"],
+    allowedPlacements: ["enclosed", "mixed"],
     allowedFacilities: [
       "power",
       "water",
@@ -204,7 +216,7 @@ export const STALL_PROPERTY_TYPES: StallPropertyType[] = [
       "Open bench or wooden table stall in traditional markets without full walls.",
     icon: Store,
     permanenceType: "semi-permanent",
-    allowedPlacements: ["semi-outdoor", "outdoor"],
+    allowedPlacements: ["mixed", "exposed"],
     allowedFacilities: ["power", "water", "drainage", "trash-area", "security"],
   },
   {
@@ -213,7 +225,7 @@ export const STALL_PROPERTY_TYPES: StallPropertyType[] = [
     description: "Dedicated kitchen counter with shared customer dining area.",
     icon: Tent,
     permanenceType: "semi-permanent",
-    allowedPlacements: ["indoor", "semi-outdoor"],
+    allowedPlacements: ["enclosed", "mixed"],
     allowedFacilities: [
       "power",
       "high-power",
@@ -239,7 +251,7 @@ export const STALL_PROPERTY_TYPES: StallPropertyType[] = [
       "Designated outdoor pavement spot for temporary open-air tents.",
     icon: Tent,
     permanenceType: "temporary",
-    allowedPlacements: ["outdoor"],
+    allowedPlacements: ["exposed"],
     allowedFacilities: ["power", "water", "trash-area", "seating"],
   },
   {
@@ -248,7 +260,7 @@ export const STALL_PROPERTY_TYPES: StallPropertyType[] = [
     description: "Designated parking bay equipped with utility hookups.",
     icon: Truck,
     permanenceType: "temporary",
-    allowedPlacements: ["outdoor"],
+    allowedPlacements: ["exposed"],
     allowedFacilities: [
       "power",
       "high-power",
@@ -266,7 +278,7 @@ export const STALL_PROPERTY_TYPES: StallPropertyType[] = [
       "Short-term festival or exhibition booth spot tied to event dates.",
     icon: CalendarDays,
     permanenceType: "temporary",
-    allowedPlacements: ["indoor", "semi-outdoor", "outdoor"],
+    allowedPlacements: ["enclosed", "mixed", "exposed"],
     allowedFacilities: [
       "power",
       "wifi",

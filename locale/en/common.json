@@ -109,7 +109,6 @@
     "search_button": "Search",
     "apply_business_preset": "Apply all business type recommendations",
     "stall_search": {
-      "radius": "Radius:",
       "hide_filters": "Hide Filters",
       "show_filters": "Filter Search Options {count}",
       "reset": "Reset",
@@ -119,7 +118,7 @@
       "budget_terms": "Pricing & Terms",
       "listing_placeholder": "Stall listing goes here",
       "sections": {
-        "landmarks_radius": "Landmarks & Radius",
+        "landmarks": "Nearby Landmarks",
         "space_details": "Space Details",
         "property_type": "Property Type",
         "pricing": "Pricing",
@@ -231,7 +230,7 @@
           "desc": "Filter by 24/7 Standalone, Mall/Market, or Temporary Bazaar Spots"
         },
         "landmark": {
-          "title": "Landmark & Radius",
+          "title": "Nearby Landmarks",
           "desc": "Search near campuses, schools, office hubs & transit stations"
         },
         "specs": {

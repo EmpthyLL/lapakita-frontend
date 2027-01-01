@@ -1,19 +1,12 @@
-import { MASTER_FACILITIES } from "../../../../lib/data/schema/stall/constants/facilities";
-import { LANDMARK_CATEGORIES } from "../../../../lib/data/schema/stall/constants/landmark";
+import { MASTER_FACILITIES } from "./facilities";
+import { LANDMARK_CATEGORIES } from "./landmark";
 import {
   STALL_PERMANENCE_TABS,
   STALL_PLACEMENT_OPTIONS,
   STALL_PROPERTY_TYPES,
-} from "../../../../lib/data/schema/stall/constants/permanance";
-import {
-  ATTENDANCE_REQUIREMENT_OPTIONS,
-  CANCELLATION_POLICY_OPTIONS,
-  EVENT_OPERATING_DAYS_OPTIONS,
-  PAYMENT_CYCLE_OPTIONS,
-} from "../../../../lib/data/schema/stall/constants/range";
+} from "./permanance";
+import { EVENT_OPERATING_DAYS_OPTIONS, PAYMENT_CYCLE_OPTIONS } from "./range";
 import type {
-  AttendanceRequirementValue,
-  CancellationPolicyValue,
   EventOperatingDaysValue,
   FacilityValue,
   LandmarkCategoryValue,
@@ -21,7 +14,7 @@ import type {
   StallPermanenceType,
   StallPlacement,
   StallPropertyTypeValue,
-} from "../../../../lib/data/schema/stall/constants/types";
+} from "./types";
 
 export type StallConstantMode =
   | "propertyType"
@@ -30,9 +23,7 @@ export type StallConstantMode =
   | "paymentCycle"
   | "facility"
   | "landmarkCategory"
-  | "eventOperatingDays"
-  | "attendanceRequirement"
-  | "cancellationPolicy";
+  | "eventOperatingDays";
 
 type StallConstantValue =
   | StallPropertyTypeValue
@@ -41,9 +32,7 @@ type StallConstantValue =
   | PaymentCycle
   | FacilityValue
   | LandmarkCategoryValue
-  | EventOperatingDaysValue
-  | AttendanceRequirementValue
-  | CancellationPolicyValue;
+  | EventOperatingDaysValue;
 
 export function getStallConstantLabel(
   mode: StallConstantMode,
@@ -82,16 +71,6 @@ export function getStallConstantLabel(
     case "eventOperatingDays":
       return (
         EVENT_OPERATING_DAYS_OPTIONS.find((option) => option.value === value)
-          ?.label ?? humanize(value)
-      );
-    case "attendanceRequirement":
-      return (
-        ATTENDANCE_REQUIREMENT_OPTIONS.find((option) => option.value === value)
-          ?.label ?? humanize(value)
-      );
-    case "cancellationPolicy":
-      return (
-        CANCELLATION_POLICY_OPTIONS.find((option) => option.value === value)
           ?.label ?? humanize(value)
       );
   }

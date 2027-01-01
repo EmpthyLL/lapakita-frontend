@@ -1,14 +1,14 @@
 "use client";
 
-import {
-  getCleanBackendQuery,
-  useStallSearchQuery,
-} from "@/components/common/search/util/UseStallSearchQuery";
 import { Spinner } from "@/components/common/Spinner";
 import { StallCard } from "@/components/common/StallCard";
 import { Button } from "@/components/ui/button";
 import { useInfiniteScrollTrigger } from "@/hooks/use-infinite-scroll-trigger";
 import { useInfiniteSearch } from "@/hooks/use-infinite-search";
+import {
+  getCleanBackendQuery,
+  useStallSearchQuery,
+} from "@/hooks/use-stall-search-query";
 import { getStalls } from "@/lib/data/api/stall";
 import {
   Stall,

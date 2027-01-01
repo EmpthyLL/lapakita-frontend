@@ -39,16 +39,29 @@ export function StallSearchBudgetFilters({
 
   return (
     <div className="space-y-5">
-      <div>
-        <p className="mb-2 text-xs font-semibold text-muted-foreground">
-          Payment cycle
-        </p>
-        <SegmentedToggle
-          value={paymentCycle}
-          onChange={(value) => onPaymentCycleChange(value as PaymentCycle | "")}
-          options={cycleOptions}
-        />
-      </div>
+      {cycleOptions.length === 1 ? (
+        <div className="flex items-center justify-between rounded-xl border border-border bg-secondary/30 px-3 py-2">
+          <p className="text-xs font-semibold text-muted-foreground">
+            Payment cycle
+          </p>
+          <span className="text-xs font-bold text-primary">
+            {cycleOptions[0].label}
+          </span>
+        </div>
+      ) : (
+        <div>
+          <p className="mb-2 text-xs font-semibold text-muted-foreground">
+            Payment cycle
+          </p>
+          <SegmentedToggle
+            value={paymentCycle}
+            onChange={(value) =>
+              onPaymentCycleChange(value as PaymentCycle | "")
+            }
+            options={cycleOptions}
+          />
+        </div>
+      )}
 
       <RangeInput
         label="Rent"

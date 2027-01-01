@@ -24,40 +24,26 @@ export interface BusinessTypeResponse {
   group_name: string;
 }
 
-export type BusinessType = BusinessTypeResponse;
-
 export type BusinessTypeListResponse = PaginatedResponse<BusinessTypeResponse>;
 
-export interface ValuationRange {
+export interface MinMaxRange {
   min: number;
-  mid: number;
   max: number;
-}
-
-export interface PresetItem {
-  key: string;
-  label: string;
-  calculation_mode: string;
-  min_distance_km?: number;
-  max_distance_km?: number;
-  range: ValuationRange;
 }
 
 export interface PermanencePresetGroup {
   permanence: string;
-  multiplier: ValuationRange;
-  deposit_rate: ValuationRange;
-  estimated_range: ValuationRange;
-  property_types: PresetItem[];
-  placements: PresetItem[];
-  floor_rate?: PresetItem;
-  size_rate?: PresetItem;
-  operating_hours?: PresetItem[];
-  operating_days?: PresetItem;
-  event_durations?: PresetItem[];
-  cycle_multipliers: PresetItem[];
-  facilities: PresetItem[];
-  landmarks: PresetItem[];
+  estimated_range: Record<string, MinMaxRange>;
+  deposit_range: Record<string, MinMaxRange>;
+  property_types: string[];
+  placement: string;
+  size_range?: number[];
+  floor_range?: number[];
+  operating_hours?: number | null;
+  operating_days?: number | null;
+  event_duration_days?: number | null;
+  facilities: string[];
+  landmarks: string[];
 }
 
 export interface BusinessTypeWithPresetsResponse {

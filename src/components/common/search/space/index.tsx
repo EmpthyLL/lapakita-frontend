@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import {
   getAllowedPlacements,
   STALL_PLACEMENT_OPTIONS,
@@ -13,13 +14,6 @@ import { SegmentedToggle } from "../../input/SegmentedToggle";
 import { PermanentSpaceFields } from "./PermanentSpaceFields";
 import { SemiPermanentSpaceFields } from "./SemiPermanentSpaceFields";
 import { TemporarySpaceFields } from "./TemporarySpaceFields";
-import { useTranslations } from "next-intl";
-
-const SHORT_LABEL: Record<StallPlacement, string> = {
-  indoor: "Indoor",
-  "semi-outdoor": "Semi-Outdoor",
-  outdoor: "Outdoor",
-};
 
 interface StallSpaceFilterProps {
   permanenceType: StallPermanenceType;
@@ -58,8 +52,8 @@ export function StallSpaceFilter(props: StallSpaceFilterProps) {
     allowedPlacements.includes(opt.value),
   ).map((opt) => ({
     value: opt.value,
-    label: opt.label,
-    shortLabel: SHORT_LABEL[opt.value],
+    label: opt.description,
+    shortLabel: opt.label,
   }));
 
   return (

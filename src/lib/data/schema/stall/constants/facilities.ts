@@ -2,6 +2,7 @@ import {
   AirVent,
   Armchair,
   Brush,
+  Car,
   Cctv,
   ConciergeBell,
   Cylinder,
@@ -59,7 +60,7 @@ export const MASTER_FACILITIES: Record<FacilityValue, Facility> = {
   parking: {
     value: "parking",
     label: "Customer & Staff Parking",
-    icon: AirVent,
+    icon: Car,
   },
   toilet: {
     value: "toilet",

@@ -8,7 +8,7 @@ import { CalendarDays, ShieldCheck } from "lucide-react";
 import { useState } from "react";
 
 const CYCLE_LABEL: Record<PaymentCycle, string> = {
-  day: "Daily",
+  event: "Event",
   month: "Monthly",
   quarter: "Quarterly",
   semester: "Semesterly",
@@ -16,7 +16,7 @@ const CYCLE_LABEL: Record<PaymentCycle, string> = {
 };
 
 const CYCLE_RATE_KEY: Record<PaymentCycle, keyof MultiPeriodPricing> = {
-  day: "eventRate",
+  event: "eventRate",
   month: "monthlyRate",
   quarter: "quarterlyRate",
   semester: "semesterlyRate",

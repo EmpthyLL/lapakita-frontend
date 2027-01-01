@@ -9,13 +9,13 @@ import {
   FLOOR_COUNT_RANGE,
   GENERAL_RENT_RANGE,
   STALL_SIZE_RANGE,
-} from "../../../../lib/data/schema/stall/constants/range";
+} from "../lib/data/schema/stall/constants/range";
 import {
   PaymentCycle,
   StallPermanenceType,
   StallPlacement,
   StallPropertyTypeValue,
-} from "../../../../lib/data/schema/stall/constants/types";
+} from "../lib/data/schema/stall/constants/types";
 
 const PERMANENCE_QUERY_KEYS = {
   permanent: ["sizeRange", "floorCountRange"],
@@ -25,12 +25,7 @@ const PERMANENCE_QUERY_KEYS = {
     "operatingHoursCount",
     "is24Hours",
   ],
-  temporary: [
-    "operatingDaysCount",
-    "operatingHoursCount",
-    "is24Hours",
-    "eventDurationDays",
-  ],
+  temporary: ["operatingDaysCount", "operatingHoursCount", "eventDurationDays"],
 } as const;
 
 const LEASE_QUERY_KEYS = {
@@ -46,12 +41,13 @@ const LEASE_QUERY_KEYS = {
     "operatingDays",
     "openingTime",
     "closingTime",
-    "registrationDeadline",
     "minDaysBeforeEvent",
   ],
 } as const;
 
 const LEGACY_SEARCH_KEYS = [
+  "landmarkEntries",
+  "registrationDeadline",
   "bepMonths",
   "capital",
   "eventOperatingDays",
@@ -87,13 +83,14 @@ function removeIrrelevantPermanenceQuery(
       if (!relevantKeys.has(key)) query.delete(key);
     });
 
+  if (permanenceType === "temporary") {
+    query.delete("is24Hours");
+  }
+
   LEGACY_SEARCH_KEYS.forEach((key) => query.delete(key));
 }
 
-function syncSpaceParams(
-  query: URLSearchParams,
-  params: SearchParams,
-) {
+function syncSpaceParams(query: URLSearchParams, params: SearchParams) {
   [
     "placement",
     "sizeRange",
@@ -134,7 +131,7 @@ function syncSpaceParams(
   if (params.operatingHoursCount !== null) {
     query.set("operatingHoursCount", String(params.operatingHoursCount));
   }
-  if (params.is24Hours) {
+  if (params.permanenceType === "semi-permanent" && params.is24Hours) {
     query.set("is24Hours", "true");
   }
   if (
@@ -152,7 +149,6 @@ function syncLeaseParams(query: URLSearchParams, params: SearchParams) {
     "operatingDays",
     "openingTime",
     "closingTime",
-    "registrationDeadline",
     "minDaysBeforeEvent",
   ].forEach((key) => query.delete(key));
 
@@ -171,18 +167,19 @@ function syncLeaseParams(query: URLSearchParams, params: SearchParams) {
     if (params.closingTime) query.set("closingTime", params.closingTime);
   }
 
-  if (params.permanenceType === "temporary") {
-    if (params.registrationDeadline) {
-      query.set("registrationDeadline", params.registrationDeadline);
-    }
-    if (params.minDaysBeforeEvent !== null) {
-      query.set("minDaysBeforeEvent", String(params.minDaysBeforeEvent));
-    }
+  if (
+    params.permanenceType === "temporary" &&
+    params.minDaysBeforeEvent !== null
+  ) {
+    query.set("minDaysBeforeEvent", String(params.minDaysBeforeEvent));
   }
 }
 
 function syncPriceParams(query: URLSearchParams, params: SearchParams) {
-  if (params.paymentCycle) query.set("paymentCycle", params.paymentCycle);
+  const effectiveCycle: PaymentCycle | "" =
+    params.permanenceType === "temporary" ? "event" : params.paymentCycle;
+
+  if (effectiveCycle) query.set("paymentCycle", effectiveCycle);
   else query.delete("paymentCycle");
 
   if (
@@ -204,6 +201,12 @@ function syncPriceParams(query: URLSearchParams, params: SearchParams) {
   }
 }
 
+function syncLandmarksParam(query: URLSearchParams, landmarks?: string[]) {
+  const valid = (landmarks ?? []).filter(Boolean);
+  if (valid.length > 0) query.set("landmarks", valid.join(","));
+  else query.delete("landmarks");
+}
+
 export function getCleanBackendQuery(
   searchParams: URLSearchParams,
 ): Record<string, any> {
@@ -214,18 +217,13 @@ export function getCleanBackendQuery(
       return;
     }
 
-    if (key === "landmarkEntries") {
-      try {
-        queryObj[key] = JSON.parse(val);
-      } catch {
-        queryObj[key] = [];
-      }
-    } else if (
+    if (
+      key === "landmarks" ||
       key === "propertyType" ||
       key === "facilities" ||
       key === "operatingDays"
     ) {
-      queryObj[key] = val ? val.split(",") : [];
+      queryObj[key] = val ? val.split(",").filter(Boolean) : [];
     } else if (key === "is24Hours") {
       queryObj[key] = val === "true";
     } else if (
@@ -250,6 +248,11 @@ export function getCleanBackendQuery(
       queryObj[key] = val;
     }
   });
+
+  if (queryObj.permanenceType === "temporary") {
+    delete queryObj.is24Hours;
+    queryObj.paymentCycle = "event";
+  }
 
   return queryObj;
 }
@@ -282,27 +285,27 @@ function parseStallSearchParams(
     return defaultValue;
   };
 
+  const rawPaymentCycle =
+    (searchParams.get("paymentCycle") as PaymentCycle) || "";
+  const paymentCycle: PaymentCycle | "" =
+    permanenceType === "temporary" ? "event" : rawPaymentCycle;
+
   return {
     location: searchParams.get("location") || "",
     permanenceType,
-    landmarkEntries: (() => {
-      try {
-        return searchParams.get("landmarkEntries")
-          ? JSON.parse(searchParams.get("landmarkEntries")!)
-          : [];
-      } catch {
-        return [];
-      }
-    })(),
+    landmarks: searchParams.get("landmarks")
+      ? searchParams.get("landmarks")!.split(",").filter(Boolean)
+      : [],
     propertyType: searchParams.get("propertyType")
       ? (searchParams
           .get("propertyType")!
-          .split(",") as StallPropertyTypeValue[])
+          .split(",")
+          .filter(Boolean) as StallPropertyTypeValue[])
       : [],
     placement: (searchParams.get("placement") as StallPlacement) || "",
     businessType: searchParams.get("businessType") || "",
     facilities: searchParams.get("facilities")
-      ? searchParams.get("facilities")!.split(",")
+      ? searchParams.get("facilities")!.split(",").filter(Boolean)
       : [],
     rentRange: parseRange(searchParams.get("rentRange"), [
       GENERAL_RENT_RANGE.min,
@@ -318,11 +321,10 @@ function parseStallSearchParams(
       permanenceType !== "temporary"
         ? searchParams.get("minLeasePeriod") || ""
         : "",
-    registrationDeadline: searchParams.get("registrationDeadline") || "",
     minDaysBeforeEvent: searchParams.get("minDaysBeforeEvent")
       ? Number(searchParams.get("minDaysBeforeEvent"))
       : null,
-    paymentCycle: (searchParams.get("paymentCycle") as PaymentCycle) || "",
+    paymentCycle,
     sizeRange: parseRange(searchParams.get("sizeRange"), [
       STALL_SIZE_RANGE.min,
       STALL_SIZE_RANGE.max,
@@ -332,7 +334,7 @@ function parseStallSearchParams(
       FLOOR_COUNT_RANGE.max,
     ]),
     operatingDays: searchParams.get("operatingDays")
-      ? searchParams.get("operatingDays")!.split(",")
+      ? searchParams.get("operatingDays")!.split(",").filter(Boolean)
       : [],
     operatingDaysCount: searchParams.get("operatingDaysCount")
       ? Number(searchParams.get("operatingDaysCount"))
@@ -342,7 +344,9 @@ function parseStallSearchParams(
       : null,
     openingTime: searchParams.get("openingTime") || "",
     closingTime: searchParams.get("closingTime") || "",
-    is24Hours: searchParams.get("is24Hours") === "true",
+    is24Hours:
+      permanenceType === "semi-permanent" &&
+      searchParams.get("is24Hours") === "true",
     eventDurationDays: searchParams.get("eventDurationDays")
       ? Number(searchParams.get("eventDurationDays"))
       : null,
@@ -374,12 +378,9 @@ export function useStallSearchQuery() {
     setBudgetApplied(getBudgetApplied(nextSearchParams));
   }, [searchString]);
 
-  const setParamValues = useCallback(
-    (newValues: Partial<SearchParams>) => {
-      setParams((prev) => ({ ...prev, ...newValues }));
-    },
-    [],
-  );
+  const setParamValues = useCallback((newValues: Partial<SearchParams>) => {
+    setParams((prev) => ({ ...prev, ...newValues }));
+  }, []);
 
   const getExistingParams = useCallback(() => {
     return new URLSearchParams(window.location.search);
@@ -432,6 +433,7 @@ export function useStallSearchQuery() {
         "propertyType",
         "placement",
         "facilities",
+        "landmarks",
         "startDate",
         "minLeasePeriod",
         ...Object.values(PERMANENCE_QUERY_KEYS).flat(),
@@ -450,12 +452,7 @@ export function useStallSearchQuery() {
     (
       mode: "hero" | "full",
       overrides: Partial<
-        Omit<
-          StallSearchSchemaType,
-          | "page"
-          | "limit"
-          | "selected_id"
-        >
+        Omit<StallSearchSchemaType, "page" | "limit" | "selected_id">
       > = {},
     ) => {
       const query = getExistingParams();
@@ -489,6 +486,7 @@ export function useStallSearchQuery() {
         query.delete("facilities");
       }
 
+      syncLandmarksParam(query, next.landmarks);
       syncSpaceParams(query, next);
       syncPriceParams(query, next);
       syncLeaseParams(query, next);
@@ -502,12 +500,7 @@ export function useStallSearchQuery() {
     (
       mode: "hero" | "full",
       overrides: Partial<
-        Omit<
-          StallSearchSchemaType,
-          | "page"
-          | "limit"
-          | "selected_id"
-        >
+        Omit<StallSearchSchemaType, "page" | "limit" | "selected_id">
       >,
     ) => {
       const next = { ...params, ...overrides };
@@ -523,13 +516,7 @@ export function useStallSearchQuery() {
         query.set("facilities", next.facilities.join(","));
       else query.delete("facilities");
 
-      const validLandmarks = next.landmarkEntries?.filter(
-        (entry) => entry.landmark,
-      ) ?? [];
-      if (validLandmarks.length > 0)
-        query.set("landmarkEntries", JSON.stringify(validLandmarks));
-      else query.delete("landmarkEntries");
-
+      syncLandmarksParam(query, next.landmarks);
       syncSpaceParams(query, { ...params, ...next } as SearchParams);
 
       navigateSearch(mode, query);
@@ -540,24 +527,10 @@ export function useStallSearchQuery() {
   const commitLandmarksSearch = useCallback(
     (mode: "hero" | "full") => {
       const query = getExistingParams();
-
-      if (params.landmarkEntries?.length) {
-        const validEntries = params.landmarkEntries
-          .filter((e) => e.landmark)
-          .map(({ landmark, radius }) => ({ landmark, radius }));
-
-        if (validEntries.length > 0) {
-          query.set("landmarkEntries", JSON.stringify(validEntries));
-        } else {
-          query.delete("landmarkEntries");
-        }
-      } else {
-        query.delete("landmarkEntries");
-      }
-
+      syncLandmarksParam(query, params.landmarks);
       navigateSearch(mode, query);
     },
-    [params.landmarkEntries, getExistingParams, navigateSearch],
+    [params.landmarks, getExistingParams, navigateSearch],
   );
 
   const commitSpaceDetailsSearch = useCallback(
@@ -603,11 +576,9 @@ export function useStallSearchQuery() {
     (mode: "hero" | "full") => {
       setBudgetApplied(false);
       const query = getExistingParams();
-      [
-        "paymentCycle",
-        "rentRange",
-        "depositRange",
-      ].forEach((key) => query.delete(key));
+      ["paymentCycle", "rentRange", "depositRange"].forEach((key) =>
+        query.delete(key),
+      );
 
       navigateSearch(mode, query);
     },

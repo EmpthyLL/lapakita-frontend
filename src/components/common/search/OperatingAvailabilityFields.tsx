@@ -63,14 +63,14 @@ export function OperatingAvailabilityFields({
         <div className="flex flex-wrap gap-1.5">
           <button
             type="button"
-            aria-pressed={operatingDays.length === 0}
+            aria-pressed={!isCustomDays && operatingDays.length === 0}
             onClick={() => {
               setCustomDaysOpen(false);
               onOperatingDaysChange([]);
             }}
             className={cn(
               "rounded-full px-3 py-1 text-xs font-medium",
-              operatingDays.length === 0
+              !isCustomDays && operatingDays.length === 0
                 ? "bg-primary text-primary-foreground"
                 : "border border-border bg-secondary/50 text-muted-foreground",
             )}
@@ -136,10 +136,34 @@ export function OperatingAvailabilityFields({
       </div>
 
       <div>
-        <p className="mb-2 text-xs font-semibold text-muted-foreground">
+        <div className="grid grid-cols-2 gap-3">
+          <div>
+            <label className="mb-1.5 block text-xs font-semibold text-muted-foreground">
+              {t("opening_time")}
+            </label>
+            <TimePicker
+              value={openingTime}
+              onChange={onOpeningTimeChange}
+              maxTime={closingTime || undefined}
+              placeholder={t("any")}
+            />
+          </div>
+          <div>
+            <label className="mb-1.5 block text-xs font-semibold text-muted-foreground">
+              {t("closing_time")}
+            </label>
+            <TimePicker
+              value={closingTime}
+              onChange={onClosingTimeChange}
+              minTime={openingTime || undefined}
+              placeholder={t("any")}
+            />
+          </div>
+        </div>
+        <p className="mt-2 text-xs font-semibold text-muted-foreground">
           {t("required_hours")}
         </p>
-        <div className="mb-2 flex flex-wrap gap-1.5">
+        <div className="mt-2.5 flex flex-wrap gap-1.5">
           {OPERATING_HOURS_PRESETS.map((preset) => {
             const active =
               openingTime === preset.openingTime &&
@@ -165,30 +189,6 @@ export function OperatingAvailabilityFields({
               </button>
             );
           })}
-        </div>
-        <div className="grid grid-cols-2 gap-3">
-          <div>
-            <label className="mb-1.5 block text-xs font-semibold text-muted-foreground">
-              {t("opening_time")}
-            </label>
-            <TimePicker
-              value={openingTime}
-              onChange={onOpeningTimeChange}
-              maxTime={closingTime || undefined}
-              placeholder={t("any")}
-            />
-          </div>
-          <div>
-            <label className="mb-1.5 block text-xs font-semibold text-muted-foreground">
-              {t("closing_time")}
-            </label>
-            <TimePicker
-              value={closingTime}
-              onChange={onClosingTimeChange}
-              minTime={openingTime || undefined}
-              placeholder={t("any")}
-            />
-          </div>
         </div>
       </div>
     </div>

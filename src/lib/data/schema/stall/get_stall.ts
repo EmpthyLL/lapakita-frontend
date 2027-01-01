@@ -87,16 +87,11 @@ export type StallResponse = PaginatedResponse<Stall>;
 
 /* ─── 2. SEARCH SCHEMA (Match dto.SearchStallRequest) ─── */
 
-export const landmarkRadiusEntrySchema = z.object({
-  landmark: z.string(),
-  radius: z.string(),
-});
-
 export const stallSearchSchema = basePaginationQuerySchema.extend({
   // General & Location
   location: z.string().optional(),
   permanenceType: z.custom<StallPermanenceType>().optional(),
-  landmarkEntries: z.array(landmarkRadiusEntrySchema).optional(),
+  landmarks: z.array(z.string()).optional(),
   propertyType: z.array(z.custom<StallPropertyTypeValue>()).optional(),
   placement: z.union([z.custom<StallPlacement>(), z.literal("")]).optional(),
   businessType: z.string().optional(),
@@ -128,7 +123,6 @@ export const stallSearchSchema = basePaginationQuerySchema.extend({
   // Event Meta (Temporary)
   eventDurationDays: z.number().nullable().optional(),
   minDaysBeforeEvent: z.number().nullable().optional(),
-  registrationDeadline: z.string().optional(),
 
   sortBy: z.string().optional(),
 });

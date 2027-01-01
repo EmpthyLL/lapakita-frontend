@@ -6,15 +6,10 @@ import {
   SlidersHorizontal,
 } from "lucide-react";
 
-export type RadiusPreset = "1 km" | "3 km" | "5 km" | "10 km";
-
 export type StartDateValue = 1 | 15 | "eom";
-export type TempStartDateValue =
-  | "event_day_1"
-  | "event_day_2"
-  | "event_week_1";
+export type TempStartDateValue = "event_day_1" | "event_day_2" | "event_week_1";
 export type LeasePeriodValue = "1m" | "3m" | "6m" | "12m" | "custom";
-export type PaymentCycle = "day" | "month" | "quarter" | "semester" | "year";
+export type PaymentCycle = "event" | "month" | "quarter" | "semester" | "year";
 
 export type DayOfMonthValue = number;
 export type LeaseMonthsValue = number;
@@ -33,7 +28,7 @@ export type LandmarkCategoryValue =
   | "gas-station"
   | "airport";
 
-export type StallPlacement = "indoor" | "semi-outdoor" | "outdoor";
+export type StallPlacement = "enclosed" | "mixed" | "exposed";
 export type StallPermanenceType = "permanent" | "semi-permanent" | "temporary";
 
 export type StallPropertyTypeValue =
@@ -76,13 +71,6 @@ export type EventOperatingDaysValue =
   | "weekends"
   | "weekdays"
   | "flexible";
-
-export type AttendanceRequirementValue = "mandatory_full" | "flexible_days";
-
-export type CancellationPolicyValue =
-  | "pro_rata"
-  | "deposit_refundable"
-  | "non_refundable";
 
 export interface Facility {
   value: FacilityValue;
@@ -130,6 +118,7 @@ export interface LandmarkCategory {
 export interface StallPlacementOption {
   value: StallPlacement;
   label: string;
+  description: string;
 }
 
 export interface StallPermanenceTabOption {

@@ -1,8 +1,11 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+import { useState } from "react";
 import {
   DAY_OF_MONTH_OPTIONS,
   LEASE_MONTHS_OPTIONS,
+  MIN_DAYS_BEFORE_EVENT_PRESETS,
   MIN_LEASE_PERIOD_PRESETS,
   START_DATE_PRESETS,
 } from "../../../lib/data/schema/stall/constants/range";
@@ -10,7 +13,6 @@ import { StallPermanenceType } from "../../../lib/data/schema/stall/constants/ty
 import { NumberInput } from "../input/NumberInput";
 import { Autocomplete } from "../long/autocomplete";
 import { OperatingAvailabilityFields } from "./OperatingAvailabilityFields";
-import { useTranslations } from "next-intl";
 
 interface LeaseTermsPickerProps {
   permanenceType: StallPermanenceType;
@@ -24,8 +26,6 @@ interface LeaseTermsPickerProps {
   onStartDateChange: (value: string) => void;
   minLeasePeriod: string;
   onMinLeasePeriodChange: (value: string) => void;
-  registrationDeadline: string;
-  onRegistrationDeadlineChange: (value: string) => void;
   minDaysBeforeEvent: number | null;
   onMinDaysBeforeEventChange: (value: number | null) => void;
 }
@@ -42,12 +42,12 @@ export function LeaseTermsPicker({
   onStartDateChange,
   minLeasePeriod,
   onMinLeasePeriodChange,
-  registrationDeadline,
-  onRegistrationDeadlineChange,
   minDaysBeforeEvent,
   onMinDaysBeforeEventChange,
 }: LeaseTermsPickerProps) {
   const t = useTranslations("common.search.stall_search.lease_terms_picker");
+  const [isCustomPrepDays, setIsCustomPrepDays] = useState(false);
+
   const schedule = (
     <OperatingAvailabilityFields
       operatingDays={operatingDays}
@@ -60,45 +60,63 @@ export function LeaseTermsPicker({
   );
 
   if (permanenceType === "temporary") {
+    const currentDaysStr =
+      minDaysBeforeEvent !== null ? String(minDaysBeforeEvent) : "";
+    const isPresetMatch = MIN_DAYS_BEFORE_EVENT_PRESETS.some(
+      (p) => p.value === currentDaysStr,
+    );
+    const showCustomPrepInput =
+      isCustomPrepDays || (Boolean(currentDaysStr) && !isPresetMatch);
+
     return (
       <div className="space-y-5">
         {schedule}
         <div>
-          <label
-            htmlFor="registration-deadline-filter"
-            className="mb-1.5 block text-xs font-semibold text-muted-foreground"
-          >
-            {t("minimum_registration_deadline")}
-          </label>
-          <input
-            id="registration-deadline-filter"
-            type="date"
-            value={registrationDeadline}
-            onChange={(event) =>
-              onRegistrationDeadlineChange(event.currentTarget.value)
-            }
-            className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm font-medium text-foreground outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20"
-          />
-        </div>
-        <div>
-          <label
-            htmlFor="minimum-days-before-event"
-            className="mb-1.5 block text-xs font-semibold text-muted-foreground"
-          >
+          <p className="mb-2 text-xs font-semibold text-muted-foreground">
             {t("minimum_preparation_days")}
-          </label>
-          <NumberInput
-            id="minimum-days-before-event"
-            min={0}
-            suffix={` ${t("days_suffix")}`}
-            decimalScale={0}
-            allowNegative={false}
+          </p>
+          <Autocomplete
+            value={showCustomPrepInput ? "custom" : currentDaysStr}
+            onSelect={(value) => {
+              const next = String(value);
+              if (next === "custom") {
+                setIsCustomPrepDays(true);
+                if (minDaysBeforeEvent === null || isPresetMatch) {
+                  onMinDaysBeforeEventChange(null);
+                }
+              } else if (!next) {
+                setIsCustomPrepDays(false);
+                onMinDaysBeforeEventChange(null);
+              } else {
+                setIsCustomPrepDays(false);
+                onMinDaysBeforeEventChange(Number(next));
+              }
+            }}
+            options={[
+              ...MIN_DAYS_BEFORE_EVENT_PRESETS.map((preset) => ({
+                value: preset.value,
+                label: preset.label,
+              })),
+              { value: "custom", label: t("custom") },
+            ]}
             placeholder={t("any")}
-            value={minDaysBeforeEvent ?? ""}
-            onValueChange={(value) =>
-              onMinDaysBeforeEventChange(value.floatValue ?? null)
-            }
+            mode="solid"
           />
+          {showCustomPrepInput && (
+            <NumberInput
+              id="minimum-days-before-event"
+              min={0}
+              suffix={` ${t("days_suffix")}`}
+              decimalScale={0}
+              allowNegative={false}
+              placeholder={t("any")}
+              value={minDaysBeforeEvent ?? ""}
+              onValueChange={(value) =>
+                onMinDaysBeforeEventChange(value.floatValue ?? null)
+              }
+              className="mt-2"
+            />
+          )}
         </div>
       </div>
     );

@@ -1,12 +1,9 @@
 "use client";
 
 import { Badge } from "@/components/ui/badge";
-import {
-  Stall,
-  StallOperatingHours,
-} from "@/lib/data/schema/stall/get_stall";
+import { getStallConstantLabel } from "@/lib/data/schema/stall/constants/labels";
+import { Stall, StallOperatingHours } from "@/lib/data/schema/stall/get_stall";
 import { cn } from "@/lib/utils";
-import { getStallConstantLabel } from "@/components/common/search/util/labels";
 import {
   ArrowUpRight,
   CalendarDays,
@@ -20,7 +17,7 @@ import {
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
-import { ReactNode, useState } from "react";
+import { useState } from "react";
 import {
   STALL_PERMANENCE_TABS,
   STALL_PROPERTY_TYPES,
@@ -55,8 +52,7 @@ export function StallCard({ stall, variant = "row" }: StallCardProps) {
       weekends: 2,
     };
     const operatingDayCount =
-      count ||
-      days.reduce((total, day) => total + (daysByPreset[day] ?? 1), 0);
+      count || days.reduce((total, day) => total + (daysByPreset[day] ?? 1), 0);
     return operatingDayCount > 0
       ? t("days_per_week", { count: operatingDayCount })
       : t("any_days");
@@ -66,20 +62,6 @@ export function StallCard({ stall, variant = "row" }: StallCardProps) {
     if (hours.is24Hours) return t("open_24_hours");
     if (!hours.open || !hours.close) return "—";
     return `${hours.open}–${hours.close}`;
-  }
-
-  function getEventTimingLabel(stall: Extract<Stall, { permanenceType: "temporary" }>) {
-    const start =
-      stall.event.daysUntilEventStart <= 0
-        ? t("event_started")
-        : t("starts_in_days", { count: stall.event.daysUntilEventStart });
-    const deadline =
-      stall.event.registrationDeadlineDays <= 0
-        ? t("registration_closed")
-        : t("registration_deadline_in", {
-            count: stall.event.registrationDeadlineDays,
-          });
-    return `${start} · ${deadline}`;
   }
 
   function getContextualMeta(s: Stall): MetaChip[] {
@@ -95,19 +77,6 @@ export function StallCard({ stall, variant = "row" }: StallCardProps) {
             key: "floors",
             icon: Layers,
             label: t("floors", { count: s.space.floorCount }),
-          },
-          {
-            key: "minimum-lease",
-            icon: CalendarDays,
-            label:
-              s.lease.minimumLeaseMonths > 0
-                ? t("minimum_lease", { count: s.lease.minimumLeaseMonths })
-                : t("any_lease"),
-          },
-          {
-            key: "placement",
-            icon: MapPin,
-            label: getStallConstantLabel("placement", stall.placement),
           },
         ];
       case "semi-permanent": {
@@ -130,14 +99,6 @@ export function StallCard({ stall, variant = "row" }: StallCardProps) {
             key: "operating-hours",
             icon: Clock,
             label: getOperatingHoursLabel(hours),
-          },
-          {
-            key: "minimum-lease",
-            icon: CalendarDays,
-            label:
-              s.lease.minimumLeaseMonths > 0
-                ? t("minimum_lease", { count: s.lease.minimumLeaseMonths })
-                : t("any_lease"),
           },
         ];
       }
@@ -162,11 +123,6 @@ export function StallCard({ stall, variant = "row" }: StallCardProps) {
             icon: Layers,
             label: t("slots_left", { count: s.event.availableSlots }),
           },
-          {
-            key: "event-dates",
-            icon: Clock,
-            label: getEventTimingLabel(s),
-          },
         ];
       }
     }
@@ -179,33 +135,36 @@ export function StallCard({ stall, variant = "row" }: StallCardProps) {
   const propertyLabel = propertyTypeObj?.label ?? stall.propertyType;
 
   const permanenceTab = STALL_PERMANENCE_TABS.find(
-    (t) => t.value === stall.permanenceType,
+    (tab) => tab.value === stall.permanenceType,
   );
   const PermanenceIcon = permanenceTab?.icon;
+  const placementLabel = getStallConstantLabel("placement", stall.placement);
 
+  const effectivePeriod =
+    stall.permanenceType === "temporary" ? "event" : stall.cheapestPricePeriod;
   const paymentPeriodObj = PAYMENT_CYCLE_OPTIONS.find(
-    (p) => p.value === stall.cheapestPricePeriod,
+    (p) => p.value === effectivePeriod,
   );
-  const periodLabel =
-    paymentPeriodObj?.label.toLowerCase() ?? stall.cheapestPricePeriod;
+  const periodLabel = paymentPeriodObj?.label.toLowerCase() ?? effectivePeriod;
 
   const metaChips = getContextualMeta(stall);
 
   function handleToggleSave(e: React.MouseEvent) {
     e.preventDefault();
+    e.stopPropagation();
     setSaved((s) => !s);
   }
 
-  const topBadges = (
+  const mediaBadges = (
     <div className="flex flex-wrap items-center gap-1.5">
-      <span className="inline-flex h-5 w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-full border-none bg-black/60 px-2 py-0.5 text-[10px] font-medium text-white whitespace-nowrap backdrop-blur-md">
+      <span className="inline-flex h-5 items-center gap-1 rounded-full bg-black/65 px-2 text-[10px] font-medium text-white backdrop-blur-xs">
         {PropertyIcon && <PropertyIcon className="h-3 w-3" />}
         {propertyLabel}
       </span>
       {permanenceTab && (
         <span
           className={cn(
-            "inline-flex h-5 w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-full border-none px-2 py-0.5 text-[10px] font-medium whitespace-nowrap backdrop-blur-md",
+            "inline-flex h-5 items-center gap-1 rounded-full px-2 text-[10px] font-medium backdrop-blur-xs",
             PERMANENCE_BADGE_STYLE[stall.permanenceType],
           )}
         >
@@ -213,35 +172,66 @@ export function StallCard({ stall, variant = "row" }: StallCardProps) {
           {permanenceTab.shortLabel}
         </span>
       )}
+      {stall.placement && (
+        <span className="inline-flex h-5 items-center rounded-full bg-white/90 px-2 text-[10px] font-semibold text-foreground backdrop-blur-xs">
+          {placementLabel}
+        </span>
+      )}
     </div>
   );
 
-  const ratingBadge: ReactNode =
-    stall.reviewCount > 0 ? (
-      <Badge
-        variant={"glass"}
-        className="h-auto gap-1 rounded-lg px-2 py-1 text-xs font-bold shadow-xs backdrop-blur-md [&>svg]:size-3.5!"
-      >
-        <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
-        <span>{stall.rating.toFixed(1)}</span>
-      </Badge>
-    ) : null;
+  const saveButton = (
+    <button
+      type="button"
+      onClick={handleToggleSave}
+      aria-label={saved ? t("remove_saved") : t("save_stall")}
+      aria-pressed={saved}
+      className={cn(
+        "flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition-colors",
+        saved
+          ? "border-destructive/30 bg-destructive/10 text-destructive"
+          : "border-border bg-background text-muted-foreground hover:border-primary/40 hover:text-foreground",
+      )}
+    >
+      <Heart className={cn("h-4 w-4", saved && "fill-destructive")} />
+    </button>
+  );
 
-  const metaRow = (
-    <div className="mt-2.5 grid h-16 grid-cols-2 grid-rows-2 gap-1.5">
+  const metaChipsRow = (
+    <div className="mt-3 flex flex-wrap gap-1.5">
       {metaChips.map((chip) => {
         const Icon = chip.icon;
         return (
-          <div
+          <span
             key={chip.key}
-            className="flex min-w-0 items-center gap-1.5 rounded-md bg-secondary/60 px-2 text-[11px] font-medium text-foreground"
-            title={chip.label}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-border/70 bg-secondary/40 px-2.5 py-1 text-[11px] font-medium text-foreground"
           >
             <Icon className="h-3.5 w-3.5 shrink-0 text-primary" />
-            <span className="truncate">{chip.label}</span>
-          </div>
+            {chip.label}
+          </span>
         );
       })}
+    </div>
+  );
+
+  const priceBlock = (
+    <div className="flex items-baseline justify-between gap-2 border-t border-border/70 pt-3">
+      <div>
+        <span className="block text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+          {t("starts_from")}
+        </span>
+        <div className="flex items-baseline gap-1">
+          <span className="text-lg font-bold text-primary">
+            {stall.cheapestPriceFormatted}
+          </span>
+          <span className="text-xs text-muted-foreground">/ {periodLabel}</span>
+        </div>
+      </div>
+
+      <span className="inline-flex items-center gap-1 text-xs font-semibold text-primary transition-transform group-hover:translate-x-0.5">
+        Details
+        <ArrowUpRight className="h-3.5 w-3.5" />
+      </span>
     </div>
   );
 
@@ -249,7 +239,7 @@ export function StallCard({ stall, variant = "row" }: StallCardProps) {
     return (
       <a
         href={`/stalls/${stall.id}`}
-        className="group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-xs transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md hover:shadow-primary/5"
+        className="group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-2xs transition-all hover:border-primary/40 hover:shadow-md"
       >
         <div className="relative h-44 w-full shrink-0 overflow-hidden bg-muted">
           <Image
@@ -258,63 +248,37 @@ export function StallCard({ stall, variant = "row" }: StallCardProps) {
             fill
             className="object-cover transition-transform duration-500 group-hover:scale-105"
           />
-          <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/60 via-black/5 to-black/25" />
-
-          <div className="absolute inset-x-2.5 top-2.5 flex items-start justify-between gap-2">
-            {topBadges}
-            <button
-              type="button"
-              onClick={handleToggleSave}
-              aria-label={saved ? t("remove_saved") : t("save_stall")}
-              aria-pressed={saved}
-              className={cn(
-                "flex h-7 w-7 shrink-0 items-center justify-center rounded-full backdrop-blur-md transition-all outline-none",
-                saved
-                  ? "bg-white text-destructive shadow-xs"
-                  : "bg-black/40 text-white opacity-0 hover:bg-black/60 group-hover:opacity-100",
-              )}
+          <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/60 via-transparent to-black/25" />
+          <div className="absolute inset-x-2.5 top-2.5">{mediaBadges}</div>
+          {stall.reviewCount > 0 && (
+            <Badge
+              variant="glass"
+              className="absolute bottom-2.5 left-2.5 h-auto gap-1 rounded-lg px-2 py-0.5 text-xs font-bold backdrop-blur-xs"
             >
-              <Heart
-                className={cn(
-                  "h-3.5 w-3.5 transition-transform",
-                  saved && "scale-110 fill-destructive",
-                )}
-              />
-            </button>
-          </div>
-
-          {ratingBadge && (
-            <div className="absolute bottom-2.5 left-2.5">{ratingBadge}</div>
+              <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+              {stall.rating.toFixed(1)}
+            </Badge>
           )}
         </div>
 
-        <div className="flex flex-1 flex-col p-3.5">
-          <h3 className="line-clamp-2 h-10 text-sm font-semibold leading-snug text-foreground transition-colors group-hover:text-primary">
-            {stall.title}
-          </h3>
+        <div className="flex flex-1 flex-col gap-2.5 p-3.5">
+          <div className="flex items-start justify-between gap-2">
+            <h3 className="line-clamp-2 text-sm font-semibold leading-snug text-foreground group-hover:text-primary">
+              {stall.title}
+            </h3>
+            {saveButton}
+          </div>
 
-          <div className="mt-2 flex h-4 min-w-0 items-center gap-1.5 text-xs font-medium text-muted-foreground">
+          <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
             <MapPin className="h-3.5 w-3.5 shrink-0 text-primary" />
             <span className="truncate">
               {stall.location.area}, {stall.location.city}
             </span>
-          </div>
+          </p>
 
-          {metaRow}
+          {metaChipsRow}
 
-          <div className="mt-auto border-t border-border/60 pt-2.5">
-            <span className="block text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-              {t("starts_from")}
-            </span>
-            <div className="flex items-baseline gap-1">
-              <span className="text-base font-bold text-primary">
-                {stall.cheapestPriceFormatted}
-              </span>
-              <span className="text-[11px] font-medium text-muted-foreground">
-                / {periodLabel}
-              </span>
-            </div>
-          </div>
+          <div className="mt-auto pt-1">{priceBlock}</div>
         </div>
       </a>
     );
@@ -323,47 +287,24 @@ export function StallCard({ stall, variant = "row" }: StallCardProps) {
   return (
     <a
       href={`/stalls/${stall.id}`}
-      className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-xs transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md hover:shadow-primary/5 sm:flex-row sm:items-stretch"
+      className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-2xs transition-all hover:border-primary/40 hover:shadow-md sm:flex-row"
     >
-      <div className="relative h-48 w-full shrink-0 overflow-hidden bg-muted sm:h-auto sm:w-52 md:w-56">
+      <div className="relative h-48 w-full shrink-0 overflow-hidden bg-muted sm:h-auto sm:w-60">
         <Image
           src={stall.imageUrl}
           alt={stall.title}
           fill
           className="object-cover transition-transform duration-500 group-hover:scale-105"
         />
-        <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/60 via-black/10 to-black/30" />
-
-        <div className="absolute inset-x-2.5 top-2.5 flex items-start justify-between gap-2">
-          {topBadges}
-          <button
-            type="button"
-            onClick={handleToggleSave}
-            aria-label={saved ? t("remove_saved") : t("save_stall")}
-            aria-pressed={saved}
-            className={cn(
-              "flex h-7 w-7 shrink-0 items-center justify-center rounded-full backdrop-blur-md transition-all outline-none",
-              saved
-                ? "bg-white text-destructive shadow-xs"
-                : "bg-black/40 text-white opacity-0 hover:bg-black/60 group-hover:opacity-100",
-            )}
-          >
-            <Heart
-              className={cn(
-                "h-3.5 w-3.5 transition-transform",
-                saved && "scale-110 fill-destructive",
-              )}
-            />
-          </button>
-        </div>
-
+        <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/60 via-transparent to-black/25" />
+        <div className="absolute inset-x-2.5 top-2.5">{mediaBadges}</div>
         {stall.reviewCount > 0 && (
           <Badge
-            className="absolute bottom-2.5 left-2.5 h-auto gap-1 rounded-lg bg px-2 py-1 text-xs font-bold shadow-xs [&>svg]:size-3.5!"
             variant="secondary"
+            className="absolute bottom-2.5 left-2.5 h-auto gap-1 rounded-lg px-2 py-0.5 text-xs font-bold shadow-xs"
           >
             <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
-            <span>{stall.rating.toFixed(1)}</span>
+            {stall.rating.toFixed(1)}
             <span className="text-[10px] font-normal text-muted-foreground">
               ({stall.reviewCount})
             </span>
@@ -371,40 +312,26 @@ export function StallCard({ stall, variant = "row" }: StallCardProps) {
         )}
       </div>
 
-      <div className="flex flex-1 flex-col p-4">
+      <div className="flex flex-1 flex-col justify-between gap-3 p-4">
         <div>
-          <div className="flex items-start justify-between gap-2">
-            <h3 className="line-clamp-2 h-10 font-semibold text-foreground transition-colors group-hover:text-primary sm:text-base">
+          <div className="flex items-start justify-between gap-3">
+            <h3 className="line-clamp-2 text-base font-semibold text-foreground group-hover:text-primary">
               {stall.title}
             </h3>
-            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-secondary/80 text-muted-foreground transition-all group-hover:bg-primary group-hover:text-primary-foreground">
-              <ArrowUpRight className="h-4 w-4" />
-            </span>
+            {saveButton}
           </div>
 
-          <div className="mt-2 flex h-4 items-center gap-1.5 text-xs font-medium text-muted-foreground">
+          <p className="mt-1.5 flex items-center gap-1.5 text-xs text-muted-foreground">
             <MapPin className="h-3.5 w-3.5 shrink-0 text-primary" />
             <span className="truncate">
               {stall.location.area}, {stall.location.city}
             </span>
-          </div>
+          </p>
 
-          {metaRow}
+          {metaChipsRow}
         </div>
 
-        <div className="mt-auto border-t border-border/60 pt-2.5">
-          <span className="block text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-            {t("starts_from")}
-          </span>
-          <div className="flex items-baseline gap-1">
-            <span className="text-lg font-bold text-primary sm:text-xl">
-              {stall.cheapestPriceFormatted}
-            </span>
-            <span className="text-xs font-medium text-muted-foreground">
-              / {periodLabel}
-            </span>
-          </div>
-        </div>
+        {priceBlock}
       </div>
     </a>
   );

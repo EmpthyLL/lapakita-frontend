@@ -1,12 +1,10 @@
 "use client";
 
 import { Building2 } from "lucide-react";
-import {
-  STALL_SIZE_RANGE,
-} from "../../../../lib/data/schema/stall/constants/range";
+import { useTranslations } from "next-intl";
+import { STALL_SIZE_RANGE } from "../../../../lib/data/schema/stall/constants/range";
 import { RangeInput } from "../../input/RangeInput";
 import { OperatingScheduleFields } from "./OperatingScheduleFields";
-import { useTranslations } from "next-intl";
 
 interface SemiPermanentSpaceFieldsProps {
   stallSize: [number, number];
@@ -42,7 +40,7 @@ export function SemiPermanentSpaceFields({
         formatValue={(n) => `${n} m²`}
         suffix=" m²"
       />
-      <OperatingScheduleFields {...schedule} />
+      <OperatingScheduleFields permanenceType="semi-permanent" {...schedule} />
     </div>
   );
 }

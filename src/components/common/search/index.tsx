@@ -5,6 +5,7 @@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useInfiniteSearch } from "@/hooks/use-infinite-search";
+import { useParallaxSidebarOffset } from "@/hooks/use-parallax-sidebar-offset";
 import { getBusinessTypePresets } from "@/lib/data/api/business_type";
 import {
   BusinessTypeWithPresetsResponse,
@@ -14,7 +15,8 @@ import type { StallSearchSchemaType } from "@/lib/data/schema/stall/get_stall";
 import { cn } from "@/lib/utils";
 import { ChevronDown, RotateCcw, SlidersHorizontal, X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { ReactNode, useEffect, useState } from "react";
+import { ReactNode, useEffect, useRef, useState } from "react";
+import { useStallSearchQuery } from "../../../hooks/use-stall-search-query";
 import {
   getAllowedPlacements,
   STALL_PERMANENCE_TABS,
@@ -23,6 +25,7 @@ import {
   DEPOSIT_RANGE,
   FLOOR_COUNT_RANGE,
   GENERAL_RENT_RANGE,
+  getRentRangeConfig,
   STALL_SIZE_RANGE,
 } from "../../../lib/data/schema/stall/constants/range";
 import { StallPermanenceType } from "../../../lib/data/schema/stall/constants/types";
@@ -35,7 +38,6 @@ import { StallSpaceFilter } from "./space";
 import { StallPermanenceTabs } from "./StallPermanenceTabs";
 import { StallSearchBudgetFilters } from "./StallSearchBudgetFilters";
 import { StallSearchPrimaryRow } from "./StallSearchPrimaryRow";
-import { useStallSearchQuery } from "./util/UseStallSearchQuery";
 
 export interface StallSearchProps {
   mode?: "hero" | "full";
@@ -113,7 +115,7 @@ function FilterAccordionSection({
             : "grid-rows-[0fr] opacity-0",
         )}
       >
-        <div className="min-h-0 overflow-hidden space-y-3 p-1">{children}</div>
+        <div className="min-h-0 space-y-3 overflow-hidden p-1">{children}</div>
       </div>
     </div>
   );
@@ -174,7 +176,7 @@ export default function StallSearch({
   }, [params.businessType, businessTypes]);
 
   const activeTabConfig = STALL_PERMANENCE_TABS.find(
-    (t) => t.value === params.permanenceType,
+    (tab) => tab.value === params.permanenceType,
   )!;
 
   function toggleFacility(value: string) {
@@ -184,6 +186,24 @@ export default function StallSearch({
 
     setParamValues({ facilities: nextFacilities });
   }
+
+  const leftAsideRef = useRef<HTMLElement>(null);
+  const rightAsideRef = useRef<HTMLElement>(null);
+
+  const HEADER_OFFSET = 80;
+
+  const leftOffsetY = useParallaxSidebarOffset(
+    leftAsideRef,
+    isFull,
+    HEADER_OFFSET,
+    16,
+  );
+  const rightOffsetY = useParallaxSidebarOffset(
+    rightAsideRef,
+    isFull,
+    HEADER_OFFSET,
+    16,
+  );
 
   function applyPresetFor(
     typeDef: BusinessTypeWithPresetsResponse | null,
@@ -197,17 +217,55 @@ export default function StallSearch({
 
     if (!preset) return null;
 
+    const rentKey =
+      forPermanence === "temporary"
+        ? "event"
+        : preset.estimated_range?.month
+          ? "month"
+          : Object.keys(preset.estimated_range ?? {})[0];
+    const rentEstimated = rentKey
+      ? preset.estimated_range?.[rentKey]
+      : undefined;
+    const depositEstimated = rentKey
+      ? preset.deposit_range?.[rentKey]
+      : Object.values(preset.deposit_range ?? {})[0];
+
     const presetValues: Partial<Omit<StallSearchSchemaType, "page" | "limit">> =
       {
-        propertyType: preset.property_types.map(
-          (item) => item.key,
-        ) as StallSearchSchemaType["propertyType"],
-        placement:
-          preset.placements.length === 1
-            ? (preset.placements[0].key as StallSearchSchemaType["placement"])
-            : "",
-        facilities: preset.facilities.map((item) => item.key),
+        propertyType: (preset.property_types ??
+          []) as StallSearchSchemaType["propertyType"],
+        placement: (preset.placement ||
+          "") as StallSearchSchemaType["placement"],
+        facilities: preset.facilities ?? [],
+        landmarks: preset.landmarks ?? [],
+        sizeRange:
+          preset.size_range && preset.size_range.length === 2
+            ? [preset.size_range[0], preset.size_range[1]]
+            : undefined,
+        floorCountRange:
+          preset.floor_range && preset.floor_range.length === 2
+            ? [preset.floor_range[0], preset.floor_range[1]]
+            : undefined,
+        operatingHoursCount: preset.operating_hours ?? null,
+        operatingDaysCount: preset.operating_days ?? null,
+        eventDurationDays:
+          forPermanence === "temporary"
+            ? (preset.event_duration_days ?? null)
+            : null,
+        is24Hours: forPermanence === "temporary" ? false : undefined,
+        ...(rentEstimated
+          ? {
+              paymentCycle: rentKey as StallSearchSchemaType["paymentCycle"],
+              rentRange: [rentEstimated.min, rentEstimated.max],
+            }
+          : forPermanence === "temporary"
+            ? { paymentCycle: "event" as StallSearchSchemaType["paymentCycle"] }
+            : {}),
+        ...(depositEstimated
+          ? { depositRange: [depositEstimated.min, depositEstimated.max] }
+          : {}),
       };
+
     setParamValues(presetValues);
     return presetValues;
   }
@@ -218,11 +276,7 @@ export default function StallSearch({
       (item) => item.permanence === next,
     );
     if (mode === "full") {
-      commitPermanenceChange(
-        mode,
-        next,
-        nextPreset ? params.businessType : "",
-      );
+      commitPermanenceChange(mode, next, nextPreset ? params.businessType : "");
     }
 
     const presetValues = nextPreset
@@ -237,7 +291,8 @@ export default function StallSearch({
       sizeRange: [STALL_SIZE_RANGE.min, STALL_SIZE_RANGE.max],
       floorCountRange: [FLOOR_COUNT_RANGE.min, FLOOR_COUNT_RANGE.max],
       facilities: [],
-      paymentCycle: "",
+      landmarks: [],
+      paymentCycle: next === "temporary" ? "event" : "",
       rentRange: [GENERAL_RENT_RANGE.min, GENERAL_RENT_RANGE.max],
       depositRange: [DEPOSIT_RANGE.min, DEPOSIT_RANGE.max],
       operatingDays: [],
@@ -247,7 +302,6 @@ export default function StallSearch({
       closingTime: "",
       is24Hours: false,
       eventDurationDays: null,
-      registrationDeadline: "",
       minDaysBeforeEvent: null,
       startDate: "",
       minLeasePeriod: "",
@@ -304,7 +358,7 @@ export default function StallSearch({
       placement: "",
       businessType: "",
       facilities: [],
-      landmarkEntries: [],
+      landmarks: [],
       rentRange: [GENERAL_RENT_RANGE.min, GENERAL_RENT_RANGE.max],
       depositRange: [DEPOSIT_RANGE.min, DEPOSIT_RANGE.max],
       sizeRange: [STALL_SIZE_RANGE.min, STALL_SIZE_RANGE.max],
@@ -319,17 +373,13 @@ export default function StallSearch({
       closingTime: "",
       is24Hours: false,
       eventDurationDays: null,
-      registrationDeadline: "",
       minDaysBeforeEvent: null,
     });
 
     clearSearchParams(mode);
   }
 
-  // Active counts per individual section
-  const landmarksActiveCount = params.landmarkEntries.filter(
-    (e) => e.landmark,
-  ).length;
+  const landmarksActiveCount = params.landmarks.length;
 
   const primaryActiveCount =
     (params.location ? 1 : 0) +
@@ -337,10 +387,12 @@ export default function StallSearch({
     (params.permanenceType !== "permanent" ? 1 : 0);
 
   const isPermanent = params.permanenceType === "permanent";
+  const isTemporary = params.permanenceType === "temporary";
   const hasSpaceSize =
     params.permanenceType === "permanent" ||
     params.permanenceType === "semi-permanent";
   const hasOperatingSchedule = params.permanenceType !== "permanent";
+
   const spaceDetailsActiveCount =
     (params.placement ? 1 : 0) +
     (isPermanent &&
@@ -355,11 +407,9 @@ export default function StallSearch({
       : 0) +
     (hasOperatingSchedule && params.operatingDaysCount !== null ? 1 : 0) +
     (hasOperatingSchedule && params.operatingHoursCount !== null ? 1 : 0) +
-    (hasOperatingSchedule && params.is24Hours ? 1 : 0) +
-    (params.permanenceType === "temporary" &&
-    params.eventDurationDays !== null
-      ? 1
-      : 0);
+    (params.permanenceType === "semi-permanent" && params.is24Hours ? 1 : 0) +
+    (isTemporary && params.eventDurationDays !== null ? 1 : 0);
+
   const propertyTypeActiveCount = params.propertyType.length;
   const spaceActiveCount = spaceDetailsActiveCount + propertyTypeActiveCount;
 
@@ -376,20 +426,12 @@ export default function StallSearch({
     : 0;
 
   const leaseTermsActiveCount =
-    (params.permanenceType !== "temporary" && params.startDate ? 1 : 0) +
-    (params.permanenceType !== "temporary" && params.minLeasePeriod ? 1 : 0) +
-    (params.permanenceType !== "permanent" && params.operatingDays.length
-      ? 1
-      : 0) +
-    (params.permanenceType !== "permanent" && params.openingTime ? 1 : 0) +
-    (params.permanenceType !== "permanent" && params.closingTime ? 1 : 0) +
-    (params.permanenceType === "temporary" && params.registrationDeadline
-      ? 1
-      : 0) +
-    (params.permanenceType === "temporary" &&
-    params.minDaysBeforeEvent !== null
-      ? 1
-      : 0);
+    (!isTemporary && params.startDate ? 1 : 0) +
+    (!isTemporary && params.minLeasePeriod ? 1 : 0) +
+    (!isPermanent && params.operatingDays.length ? 1 : 0) +
+    (!isPermanent && params.openingTime ? 1 : 0) +
+    (!isPermanent && params.closingTime ? 1 : 0) +
+    (isTemporary && params.minDaysBeforeEvent !== null ? 1 : 0);
 
   const facilitiesActiveCount = params.facilities.length;
   const budgetFacilitiesActiveCount = budgetActiveCount + facilitiesActiveCount;
@@ -402,7 +444,6 @@ export default function StallSearch({
     leaseTermsActiveCount +
     facilitiesActiveCount;
 
-  // Bagian 1: Landmark
   const renderLandmarkCard = () => (
     <div className="space-y-1 rounded-2xl border border-border bg-card p-4 shadow-xs">
       <div className="mb-2 flex items-center justify-between border-b border-border pb-2">
@@ -413,8 +454,8 @@ export default function StallSearch({
           <button
             type="button"
             onClick={() => {
-              setParamValues({ landmarkEntries: [] });
-              clearSearchParams(mode, ["landmarkEntries"]);
+              setParamValues({ landmarks: [] });
+              clearSearchParams(mode, ["landmarks"]);
             }}
             className="flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
           >
@@ -424,21 +465,20 @@ export default function StallSearch({
         )}
       </div>
       <FilterAccordionSection
-        title={t("sections.landmarks_radius")}
+        title={t("sections.landmarks")}
         activeCount={landmarksActiveCount}
         onApply={() => commitLandmarksSearch(mode)}
       >
         <LandmarkRadiusPicker
-          entries={params.landmarkEntries}
-          onChange={(entries) => {
-            setParamValues({ landmarkEntries: entries });
+          selected={params.landmarks}
+          onChange={(landmarks) => {
+            setParamValues({ landmarks });
           }}
         />
       </FilterAccordionSection>
     </div>
   );
 
-  // Bagian 2: Space (Space Details + Property Type)
   const renderSpaceCard = () => (
     <div className="space-y-4 rounded-2xl border border-border bg-card p-4 shadow-xs">
       <div className="flex items-center justify-between border-b border-border pb-2">
@@ -535,7 +575,6 @@ export default function StallSearch({
     </div>
   );
 
-  // Bagian 3: Pricing
   const renderBudgetCard = () => (
     <div className="space-y-1 rounded-2xl border border-border bg-card p-4 shadow-xs">
       <div className="mb-2 flex items-center justify-between border-b border-border pb-2">
@@ -547,7 +586,7 @@ export default function StallSearch({
             type="button"
             onClick={() => {
               setParamValues({
-                paymentCycle: "",
+                paymentCycle: isTemporary ? "event" : "",
                 rentRange: [GENERAL_RENT_RANGE.min, GENERAL_RENT_RANGE.max],
                 depositRange: [DEPOSIT_RANGE.min, DEPOSIT_RANGE.max],
                 facilities: [],
@@ -573,9 +612,31 @@ export default function StallSearch({
         onApply={() => commitBudgetSearch(mode)}
       >
         <StallSearchBudgetFilters
-          paymentCycle={params.paymentCycle}
-          onPaymentCycleChange={(paymentCycle) => {
-            setParamValues({ paymentCycle });
+          paymentCycle={isTemporary ? "event" : params.paymentCycle}
+          onPaymentCycleChange={(nextCycle) => {
+            const effectiveCycle = isTemporary ? "event" : nextCycle;
+            const preset = selectedTypeObj?.permanence_presets.find(
+              (item) => item.permanence === params.permanenceType,
+            );
+
+            const rentEstimated = effectiveCycle
+              ? preset?.estimated_range?.[effectiveCycle]
+              : undefined;
+            const depositEstimated = effectiveCycle
+              ? preset?.deposit_range?.[effectiveCycle]
+              : undefined;
+
+            const fallbackRent = getRentRangeConfig(effectiveCycle);
+
+            setParamValues({
+              paymentCycle: effectiveCycle,
+              rentRange: rentEstimated
+                ? [rentEstimated.min, rentEstimated.max]
+                : [fallbackRent.min, fallbackRent.max],
+              depositRange: depositEstimated
+                ? [depositEstimated.min, depositEstimated.max]
+                : [DEPOSIT_RANGE.min, DEPOSIT_RANGE.max],
+            });
           }}
           allowedPaymentCycles={activeTabConfig.allowedPaymentCycles}
           rentRange={params.rentRange}
@@ -605,12 +666,11 @@ export default function StallSearch({
     </div>
   );
 
-  // Bagian 4: Lease Term
   const renderLeaseTermCard = () => (
     <div className="space-y-4 rounded-2xl border border-border bg-card p-4 shadow-xs">
       <div className="flex items-center justify-between border-b border-border pb-2">
         <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-          Lease Term
+          {isTemporary ? "Event Term" : "Lease Term"}
         </span>
         {leaseTermsActiveCount > 0 && (
           <button
@@ -622,7 +682,6 @@ export default function StallSearch({
                 operatingDays: [],
                 openingTime: "",
                 closingTime: "",
-                registrationDeadline: "",
                 minDaysBeforeEvent: null,
               });
               clearSearchParams(mode, [
@@ -631,7 +690,6 @@ export default function StallSearch({
                 "operatingDays",
                 "openingTime",
                 "closingTime",
-                "registrationDeadline",
                 "minDaysBeforeEvent",
               ]);
             }}
@@ -670,10 +728,6 @@ export default function StallSearch({
             minLeasePeriod={params.minLeasePeriod}
             onMinLeasePeriodChange={(minLeasePeriod) => {
               setParamValues({ minLeasePeriod });
-            }}
-            registrationDeadline={params.registrationDeadline}
-            onRegistrationDeadlineChange={(registrationDeadline) => {
-              setParamValues({ registrationDeadline });
             }}
             minDaysBeforeEvent={params.minDaysBeforeEvent}
             onMinDaysBeforeEventChange={(minDaysBeforeEvent) => {
@@ -759,7 +813,7 @@ export default function StallSearch({
       )}
 
       {isFull && showMobileFilters && (
-        <div className="rounded-2xl border border-border bg-card p-4 shadow-sm lg:hidden animate-in fade-in zoom-in-95 space-y-4">
+        <div className="animate-in fade-in zoom-in-95 space-y-4 rounded-2xl border border-border bg-card p-4 shadow-sm lg:hidden">
           <div className="flex items-center justify-between border-b border-border pb-3">
             <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
               {t("all_search_filters")}
@@ -780,21 +834,25 @@ export default function StallSearch({
             {renderSpaceCard()}
             {renderLandmarkCard()}
             {renderBudgetCard()}
-            {params.permanenceType !== "temporary" && renderLeaseTermCard()}
+            {renderLeaseTermCard()}
           </div>
         </div>
       )}
 
       {isFull && (
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[280px_minmax(0,1fr)_280px] items-start">
-          <aside className="hidden lg:block space-y-6 sticky top-4">
+        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[280px_minmax(0,1fr)_280px]">
+          <aside
+            ref={leftAsideRef}
+            style={{ transform: `translate3d(0, ${leftOffsetY}px, 0)` }}
+            className="hidden space-y-6 will-change-transform lg:block"
+          >
             {renderSpaceCard()}
             {renderLandmarkCard()}
           </aside>
 
-          <main className="min-w-0 space-y-4">
+          <main className="min-w-0 space-y-4 self-start">
             {totalActiveFilterCount > 0 && (
-              <div className="hidden lg:flex items-center justify-between rounded-xl border border-border bg-card px-4 py-2.5 shadow-2xs">
+              <div className="hidden items-center justify-between rounded-xl border border-border bg-card px-4 py-2.5 shadow-2xs lg:flex">
                 <span className="text-xs font-medium text-muted-foreground">
                   Active filters applied ({totalActiveFilterCount})
                 </span>
@@ -817,9 +875,13 @@ export default function StallSearch({
             )}
           </main>
 
-          <aside className="hidden lg:block space-y-6 sticky top-4">
+          <aside
+            ref={rightAsideRef}
+            style={{ transform: `translate3d(0, ${rightOffsetY}px, 0)` }}
+            className="hidden space-y-6 will-change-transform lg:block"
+          >
             {renderBudgetCard()}
-            {params.permanenceType !== "temporary" && renderLeaseTermCard()}
+            {renderLeaseTermCard()}
           </aside>
         </div>
       )}

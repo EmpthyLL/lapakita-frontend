@@ -1,13 +1,10 @@
 import {
-  AttendanceRequirementValue,
-  CancellationPolicyValue,
   DayOfMonthValue,
   EventOperatingDaysValue,
   LeaseMonthsValue,
   LeasePeriodOption,
   PaymentCycle,
   PaymentCycleOption,
-  RadiusPreset,
   RentRangeConfig,
   StartDateOption,
 } from "./types";
@@ -19,7 +16,7 @@ export const GENERAL_RENT_RANGE: RentRangeConfig = {
 };
 
 export const RENT_RANGE_BY_CYCLE: Record<PaymentCycle, RentRangeConfig> = {
-  day: { min: 20_000, max: 2_000_000, step: 10_000 },
+  event: { min: 100_000, max: 15_000_000, step: 50_000 },
   month: { min: 300_000, max: 10_000_000, step: 50_000 },
   quarter: { min: 900_000, max: 25_000_000, step: 250_000 },
   semester: { min: 1_800_000, max: 45_000_000, step: 500_000 },
@@ -50,15 +47,6 @@ export const DEPOSIT_RANGE = {
   step: 50_000,
 } as const;
 
-export const RADIUS_PRESETS: readonly RadiusPreset[] = [
-  "1 km",
-  "3 km",
-  "5 km",
-  "10 km",
-];
-
-export const RADIUS_RANGE = { min: 0.5, max: 50, step: 0.5 } as const;
-
 // OPSI TANGGAL MULAI SEWA: PERMANENT & SEMI-PERMANENT
 export const START_DATE_PRESETS: StartDateOption[] = [
   { value: 1, label: "1st of the month" },
@@ -74,7 +62,7 @@ export const MIN_LEASE_PERIOD_PRESETS: LeasePeriodOption[] = [
 ];
 
 export const PAYMENT_CYCLE_OPTIONS: PaymentCycleOption[] = [
-  { value: "day", label: "Daily" },
+  { value: "event", label: "Event" },
   { value: "month", label: "Monthly" },
   { value: "quarter", label: "Quarterly" },
   { value: "semester", label: "Semesterly" },
@@ -109,12 +97,23 @@ export const OPERATING_HOURS_PRESETS = [
 ] as const;
 
 export const EVENT_DURATION_PRESETS = [1, 2, 3, 5, 7, 14, 30] as const;
+export const SEMI_PERMANENT_OPERATING_HOURS_PRESETS = [8, 10, 12, 16] as const;
+export const TEMPORARY_OPERATING_HOURS_PRESETS = [3, 6, 8, 10, 12, 14] as const;
+export const OPERATING_DAYS_COUNT_PRESETS = [2, 3, 5, 7] as const;
 
 export const OPERATING_DAYS_PRESETS = [
   {
     value: "everyday",
     label: "Every day",
-    days: ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"],
+    days: [
+      "monday",
+      "tuesday",
+      "wednesday",
+      "thursday",
+      "friday",
+      "saturday",
+      "sunday",
+    ],
   },
   {
     value: "weekdays",
@@ -142,36 +141,10 @@ export const EVENT_OPERATING_DAYS_OPTIONS: FilterOption<EventOperatingDaysValue>
     { value: "flexible", label: "Custom / Intermittent Days" },
   ];
 
-// Stall detail still uses these policies; they are not search filters.
-export const ATTENDANCE_REQUIREMENT_OPTIONS: FilterOption<AttendanceRequirementValue>[] =
-  [
-    {
-      value: "mandatory_full",
-      label: "Mandatory Full Attendance",
-      description: "Must open every day during event period",
-    },
-    {
-      value: "flexible_days",
-      label: "Flexible Days Choice",
-      description: "Pick specific active days (e.g., weekend only)",
-    },
-  ];
-
-export const CANCELLATION_POLICY_OPTIONS: FilterOption<CancellationPolicyValue>[] =
-  [
-    {
-      value: "pro_rata",
-      label: "Pro-Rata Pay Per Used Day",
-      description: "Pay only for active days if you leave early",
-    },
-    {
-      value: "deposit_refundable",
-      label: "Deposit Refundable",
-      description: "Deposit returned upon early cancellation notice",
-    },
-    {
-      value: "non_refundable",
-      label: "Strict (Non-Refundable)",
-      description: "Full period payment locked",
-    },
-  ];
+export const MIN_DAYS_BEFORE_EVENT_PRESETS = [
+  { value: "1", label: "1 day" },
+  { value: "3", label: "3 days" },
+  { value: "7", label: "7 days" },
+  { value: "14", label: "14 days" },
+  { value: "30", label: "30 days" },
+] as const;

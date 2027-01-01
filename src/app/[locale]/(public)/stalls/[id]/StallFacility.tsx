@@ -1,7 +1,7 @@
 "use client";
 
-import { getStallConstantLabel } from "@/components/common/search/util/labels";
 import { MASTER_FACILITIES } from "@/lib/data/schema/stall/constants/facilities";
+import { getStallConstantLabel } from "@/lib/data/schema/stall/constants/labels";
 import { FacilityValue } from "@/lib/data/schema/stall/constants/types";
 
 function isFacilityValue(value: string): value is FacilityValue {

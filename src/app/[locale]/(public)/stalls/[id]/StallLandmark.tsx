@@ -1,7 +1,7 @@
 "use client";
 
-import { getStallConstantLabel } from "@/components/common/search/util/labels";
 import { Badge } from "@/components/ui/badge";
+import { getStallConstantLabel } from "@/lib/data/schema/stall/constants/labels";
 import { LANDMARK_CATEGORIES } from "@/lib/data/schema/stall/constants/landmark";
 import type { NearbyLandmark } from "@/lib/data/schema/stall/get_stall_detail";
 import { MapPin } from "lucide-react";

@@ -1,5 +1,5 @@
-import { getStallConstantLabel } from "@/components/common/search/util/labels";
 import { Badge } from "@/components/ui/badge";
+import { getStallConstantLabel } from "@/lib/data/schema/stall/constants/labels";
 import type { StallDetail } from "@/lib/data/schema/stall/get_stall_detail";
 import { Building2, MapPin, Maximize2, Star, Zap } from "lucide-react";
 

@@ -109,7 +109,6 @@
     "search_button": "Cari",
     "apply_business_preset": "Terapkan semua rekomendasi jenis usaha",
     "stall_search": {
-      "radius": "Radius:",
       "hide_filters": "Sembunyikan Filter",
       "show_filters": "Opsi Filter Pencarian {count}",
       "reset": "Atur Ulang",
@@ -119,7 +118,7 @@
       "budget_terms": "Harga & Ketentuan",
       "listing_placeholder": "Daftar lapak akan muncul di sini",
       "sections": {
-        "landmarks_radius": "Landmark & Radius",
+        "landmarks": "Landmark Sekitar",
         "space_details": "Detail Ruang",
         "property_type": "Tipe Properti",
         "pricing": "Harga",
@@ -231,7 +230,7 @@
           "desc": "Filter Ruko 24/7, Kios Mall/Pasar, atau Lapak Event/Bazaar"
         },
         "landmark": {
-          "title": "Landmark & Radius",
+          "title": "Landmark Sekitar",
           "desc": "Cari di sekitar kampus, sekolah, perkantoran & stasiun transit"
         },
         "specs": {

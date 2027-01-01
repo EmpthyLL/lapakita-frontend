@@ -1,5 +1,5 @@
-import { getStallConstantLabel } from "@/components/common/search/util/labels";
 import { Badge } from "@/components/ui/badge";
+import { getStallConstantLabel } from "@/lib/data/schema/stall/constants/labels";
 import type {
   StartDateValue,
   TempStartDateValue,
