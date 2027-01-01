@@ -48,11 +48,7 @@ export function DashboardMobileBottomNav() {
       label: item.mobileLabel,
       href: item.href,
       icon: item.icon,
-      matchPrefixes: isRoot
-        ? []
-        : cleanPath === item.href || cleanPath.startsWith(`${item.href}/`)
-          ? [item.href]
-          : undefined,
+      exactMatch: isRoot,
     };
   });
 

@@ -32,6 +32,5 @@ export async function getSimilarStalls(
 
 export async function getStallById(id: string): Promise<StallDetail> {
   const response = await api.get<ResponseData<StallDetail>>(`/stalls/${id}`);
-  console.log(response.data.data);
   return response.data.data;
 }

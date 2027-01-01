@@ -10,6 +10,7 @@ export interface BottomNavItem {
   href: string;
   icon: LucideIcon;
   matchPrefixes?: string[];
+  exactMatch?: boolean;
 }
 
 interface MobileBottomNavProps {
@@ -19,6 +20,14 @@ interface MobileBottomNavProps {
   className?: string;
 }
 
+function stripLocale(pathname: string): string {
+  const segments = pathname.split("/").filter(Boolean);
+  if (segments.length > 1 && /^[a-z]{2}(-[A-Z]{2})?$/i.test(segments[0])) {
+    return "/" + segments.slice(1).join("/");
+  }
+  return pathname || "/";
+}
+
 export function MobileBottomNav({
   items,
   activeClassName = "text-primary font-semibold bg-primary/10",
@@ -26,6 +35,7 @@ export function MobileBottomNav({
   className,
 }: MobileBottomNavProps) {
   const pathname = usePathname();
+  const normalizedPath = stripLocale(pathname);
 
   return (
     <nav
@@ -36,14 +46,15 @@ export function MobileBottomNav({
       )}
     >
       {items.map((item) => {
-        const isRoot = item.href === "/";
-        const isActive = isRoot
-          ? pathname === "/"
-          : pathname === item.href ||
-            pathname.startsWith(`${item.href}/`) ||
+        const isExact = item.exactMatch || item.href === "/";
+        const isActive = isExact
+          ? normalizedPath === item.href
+          : normalizedPath === item.href ||
+            normalizedPath.startsWith(`${item.href}/`) ||
             (item.matchPrefixes?.some(
               (prefix) =>
-                pathname === prefix || pathname.startsWith(`${prefix}/`),
+                normalizedPath === prefix ||
+                normalizedPath.startsWith(`${prefix}/`),
             ) ??
               false);
 
